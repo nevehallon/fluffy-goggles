@@ -91,10 +91,12 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		super.onActivityResult(requestCode, resultCode, data);
 		if (requestCode == DISCOVERABLE_REQUEST) {
 			discoverableIntentLaunched = false;
+			if (resultCode == Activity.RESULT_CANCELED) {
+				return;
+			}
 			if (bluetoothAdapter != null
-					&& bluetoothAdapter.getScanMode() != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
-					&& resultCode != Activity.RESULT_CANCELED) {
-				ensureDiscoverable();
+					&& bluetoothAdapter.getScanMode() != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+				Log.i(TAG, "Discoverable request approved but adapter not yet discoverable; waiting for system change");
 			}
 		}
 	}
@@ -171,8 +173,12 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 			case BluetoothDevice.BOND_BONDED:
 				pref.setEnabled(true);
 				pref.setOrder(PREFERENCE_ORDER_NORMAL);
-				bondedDevices.add(pref);
-				getPreferenceScreen().addPreference(pref);
+				if (!bondedDevices.contains(pref)) {
+					bondedDevices.add(pref);
+				}
+				if (getPreferenceScreen().findPreference(pref.getKey()) == null) {
+					getPreferenceScreen().addPreference(pref);
+				}
 				break;
 			case BluetoothDevice.BOND_NONE:
 				pref.setEnabled(false);

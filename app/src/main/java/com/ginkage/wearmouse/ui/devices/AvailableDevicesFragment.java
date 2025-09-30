@@ -20,6 +20,7 @@ import static android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP;
 import static android.os.PowerManager.FULL_WAKE_LOCK;
 
 import android.Manifest;
+import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
@@ -73,6 +74,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 
     private BluetoothStateReceiver stateReceiver;
     private BluetoothScanReceiver scanReceiver;
+
+		private boolean discoverableIntentLaunched;
 
     private Preference initiateScanDevices;
     private PreferenceCategory availableDevices;
@@ -232,6 +235,21 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
         }
     }
 
+		@Override
+		public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+			super.onActivityResult(requestCode, resultCode, data);
+			if (requestCode == DISCOVERABLE_REQUEST) {
+				discoverableIntentLaunched = false;
+				if (resultCode == Activity.RESULT_CANCELED) {
+					return;
+				}
+				if (bluetoothAdapter != null
+						&& bluetoothAdapter.getScanMode() != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+					Log.i(TAG, "Discoverable dialog approved; awaiting adapter mode change");
+				}
+			}
+		}
+
     private void startDiscovery() {
         if (bluetoothAdapter.isDiscovering()) {
             bluetoothAdapter.cancelDiscovery();
@@ -258,13 +276,7 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
         intentFilter.addAction(BluetoothDevice.ACTION_NAME_CHANGED);
         intentFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         requireContext().registerReceiver(scanReceiver = new BluetoothScanReceiver(), intentFilter);
-
-        if (!BluetoothUtils.setScanMode(
-                bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0)) {
-            Intent discoverableIntent =
-                    new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
-            startActivityForResult(discoverableIntent, DISCOVERABLE_REQUEST);
-        }
+				ensureDiscoverable();
     }
 
     private void unregisterScanReceiver() {
@@ -274,6 +286,31 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
             BluetoothUtils.setScanMode(bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE, 0);
         }
     }
+
+		private void ensureDiscoverable() {
+			if (bluetoothAdapter == null) {
+				return;
+			}
+
+			if (bluetoothAdapter.getScanMode() == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+				discoverableIntentLaunched = false;
+				return;
+			}
+
+			if (BluetoothUtils.setScanMode(
+					bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0)) {
+				return;
+			}
+
+			if (discoverableIntentLaunched) {
+				return;
+			}
+
+			Intent discoverableIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
+			discoverableIntent.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300);
+			startActivityForResult(discoverableIntent, DISCOVERABLE_REQUEST);
+			discoverableIntentLaunched = true;
+		}
 
     private void registerStateReceiver() {
         Preconditions.checkArgument(stateReceiver == null);

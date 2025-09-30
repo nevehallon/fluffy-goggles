@@ -25,6 +25,7 @@ import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.text.TextUtils;
 import android.util.Log;
+import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
@@ -71,9 +72,9 @@ class BluetoothDevicePreference extends Preference {
         } else {
             // Discovery may be in progress so cancel discovery before attempting to bond.
             stopDiscovery();
-            device.createBond();
-        }
-    }
+						device.createBond();
+					}
+				}
 
     private void showActionDialog() {
         connectionState = hidDeviceProfile.getConnectionState(device);
@@ -140,7 +141,7 @@ class BluetoothDevicePreference extends Preference {
     void updateName() {
         String name = device.getName();
         if (TextUtils.isEmpty(name)) {
-            name = device.getAddress();
+					name = getContext().getString(R.string.pref_bluetooth_unknown_device);
         }
 
         setTitle(name);
@@ -151,17 +152,16 @@ class BluetoothDevicePreference extends Preference {
     void updateBondState() {
         switch (device.getBondState()) {
             case BluetoothDevice.BOND_BONDED:
-                setSummary(null);
+							setStatusSummary(R.string.pref_bluetooth_paired);
                 break;
             case BluetoothDevice.BOND_BONDING:
-                setSummary(R.string.pref_bluetooth_pairing);
+							setStatusSummary(R.string.pref_bluetooth_pairing);
                 break;
             case BluetoothDevice.BOND_NONE:
-                setSummary(R.string.pref_bluetooth_available);
+							setStatusSummary(R.string.pref_bluetooth_available);
                 break;
             default: // fall out
-        }
-        notifyChanged();
+					}
     }
 
     private void updateClass() {
@@ -200,28 +200,49 @@ class BluetoothDevicePreference extends Preference {
         connectionState = hidDeviceProfile.getConnectionState(device);
         if (!hidDeviceProfile.isProfileSupported(device)) {
             setEnabled(false);
-            setSummary(R.string.pref_bluetooth_unavailable);
+						setStatusSummary(R.string.pref_bluetooth_unavailable);
         } else {
             switch (connectionState) {
                 case BluetoothProfile.STATE_CONNECTED:
                     setEnabled(true);
-                    setSummary(R.string.pref_bluetooth_connected);
+										setStatusSummary(R.string.pref_bluetooth_connected);
                     break;
                 case BluetoothProfile.STATE_CONNECTING:
                     setEnabled(false);
-                    setSummary(R.string.pref_bluetooth_connecting);
+										setStatusSummary(R.string.pref_bluetooth_connecting);
                     break;
                 case BluetoothProfile.STATE_DISCONNECTING:
                     setEnabled(false);
-                    setSummary(R.string.pref_bluetooth_disconnecting);
+										setStatusSummary(R.string.pref_bluetooth_disconnecting);
                     break;
                 case BluetoothProfile.STATE_DISCONNECTED:
                     setEnabled(true);
-                    setSummary(R.string.pref_bluetooth_disconnected);
+										setStatusSummary(R.string.pref_bluetooth_disconnected);
                     break;
                 default: // fall out
             }
         }
+			}
+
+			private void setStatusSummary(int statusResId) {
+				setStatusSummary(getContext().getText(statusResId));
+			}
+
+			private void setStatusSummary(@Nullable CharSequence statusText) {
+				CharSequence summaryText;
+				String address = device.getAddress();
+				if (TextUtils.isEmpty(address)) {
+					summaryText = statusText;
+				} else if (TextUtils.isEmpty(statusText)) {
+					summaryText = getContext().getString(R.string.pref_bluetooth_device_address, address);
+				} else {
+					summaryText = getContext()
+							.getString(
+									R.string.pref_bluetooth_status_with_address,
+									statusText,
+									address);
+				}
+				setSummary(summaryText);
         notifyChanged();
     }
 }

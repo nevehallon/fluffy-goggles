@@ -37,6 +37,8 @@
     <string name="pref_bluetooth_disconnect">Disconnect</string>
     <!-- Action to unpair a paired Bluetooth device. -->
     <string name="pref_bluetooth_unpair">Unpair</string>
+  <!-- Label shown when a paired Bluetooth device is ready for use. -->
+  <string name="pref_bluetooth_paired">Paired</string>
     <!-- Action to select a connected paired Bluetooth device. -->
     <string name="pref_bluetooth_select">Select</string>
     <!-- Message which is shown on entering the bluetooth settings when bluetooth is enabling. -->
@@ -59,6 +61,32 @@
     <string name="pref_bluetooth_disconnected">Disconnected</string>
     <!-- The ability to forget a shared bluetooth device. -->
     <string name="pref_bluetooth_forget">Forget</string>
+  <!-- Fallback name used when a device does not advertise a friendly name. -->
+  <string name="pref_bluetooth_unknown_device">Unnamed device</string>
+  <!-- Formats the summary row to include status and hardware identifier. -->
+  <string name="pref_bluetooth_status_with_address">%1$s • ID: %2$s</string>
+  <!-- Summary row used when only the hardware identifier is available. -->
+  <string name="pref_bluetooth_device_address">ID: %1$s</string>
+  <!-- Describes a Bluetooth device with both its friendly name and address. -->
+  <string name="pref_bluetooth_device_name_with_id">%1$s (%2$s)</string>
+  <!-- Title for the in-app pairing dialog. -->
+  <string name="bluetooth_pairing_title">Pair with %1$s</string>
+  <!-- Instructions shown when confirming a pairing code. -->
+  <string name="bluetooth_pairing_confirm">Confirm that code %1$s is shown on %2$s.</string>
+  <!-- Instructions shown when the user must type a code on the remote device. -->
+  <string name="bluetooth_pairing_display">Enter this code on %1$s: %2$s</string>
+  <!-- Instructions when the user needs to type a PIN on this phone. -->
+  <string name="bluetooth_pairing_enter_pin">Enter the PIN shown on %1$s</string>
+  <!-- Message when a consent-only pairing request arrives. -->
+  <string name="bluetooth_pairing_consent">Allow %1$s to pair with this phone?</string>
+  <!-- Label for the pairing confirmation button. -->
+  <string name="bluetooth_pairing_accept">Confirm</string>
+  <!-- Label for rejecting a pairing request. -->
+  <string name="bluetooth_pairing_reject">Cancel</string>
+  <!-- Generic acknowledgement button text. -->
+  <string name="bluetooth_pairing_ok">Got it</string>
+  <!-- Label for submitting a manually typed PIN. -->
+  <string name="bluetooth_pairing_submit">Submit</string>
 
     <!-- Name of the menu entry for the About dialog. -->
     <string name="pref_appAbout">About</string>
