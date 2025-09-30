@@ -44,7 +44,6 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
     private static final String TAG = "BluetoothSettings";
 
     private static final int PREFERENCE_ORDER_NORMAL = 100;
-    private static final int DISCOVERABLE_REQUEST = 3;
 
     private BluetoothAdapter bluetoothAdapter;
     private HidDeviceProfile hidDeviceProfile;
@@ -185,12 +184,8 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
         requireContext().registerReceiver(bluetoothScanReceiver, intentFilter);
         scanReceiverRegistered = true;
 
-    if (!BluetoothUtils.setScanMode(
-        bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0)) {
-        Intent discoverableIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
-        discoverableIntent.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300);
-        startActivityForResult(discoverableIntent, DISCOVERABLE_REQUEST);
-    }
+        BluetoothUtils.setScanMode(
+                bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0);
     }
 
     private void unregisterScanReceiver() {

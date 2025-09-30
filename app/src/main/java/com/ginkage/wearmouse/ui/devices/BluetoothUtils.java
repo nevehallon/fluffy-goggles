@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.ui.devices;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.os.Build;
 import android.util.Log;
 import java.lang.reflect.Method;
 import javax.annotation.Nullable;
@@ -27,7 +28,15 @@ class BluetoothUtils {
     private static final String TAG = "BluetoothUtils";
     private static final Method methodCancelBondProcess = lookupCancelBondProcess();
     private static final Method methodRemoveBond = lookupRemoveBond();
-    private static final Method methodSetScanMode = lookupSetScanMode();
+    private static final Method methodSetScanMode;
+
+    static {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            methodSetScanMode = lookupSetScanMode();
+        } else {
+            methodSetScanMode = null;
+        }
+    }
 
     /** Cancel an in-progress bonding request started with {@link #createBond}. */
     static boolean cancelBondProcess(BluetoothDevice device) {
@@ -69,6 +78,10 @@ class BluetoothUtils {
      * and complete its discovery process.
      */
     static boolean setScanMode(BluetoothAdapter adapter, int mode, int duration) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Log.i(TAG, "Programmatic scan mode changes are not supported on API " + Build.VERSION.SDK_INT);
+            return false;
+        }
         if (methodSetScanMode != null) {
             try {
                 return (Boolean) methodSetScanMode.invoke(adapter, mode, duration);
@@ -104,7 +117,7 @@ class BluetoothUtils {
         try {
             return BluetoothAdapter.class.getMethod("setScanMode", int.class, int.class);
         } catch (Exception e) {
-            Log.e(TAG, "Error looking up setScanMode", e);
+            Log.w(TAG, "Unable to access setScanMode; falling back to system discoverable dialog");
         }
         return null;
     }
