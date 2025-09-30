@@ -25,100 +25,107 @@ import javax.annotation.Nullable;
 
 /** Helper class that exposes some hidden methods from the Android framework. */
 class BluetoothUtils {
-    private static final String TAG = "BluetoothUtils";
-    private static final Method methodCancelBondProcess = lookupCancelBondProcess();
-    private static final Method methodRemoveBond = lookupRemoveBond();
-    private static final Method methodSetScanMode;
+	private static final String TAG = "BluetoothUtils";
+	private static final Method methodCancelBondProcess = lookupCancelBondProcess();
+	private static final Method methodRemoveBond = lookupRemoveBond();
+	private static final Method methodSetScanMode;
 
-    static {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            methodSetScanMode = lookupSetScanMode();
-        } else {
-            methodSetScanMode = null;
-        }
-    }
+	static {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+			methodSetScanMode = lookupSetScanMode();
+		} else {
+			methodSetScanMode = null;
+		}
+	}
 
-    /** Cancel an in-progress bonding request started with {@link #createBond}. */
-    static boolean cancelBondProcess(BluetoothDevice device) {
-        if (methodCancelBondProcess != null) {
-            try {
-                return (Boolean) methodCancelBondProcess.invoke(device);
-            } catch (Exception e) {
-                Log.e(TAG, "Error invoking cancelBondProcess", e);
-            }
-        }
-        return false;
-    }
+	/** Cancel an in-progress bonding request started with {@link #createBond}. */
+	static boolean cancelBondProcess(BluetoothDevice device) {
+		if (methodCancelBondProcess != null) {
+			try {
+				return (Boolean) methodCancelBondProcess.invoke(device);
+			} catch (Exception e) {
+				Log.e(TAG, "Error invoking cancelBondProcess", e);
+			}
+		}
+		return false;
+	}
 
-    /**
-     * Remove bond (pairing) with the remote device.
-     *
-     * <p>Delete the link key associated with the remote device, and immediately terminate
-     * connections to that device that require authentication and encryption.
-     */
-    static boolean removeBond(BluetoothDevice device) {
-        if (methodRemoveBond != null) {
-            try {
-                return (Boolean) methodRemoveBond.invoke(device);
-            } catch (Exception e) {
-                Log.e(TAG, "Error invoking removeBond", e);
-            }
-        }
-        return false;
-    }
+	/**
+	 * Remove bond (pairing) with the remote device.
+	 *
+	 * <p>
+	 * Delete the link key associated with the remote device, and immediately
+	 * terminate
+	 * connections to that device that require authentication and encryption.
+	 */
+	static boolean removeBond(BluetoothDevice device) {
+		if (methodRemoveBond != null) {
+			try {
+				return (Boolean) methodRemoveBond.invoke(device);
+			} catch (Exception e) {
+				Log.e(TAG, "Error invoking removeBond", e);
+			}
+		}
+		return false;
+	}
 
-    /**
-     * Set the Bluetooth scan mode of the local Bluetooth adapter.
-     *
-     * <p>The Bluetooth scan mode determines if the local adapter is connectable and/or discoverable
-     * from remote Bluetooth devices.
-     *
-     * <p>For privacy reasons, discoverable mode is automatically turned off after <code>duration
-     * </code> seconds. For example, 120 seconds should be enough for a remote device to initiate
-     * and complete its discovery process.
-     */
-    static boolean setScanMode(BluetoothAdapter adapter, int mode, int duration) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Log.i(TAG, "Programmatic scan mode changes are not supported on API " + Build.VERSION.SDK_INT);
-            return false;
-        }
-        if (methodSetScanMode != null) {
-            try {
-                return (Boolean) methodSetScanMode.invoke(adapter, mode, duration);
-            } catch (Exception e) {
-                Log.e(TAG, "Error invoking setScanMode", e);
-            }
-        }
-        return false;
-    }
+	/**
+	 * Set the Bluetooth scan mode of the local Bluetooth adapter.
+	 *
+	 * <p>
+	 * The Bluetooth scan mode determines if the local adapter is connectable and/or
+	 * discoverable
+	 * from remote Bluetooth devices.
+	 *
+	 * <p>
+	 * For privacy reasons, discoverable mode is automatically turned off after
+	 * <code>duration
+	 * </code> seconds. For example, 120 seconds should be enough for a remote
+	 * device to initiate
+	 * and complete its discovery process.
+	 */
+	static boolean setScanMode(BluetoothAdapter adapter, int mode, int duration) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			Log.i(TAG, "Programmatic scan mode changes are not supported on API " + Build.VERSION.SDK_INT);
+			return false;
+		}
+		if (methodSetScanMode != null) {
+			try {
+				return (Boolean) methodSetScanMode.invoke(adapter, mode, duration);
+			} catch (Exception e) {
+				Log.e(TAG, "Error invoking setScanMode", e);
+			}
+		}
+		return false;
+	}
 
-    @Nullable
-    private static Method lookupCancelBondProcess() {
-        try {
-            return BluetoothDevice.class.getMethod("cancelBondProcess");
-        } catch (Exception e) {
-            Log.e(TAG, "Error looking up cancelBondProcess", e);
-        }
-        return null;
-    }
+	@Nullable
+	private static Method lookupCancelBondProcess() {
+		try {
+			return BluetoothDevice.class.getMethod("cancelBondProcess");
+		} catch (Exception e) {
+			Log.e(TAG, "Error looking up cancelBondProcess", e);
+		}
+		return null;
+	}
 
-    @Nullable
-    private static Method lookupRemoveBond() {
-        try {
-            return BluetoothDevice.class.getMethod("removeBond");
-        } catch (Exception e) {
-            Log.e(TAG, "Error looking up removeBond", e);
-        }
-        return null;
-    }
+	@Nullable
+	private static Method lookupRemoveBond() {
+		try {
+			return BluetoothDevice.class.getMethod("removeBond");
+		} catch (Exception e) {
+			Log.e(TAG, "Error looking up removeBond", e);
+		}
+		return null;
+	}
 
-    @Nullable
-    private static Method lookupSetScanMode() {
-        try {
-            return BluetoothAdapter.class.getMethod("setScanMode", int.class, int.class);
-        } catch (Exception e) {
-            Log.w(TAG, "Unable to access setScanMode; falling back to system discoverable dialog");
-        }
-        return null;
-    }
+	@Nullable
+	private static Method lookupSetScanMode() {
+		try {
+			return BluetoothAdapter.class.getMethod("setScanMode", int.class, int.class);
+		} catch (Exception e) {
+			Log.w(TAG, "Unable to access setScanMode; falling back to system discoverable dialog");
+		}
+		return null;
+	}
 }
