@@ -16,6 +16,7 @@
 
 package com.ginkage.wearmouse.ui.devices;
 
+import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
@@ -54,6 +55,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 
 	private boolean scanReceiverRegistered;
 	private boolean stateReceiverRegistered;
+	private boolean discoverableIntentLaunched;
 	private PreferenceHost preferenceHost;
 
 	@Override
@@ -82,6 +84,19 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 	public void onPause() {
 		unregisterScanReceiver();
 		super.onPause();
+	}
+
+	@Override
+	public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+		super.onActivityResult(requestCode, resultCode, data);
+		if (requestCode == DISCOVERABLE_REQUEST) {
+			discoverableIntentLaunched = false;
+			if (bluetoothAdapter != null
+					&& bluetoothAdapter.getScanMode() != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
+					&& resultCode != Activity.RESULT_CANCELED) {
+				ensureDiscoverable();
+			}
+		}
 	}
 
 	@Override
@@ -185,12 +200,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		requireContext().registerReceiver(bluetoothScanReceiver, intentFilter);
 		scanReceiverRegistered = true;
 
-		if (!BluetoothUtils.setScanMode(
-				bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0)) {
-			Intent discoverableIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
-			discoverableIntent.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300);
-			startActivityForResult(discoverableIntent, DISCOVERABLE_REQUEST);
-		}
+		ensureDiscoverable();
 	}
 
 	private void unregisterScanReceiver() {
@@ -199,6 +209,32 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 			scanReceiverRegistered = false;
 			BluetoothUtils.setScanMode(bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE, 0);
 		}
+	}
+
+	private boolean ensureDiscoverable() {
+		if (bluetoothAdapter == null) {
+			return false;
+		}
+
+		if (bluetoothAdapter.getScanMode() == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+			discoverableIntentLaunched = false;
+			return true;
+		}
+
+		if (BluetoothUtils.setScanMode(
+				bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0)) {
+			return true;
+		}
+
+		if (discoverableIntentLaunched) {
+			return false;
+		}
+
+		Intent discoverableIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
+		discoverableIntent.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300);
+		startActivityForResult(discoverableIntent, DISCOVERABLE_REQUEST);
+		discoverableIntentLaunched = true;
+		return false;
 	}
 
 	private final HidDataSender.ProfileListener profileListener = new HidDataSender.ProfileListener() {
