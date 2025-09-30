@@ -140,6 +140,13 @@
   <string name="menu_touchpad">Touchpad</string>
   <string name="menu_keypad">Keypad</string>
   <string name="menu_keyboard">Keyboard</string>
+  <string name="keyboard_live_update_label">Send as you type</string>
+  <string name="keyboard_live_update_enabled">Live typing enabled. Future changes are sent immediately.</string>
+  <string name="keyboard_live_update_disconnected">Connection lost; closing keyboard.</string>
+  <string name="keyboard_live_update_not_connected">Connect to a device to send keystrokes.</string>
+  <string name="keyboard_hide_preview_label">Hide text on this phone</string>
+  <string name="keyboard_hide_preview_hint">Input hidden. Tap Refocus to continue typing.</string>
+  <string name="keyboard_refocus_button">Refocus input</string>
 
     <!-- Title at the top of settings view -->
     <string name="pref_inputSettings">Settings</string>

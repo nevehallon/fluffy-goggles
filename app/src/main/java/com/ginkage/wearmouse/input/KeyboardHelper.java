@@ -185,7 +185,7 @@ public class KeyboardHelper {
     private final KeyboardDataSender dataSender;
 
     /** @param dataSender Interface to send the Keyboard data with. */
-    KeyboardHelper(KeyboardDataSender dataSender) {
+		public KeyboardHelper(KeyboardDataSender dataSender) {
         this.dataSender = checkNotNull(dataSender);
     }
 
@@ -263,7 +263,7 @@ public class KeyboardHelper {
      *
      * @param key Character to send.
      */
-    void sendChar(char key) {
+		public void sendChar(char key) {
         boolean shift = false;
         Integer code = keyMap.get(key);
         if (code == null) {
@@ -277,6 +277,11 @@ public class KeyboardHelper {
         sendKeyDown(shift ? Modifier.LEFT_SHIFT : Modifier.NONE, code);
         sendKeysUp(Modifier.NONE);
     }
+
+		public void sendKeyPress(@Modifier int modifier, @Key int key) {
+			sendKeyDown(modifier, key);
+			sendKeysUp(Modifier.NONE);
+		}
 
     private void sendKeysDown(
             @Modifier int modifier, int key1, int key2, int key3, int key4, int key5, int key6) {
