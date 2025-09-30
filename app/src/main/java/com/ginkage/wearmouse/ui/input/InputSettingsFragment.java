@@ -17,9 +17,11 @@
 package com.ginkage.wearmouse.ui.input;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.StrictMode;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -40,10 +42,15 @@ public class InputSettingsFragment extends PreferenceFragmentCompat {
     private SwitchPreferenceCompat calibrationPref;
     private OnboardingRequest onboardingRequest;
 
+		@Override
+		public void onAttach(@NonNull Context context) {
+			super.onAttach(context);
+			settings = new SettingsUtil(context);
+		}
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        settings = new SettingsUtil(requireContext());
+			super.onCreate(savedInstanceState);
         onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.CALIBRATION);
     }
 
@@ -64,12 +71,14 @@ public class InputSettingsFragment extends PreferenceFragmentCompat {
         initBooleanPref(SettingKey.STAY_CONNECTED);
 
         updateCalibrationPref();
-        calibrationPref.setOnPreferenceChangeListener(
-                (p, newVal) -> {
-                    settings.setBoolean(SettingKey.CALIBRATION, false);
-                    onboardingRequest.start(this);
-                    return true;
-                });
+				if (calibrationPref != null) {
+					calibrationPref.setOnPreferenceChangeListener(
+							(p, newVal) -> {
+								settings.setBoolean(SettingKey.CALIBRATION, false);
+								onboardingRequest.start(this);
+								return true;
+							});
+				}
 
         OnboardingController onboardingController = new OnboardingController(requireActivity());
         Preference onboardingPref = findPreference(ONBOARDING_PREF);

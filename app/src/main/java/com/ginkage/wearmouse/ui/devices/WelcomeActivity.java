@@ -42,6 +42,8 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.splashscreen.SplashScreen;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
 import com.ginkage.wearmouse.R;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingController.ScreenKey;
@@ -57,7 +59,8 @@ import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 
 /** Main activity that is started from launcher. */
-public class WelcomeActivity extends AppCompatActivity implements PreferenceHost {
+public class WelcomeActivity extends AppCompatActivity
+		implements PreferenceHost, PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     private static final int PERMISSION_REQUEST_CODE = 1;
     private static final List<String> REQUIRED_PERMISSIONS =
             ImmutableList.of(BLUETOOTH_ADVERTISE, BLUETOOTH_CONNECT, BLUETOOTH_SCAN, BLUETOOTH);
@@ -256,6 +259,23 @@ public class WelcomeActivity extends AppCompatActivity implements PreferenceHost
         }
         transaction.commit();
     }
+
+		@Override
+		public boolean onPreferenceStartFragment(
+				PreferenceFragmentCompat caller, Preference pref) {
+			String fragmentClass = pref.getFragment();
+			if (fragmentClass == null) {
+				return false;
+			}
+			Fragment fragment = getSupportFragmentManager()
+					.getFragmentFactory()
+					.instantiate(getClassLoader(), fragmentClass);
+			Bundle args = pref.getExtras();
+			fragment.setArguments(args == null ? null : new Bundle(args));
+			fragment.setTargetFragment(caller, 0);
+			navigateTo(fragment, true);
+			return true;
+		}
 
 		private void showPairingRequestDialog(
 				@Nullable BluetoothDevice device, int pairingVariant, int passkey) {

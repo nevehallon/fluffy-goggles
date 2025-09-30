@@ -16,27 +16,27 @@
   -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:title="@string/pref_inputSettings">
-    <SwitchPreference
+    <androidx.preference.SwitchPreferenceCompat
         android:key="pref_settingCalibration"
         android:title="@string/pref_settingCalibration"
         android:summary="@string/pref_settingCalibration_summary"
         android:persistent="false"/>
-    <SwitchPreference
+    <androidx.preference.SwitchPreferenceCompat
         android:key="pref_settingStabilize"
         android:title="@string/pref_settingStabilize"
         android:summary="@string/pref_settingStabilize_summary"
         android:persistent="false"/>
-    <SwitchPreference
+    <androidx.preference.SwitchPreferenceCompat
         android:key="pref_settingCursor8Way"
         android:title="@string/pref_settingCursor8Way"
         android:summary="@string/pref_settingCursor8Way_summary"
         android:persistent="false"/>
-    <SwitchPreference
+    <androidx.preference.SwitchPreferenceCompat
         android:key="pref_settingReducedRate"
         android:title="@string/pref_settingReducedRate"
         android:summary="@string/pref_settingReducedRate_summary"
         android:persistent="false"/>
-    <SwitchPreference
+    <androidx.preference.SwitchPreferenceCompat
         android:key="pref_settingStayConnected"
         android:title="@string/pref_settingStayConnected"
         android:summary="@string/pref_settingStayConnected_summary"
