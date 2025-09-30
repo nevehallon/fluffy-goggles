@@ -1,0 +1,1 @@
+/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/src/main/cpp/CMakeLists.txt
