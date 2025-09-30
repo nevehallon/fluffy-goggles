@@ -17,40 +17,40 @@
 package com.ginkage.wearmouse.ui.input;
 
 import android.app.Activity;
-import android.app.Fragment;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.support.wearable.input.RotaryEncoder;
-import android.support.wearable.view.DismissOverlayView;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.input.KeyboardHelper.Key;
 import com.ginkage.wearmouse.input.KeypadController;
 import com.ginkage.wearmouse.input.KeypadGestureDetector;
+import com.ginkage.wearmouse.ui.input.InputActivity.SupportsGenericMotion;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingController.ScreenKey;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingRequest;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 
-/** The Cursor Keypad UI fragment. */
-public class KeypadFragment extends Fragment {
+/** The Cursor Keypad UI fragment adapted for phones. */
+public class KeypadFragment extends Fragment implements SupportsGenericMotion {
     private ImageView pointerView;
     private ImageView crossView;
     private LayoutParams defaultLayout;
     private LayoutParams layoutParams;
     private TextView swipeName;
-    private FrameLayout keypadHint;
-    private FrameLayout swipeDismissLayout;
-    private DismissOverlayView dismissOverlay;
+    private MaterialCardView keypadHint;
     private KeypadGestureDetector gestureDetector;
     private KeypadGestureDetector.GestureListener gestureListener;
     private KeypadController controller;
@@ -59,25 +59,26 @@ public class KeypadFragment extends Fragment {
     private int frameHeight;
     private int pointerWidth;
     private int pointerHeight;
-    private float scrollFactor;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        Context context = getContext();
+        Context context = requireContext();
         controller = new KeypadController(context, new KeypadUi(), new DefaultKeyNameProvider());
         gestureListener = controller.onCreate(context);
 
-        onboardingRequest = new OnboardingRequest(getActivity(), ScreenKey.KEYPAD);
+        onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.KEYPAD);
         if (!onboardingRequest.isComplete()) {
             onboardingRequest.start(this);
         }
     }
 
+    @Nullable
     @Override
     public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
         View root = inflater.inflate(R.layout.fragment_keypad, container, false);
 
         root.findViewById(R.id.container)
@@ -88,7 +89,7 @@ public class KeypadFragment extends Fragment {
                                 frameHeight = v.getMeasuredHeight();
                                 gestureDetector =
                                         new KeypadGestureDetector(
-                                                getContext(),
+                                                requireContext(),
                                                 gestureListener,
                                                 frameWidth,
                                                 frameHeight);
@@ -101,18 +102,12 @@ public class KeypadFragment extends Fragment {
                             }
                         });
 
-        scrollFactor = -ViewConfiguration.get(getContext()).getScaledVerticalScrollFactor() / 5.0f;
-
         swipeName = root.findViewById(R.id.swipe_name);
         pointerView = root.findViewById(R.id.pointer_image);
         crossView = root.findViewById(R.id.cross);
 
         keypadHint = root.findViewById(R.id.keypad_hint);
-        keypadHint.setOnTouchListener(this::onTouchHint);
-
-        dismissOverlay = root.findViewById(R.id.dismiss_overlay);
-
-        swipeDismissLayout = getActivity().findViewById(android.R.id.content);
+        keypadHint.setOnClickListener(v -> keypadHint.setVisibility(View.GONE));
 
         return root;
     }
@@ -126,42 +121,28 @@ public class KeypadFragment extends Fragment {
         super.onActivityResult(requestCode, resultCode, data);
     }
 
-    private boolean onTouchHint(View v, MotionEvent event) {
-        if (event.getActionMasked() == MotionEvent.ACTION_UP) {
-            v.setVisibility(View.GONE);
-        }
-        return true;
-    }
-
     @Override
     public void onResume() {
         super.onResume();
         controller.onResume();
-        getView().requestFocus();
+        View view = getView();
+        if (view != null) {
+            view.requestFocus();
+        }
     }
 
     @Override
     public void onDestroy() {
-        controller.onDestroy(getContext());
+        controller.onDestroy(requireContext());
         super.onDestroy();
     }
 
+    @Override
     public boolean onGenericMotionEvent(MotionEvent ev) {
-        if (ev.getAction() == MotionEvent.ACTION_SCROLL && RotaryEncoder.isFromRotaryEncoder(ev)) {
-            controller.onRotaryInput(RotaryEncoder.getRotaryAxisValue(ev) * scrollFactor);
-            return true;
-        }
         return false;
     }
 
     public boolean onTouchEvent(MotionEvent e) {
-        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
-            // Prevent Swipe-To-Dismiss
-            MotionEvent cancel = MotionEvent.obtain(e);
-            cancel.setAction(MotionEvent.ACTION_CANCEL);
-            swipeDismissLayout.onTouchEvent(cancel);
-            cancel.recycle();
-        }
         gestureDetector.onTouchEvent(e);
         return true;
     }
@@ -174,7 +155,10 @@ public class KeypadFragment extends Fragment {
 
         @Override
         public void showDismissOverlay() {
-            dismissOverlay.show();
+            View root = getView();
+            if (root != null) {
+                Snackbar.make(root, R.string.pref_inputCursor, Snackbar.LENGTH_SHORT).show();
+            }
         }
 
         @Override
@@ -192,16 +176,15 @@ public class KeypadFragment extends Fragment {
         @Override
         public void setCenterText(String text, boolean is8Way) {
             swipeName.setText(text);
-            crossView.setImageDrawable(
-                    getResources()
-                            .getDrawable(
-                                    is8Way ? R.drawable.kp_cross_8_way : R.drawable.kp_cross_4_way,
-                                    null));
+        crossView.setImageDrawable(
+            ContextCompat.getDrawable(
+                requireContext(),
+                is8Way ? R.drawable.kp_cross_8_way : R.drawable.kp_cross_4_way));
         }
 
         @Override
         public void onDeviceDisconnected() {
-            getActivity().finish();
+            requireActivity().finish();
         }
     }
 

@@ -18,18 +18,13 @@ package com.ginkage.wearmouse.input;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import android.app.RemoteInput;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Bundle;
-import android.support.wearable.input.RemoteInputConstants;
-import android.support.wearable.input.RemoteInputIntent;
 import androidx.annotation.MainThread;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
-import javax.annotation.Nullable;
+import com.ginkage.wearmouse.ui.input.KeyboardInputActivity;
 
 /** Controls the Keyboard input behaviour for the corresponding UI. */
 public class KeyboardInputController {
@@ -81,26 +76,8 @@ public class KeyboardInputController {
      * @param pm Package Manager for checking if the intent can be resolved.
      * @return Intent for Remote Input or {@code null} if Remote Input is not supported.
      */
-    public @Nullable Intent getInputIntent(PackageManager pm) {
-        Bundle extras = new Bundle();
-        extras.putBoolean(RemoteInputConstants.EXTRA_DISALLOW_EMOJI, true);
-        final Intent inputIntent =
-                new Intent(RemoteInputIntent.ACTION_REMOTE_INPUT)
-                        .putExtra(
-                                RemoteInputIntent.EXTRA_REMOTE_INPUTS,
-                                new RemoteInput[] {
-                                    new RemoteInput.Builder(Intent.EXTRA_TEXT)
-                                            .setAllowFreeFormInput(true)
-                                            .addExtras(extras)
-                                            .build()
-                                })
-                        .putExtra(RemoteInputIntent.EXTRA_SKIP_CONFIRMATION_UI, true);
-
-        if (pm.resolveActivity(inputIntent, PackageManager.MATCH_DEFAULT_ONLY) != null) {
-            return inputIntent;
-        }
-
-        return null;
+    public Intent getInputIntent(Context context) {
+        return new Intent(context, KeyboardInputActivity.class);
     }
 
     /**
@@ -133,13 +110,13 @@ public class KeyboardInputController {
      * in response to the Intent returned by {@code getInputIntent}.
      */
     public void onActivityResult(Intent data) {
-        final Bundle result = RemoteInput.getResultsFromIntent(data);
-        if (result != null) {
-            CharSequence text = result.getCharSequence(Intent.EXTRA_TEXT);
-            if (text != null) {
-                for (int i = 0, n = text.length(); i < n; ++i) {
-                    keyboardHelper.sendChar(text.charAt(i));
-                }
+        if (data == null) {
+            return;
+        }
+        CharSequence text = data.getCharSequenceExtra(KeyboardInputActivity.EXTRA_RESULT_TEXT);
+        if (text != null) {
+            for (int i = 0, n = text.length(); i < n; ++i) {
+                keyboardHelper.sendChar(text.charAt(i));
             }
         }
     }

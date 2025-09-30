@@ -1,0 +1,3 @@
+/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/.cxx/Debug/154x6m6l/armeabi-v7a/CMakeFiles/sensor_fusion_jni.dir
+/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/.cxx/Debug/154x6m6l/armeabi-v7a/CMakeFiles/edit_cache.dir
+/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/.cxx/Debug/154x6m6l/armeabi-v7a/CMakeFiles/rebuild_cache.dir

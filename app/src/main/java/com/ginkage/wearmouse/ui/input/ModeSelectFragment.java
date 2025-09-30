@@ -19,15 +19,16 @@ package com.ginkage.wearmouse.ui.input;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.preference.Preference;
-import android.preference.PreferenceFragment;
-import android.support.wearable.preference.WearablePreferenceActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.input.KeyboardInputController;
 import com.ginkage.wearmouse.ui.input.InputActivity.InputMode;
 
 /** Main menu for choosing the input mode. Also handles the Keyboard Input mode. */
-public class ModeSelectFragment extends PreferenceFragment {
+public class ModeSelectFragment extends PreferenceFragmentCompat {
 
     private static final String KEY_PREF_INPUT_MOUSE = "pref_inputMouse";
     private static final String KEY_PREF_INPUT_TOUCHPAD = "pref_inputTouchpad";
@@ -38,27 +39,25 @@ public class ModeSelectFragment extends PreferenceFragment {
     private KeyboardInputController keyboardController;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        addPreferencesFromResource(R.xml.prefs_mode_select);
+        keyboardController = new KeyboardInputController(requireActivity()::finish);
+        keyboardController.onCreate(requireContext());
+    }
 
-        WearablePreferenceActivity activity = ((WearablePreferenceActivity) getActivity());
-        activity.setAmbientEnabled();
+    @Override
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+        setPreferencesFromResource(R.xml.prefs_mode_select, rootKey);
 
         assignIntent(KEY_PREF_INPUT_MOUSE, InputMode.MOUSE);
         assignIntent(KEY_PREF_INPUT_TOUCHPAD, InputMode.TOUCHPAD);
         assignIntent(KEY_PREF_INPUT_CURSOR, InputMode.KEYPAD);
 
-        keyboardController = new KeyboardInputController(activity::finish);
-        keyboardController.onCreate(getContext());
-
         Preference keyboardPref = findPreference(KEY_PREF_INPUT_KEYBOARD);
-        Intent intent = keyboardController.getInputIntent(getContext().getPackageManager());
-        if (intent == null) {
-            keyboardPref.setEnabled(false);
-        } else {
+        if (keyboardPref != null) {
             keyboardPref.setOnPreferenceClickListener(
                     (p) -> {
+                        Intent intent = keyboardController.getInputIntent(requireContext());
                         startActivityForResult(intent, INPUT_REQUEST_CODE);
                         return true;
                     });
@@ -69,12 +68,14 @@ public class ModeSelectFragment extends PreferenceFragment {
     public void onResume() {
         super.onResume();
         keyboardController.onResume();
-        getView().requestFocus();
+        if (getView() != null) {
+            getView().requestFocus();
+        }
     }
 
     @Override
     public void onDestroy() {
-        keyboardController.onDestroy(getContext());
+        keyboardController.onDestroy(requireContext());
         super.onDestroy();
     }
 
@@ -87,10 +88,16 @@ public class ModeSelectFragment extends PreferenceFragment {
     }
 
     private void assignIntent(String prefKey, int inputMode) {
-        findPreference(prefKey)
-                .setIntent(
-                        new Intent(getActivity(), InputActivity.class)
-                                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                                .putExtra(InputActivity.EXTRA_INPUT_MODE, inputMode));
+        Preference preference = findPreference(prefKey);
+        if (preference != null) {
+            preference.setOnPreferenceClickListener(
+                    pref -> {
+                        startActivity(
+                                new Intent(requireContext(), InputActivity.class)
+                                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                        .putExtra(InputActivity.EXTRA_INPUT_MODE, inputMode));
+                        return true;
+                    });
+        }
     }
 }

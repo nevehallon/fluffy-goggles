@@ -108,6 +108,10 @@
 
     <!-- Title of the Keyboard text input emulation mode -->
     <string name="pref_inputKeyboard">Keyboard input</string>
+  <string name="menu_mouse">Mouse</string>
+  <string name="menu_touchpad">Touchpad</string>
+  <string name="menu_keypad">Keypad</string>
+  <string name="menu_keyboard">Keyboard</string>
 
     <!-- Title at the top of settings view -->
     <string name="pref_inputSettings">Settings</string>

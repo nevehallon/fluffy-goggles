@@ -1,0 +1,21 @@
+                        -H/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/src/main/cpp
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=28
+-DANDROID_PLATFORM=android-28
+-DANDROID_ABI=arm64-v8a
+-DCMAKE_ANDROID_ARCH_ABI=arm64-v8a
+-DANDROID_NDK=/Users/nevehallon/Library/Android/sdk/ndk/27.1.12297006
+-DCMAKE_ANDROID_NDK=/Users/nevehallon/Library/Android/sdk/ndk/27.1.12297006
+-DCMAKE_TOOLCHAIN_FILE=/Users/nevehallon/Library/Android/sdk/ndk/27.1.12297006/build/cmake/android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=/Users/nevehallon/Library/Android/sdk/cmake/3.22.1/bin/ninja
+-DCMAKE_CXX_FLAGS=-std=c++11 -Os -ffunction-sections -fdata-sections -fvisibility=hidden
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/build/intermediates/cxx/Debug/154x6m6l/obj/arm64-v8a
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/build/intermediates/cxx/Debug/154x6m6l/obj/arm64-v8a
+-DCMAKE_BUILD_TYPE=Debug
+-B/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/.cxx/Debug/154x6m6l/arm64-v8a
+-GNinja
+-DANDROID_ARM_NEON=TRUE
+-DANDROID_TOOLCHAIN=clang
+                        Build command args: []
+                        Version: 2

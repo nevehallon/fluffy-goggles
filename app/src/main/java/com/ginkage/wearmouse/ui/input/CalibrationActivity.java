@@ -17,19 +17,18 @@
 package com.ginkage.wearmouse.ui.input;
 
 import android.os.Bundle;
-import android.support.wearable.activity.WearableActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.input.CalibrationController;
 
 /** Show a spinner animation while the gyroscope is being calibrated. */
-public class CalibrationActivity extends WearableActivity {
+public class CalibrationActivity extends AppCompatActivity {
 
     private CalibrationController calibrationController;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setAmbientEnabled();
         setContentView(R.layout.activity_calibration);
 
         calibrationController = new CalibrationController(this, this::onCalibrationComplete);

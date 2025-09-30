@@ -25,50 +25,62 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.wearable.preference.WearablePreferenceActivity;
-
+import android.view.MenuItem;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.splashscreen.SplashScreen;
-
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingController.ScreenKey;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingRequest;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Main activity that is started from launcher. */
-public class WelcomeActivity extends WearablePreferenceActivity {
-    private OnboardingRequest onboardingRequest;
-    private static final List<String> requiredPermissions = ImmutableList.of(
-            BLUETOOTH_ADVERTISE, BLUETOOTH_CONNECT, BLUETOOTH_SCAN, BLUETOOTH
-    );
+public class WelcomeActivity extends AppCompatActivity implements PreferenceHost {
+    private static final int PERMISSION_REQUEST_CODE = 1;
+    private static final List<String> REQUIRED_PERMISSIONS =
+            ImmutableList.of(BLUETOOTH_ADVERTISE, BLUETOOTH_CONNECT, BLUETOOTH_SCAN, BLUETOOTH);
 
-    @Override
-    public void onRequestPermissionsResult(
-            int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == 1) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                maybeStartOnboarding();
-                return;
-            }
-            finish();
-        }
-    }
+    private OnboardingRequest onboardingRequest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_welcome);
+
+        Toolbar toolbar = findViewById(R.id.welcome_toolbar);
+        setSupportActionBar(toolbar);
+    toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+        }
+
+        getSupportFragmentManager()
+                .addOnBackStackChangedListener(
+                        () -> {
+                            if (getSupportActionBar() != null) {
+                                boolean hasBackStack =
+                                        getSupportFragmentManager().getBackStackEntryCount() > 0;
+                                getSupportActionBar().setDisplayHomeAsUpEnabled(hasBackStack);
+                            }
+                        });
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             List<String> missingPermissions = new ArrayList<>();
-            for (String permission : requiredPermissions) {
-                if (checkSelfPermission(permission)  != PackageManager.PERMISSION_GRANTED) {
+            for (String permission : REQUIRED_PERMISSIONS) {
+                if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                     missingPermissions.add(permission);
                 }
             }
             if (!missingPermissions.isEmpty()) {
-                requestPermissions(missingPermissions.toArray(new String[0]), 1);
+                requestPermissions(
+                        missingPermissions.toArray(new String[0]), PERMISSION_REQUEST_CODE);
                 return;
             }
         }
@@ -77,27 +89,63 @@ public class WelcomeActivity extends WearablePreferenceActivity {
     }
 
     @Override
+    public void onRequestPermissionsResult(
+            int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                maybeStartOnboarding();
+            } else {
+                Snackbar.make(
+                                findViewById(R.id.welcome_container),
+                                R.string.pref_bluetooth_unavailable,
+                                Snackbar.LENGTH_LONG)
+                        .show();
+                finish();
+            }
+        }
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (onboardingRequest.isMyResult(requestCode, data)) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (onboardingRequest != null && onboardingRequest.isMyResult(requestCode, data)) {
             if (resultCode == RESULT_OK) {
                 onboardingRequest.setComplete();
-                startPreferenceFragment(new PairedDevicesFragment(), true);
+                navigateTo(new PairedDevicesFragment(), true);
+            } else {
+                finish();
             }
-            finish();
         }
-        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            getOnBackPressedDispatcher().onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     private void maybeStartOnboarding() {
         onboardingRequest = new OnboardingRequest(this, ScreenKey.WELCOME);
         if (onboardingRequest.isComplete()) {
-            startDevicesFragment();
+            navigateTo(new PairedDevicesFragment(), false);
         } else {
             onboardingRequest.start();
         }
     }
 
-    private void startDevicesFragment() {
-        startPreferenceFragment(new PairedDevicesFragment(), false);
+    @Override
+    public void navigateTo(Fragment fragment, boolean addToBackStack) {
+        FragmentTransaction transaction =
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.welcome_container, fragment);
+        if (addToBackStack) {
+            transaction.addToBackStack(null);
+        }
+        transaction.commit();
     }
 }

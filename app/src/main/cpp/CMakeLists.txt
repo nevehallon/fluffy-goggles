@@ -23,3 +23,9 @@ add_library(sensor_fusion_jni SHARED
 target_link_libraries(sensor_fusion_jni
     ${android-lib}
     ${log-lib})
+
+if(ANDROID)
+    target_link_options(sensor_fusion_jni PRIVATE
+        "-Wl,-z,max-page-size=16384"
+        "-Wl,-z,common-page-size=16384")
+endif()

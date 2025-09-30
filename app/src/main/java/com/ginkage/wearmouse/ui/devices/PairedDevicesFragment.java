@@ -25,11 +25,13 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
 import android.os.StrictMode;
-import android.preference.Preference;
-import android.preference.PreferenceFragment;
-import android.support.wearable.preference.WearablePreferenceActivity;
 import android.util.Log;
+import android.view.View;
 import androidx.annotation.MainThread;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile;
@@ -38,10 +40,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Paired Bluetooth devices list. */
-public class PairedDevicesFragment extends PreferenceFragment {
+public class PairedDevicesFragment extends PreferenceFragmentCompat {
     private static final String TAG = "BluetoothSettings";
 
     private static final int PREFERENCE_ORDER_NORMAL = 100;
+    private static final int DISCOVERABLE_REQUEST = 3;
 
     private BluetoothAdapter bluetoothAdapter;
     private HidDeviceProfile hidDeviceProfile;
@@ -50,32 +53,18 @@ public class PairedDevicesFragment extends PreferenceFragment {
     private final List<Preference> bondedDevices = new ArrayList<>();
 
     private boolean scanReceiverRegistered;
+    private boolean stateReceiverRegistered;
+    private PreferenceHost preferenceHost;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        final StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
-        try {
-            addPreferencesFromResource(R.xml.prefs_paired_devices);
-        } finally {
-            StrictMode.setThreadPolicy(oldPolicy);
-        }
-
-        Context context = getContext();
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
         hidDataSender = HidDataSender.getInstance();
-        hidDeviceProfile = hidDataSender.register(context, profileListener);
-
-        context.registerReceiver(
-                bluetoothStateReceiver, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-        if (!bluetoothAdapter.isEnabled()) {
-            bluetoothAdapter.enable();
+        if (context instanceof PreferenceHost) {
+            preferenceHost = (PreferenceHost) context;
+        } else {
+            throw new IllegalStateException("Parent activity must implement PreferenceHost");
         }
     }
 
@@ -83,7 +72,10 @@ public class PairedDevicesFragment extends PreferenceFragment {
     public void onResume() {
         super.onResume();
         updateBluetoothStateAndDevices();
-        getView().requestFocus();
+        View view = getView();
+        if (view != null) {
+            view.requestFocus();
+        }
     }
 
     @Override
@@ -95,13 +87,39 @@ public class PairedDevicesFragment extends PreferenceFragment {
     @Override
     public void onDestroy() {
         Context context = getContext();
-        context.unregisterReceiver(bluetoothStateReceiver);
-        hidDataSender.unregister(context, profileListener);
-        context.stopService(new Intent(context, NotificationService.class));
+        if (context != null) {
+            if (stateReceiverRegistered) {
+                context.unregisterReceiver(bluetoothStateReceiver);
+                stateReceiverRegistered = false;
+            }
+            if (hidDataSender != null) {
+                hidDataSender.unregister(context, profileListener);
+            }
+            context.stopService(new Intent(context, NotificationService.class));
+        }
         super.onDestroy();
     }
 
+    @Override
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+        final StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
+        try {
+            setPreferencesFromResource(R.xml.prefs_paired_devices, rootKey);
+        } finally {
+            StrictMode.setThreadPolicy(oldPolicy);
+        }
+
+        Context context = requireContext();
+    hidDeviceProfile = hidDataSender.register(context, profileListener);
+    context.registerReceiver(
+        bluetoothStateReceiver, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
+    stateReceiverRegistered = true;
+    }
+
     protected void updateBluetoothStateAndDevices() {
+        if (bluetoothAdapter == null) {
+            return;
+        }
         switch (bluetoothAdapter.getState()) {
             case BluetoothAdapter.STATE_OFF:
                 unregisterScanReceiver();
@@ -110,7 +128,7 @@ public class PairedDevicesFragment extends PreferenceFragment {
             case BluetoothAdapter.STATE_TURNING_ON:
             case BluetoothAdapter.STATE_TURNING_OFF:
                 clearBondedDevices();
-                startActivity(new Intent(getActivity(), BluetoothStateActivity.class));
+                startActivity(new Intent(requireContext(), BluetoothStateActivity.class));
                 break;
             case BluetoothAdapter.STATE_ON:
                 registerScanReceiver();
@@ -121,6 +139,9 @@ public class PairedDevicesFragment extends PreferenceFragment {
     }
 
     protected void updateBondedDevices() {
+        if (bluetoothAdapter == null) {
+            return;
+        }
         for (BluetoothDevice device : bluetoothAdapter.getBondedDevices()) {
             updatePreferenceBondState(device);
         }
@@ -161,16 +182,20 @@ public class PairedDevicesFragment extends PreferenceFragment {
         final IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(BluetoothDevice.ACTION_NAME_CHANGED);
         intentFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
-        getContext().registerReceiver(bluetoothScanReceiver, intentFilter);
+        requireContext().registerReceiver(bluetoothScanReceiver, intentFilter);
         scanReceiverRegistered = true;
 
-        BluetoothUtils.setScanMode(
-                bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0);
+    if (!BluetoothUtils.setScanMode(
+        bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0)) {
+        Intent discoverableIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
+        discoverableIntent.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 300);
+        startActivityForResult(discoverableIntent, DISCOVERABLE_REQUEST);
+    }
     }
 
     private void unregisterScanReceiver() {
         if (scanReceiverRegistered) {
-            getContext().unregisterReceiver(bluetoothScanReceiver);
+            requireContext().unregisterReceiver(bluetoothScanReceiver);
             scanReceiverRegistered = false;
             BluetoothUtils.setScanMode(bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE, 0);
         }
@@ -204,8 +229,7 @@ public class PairedDevicesFragment extends PreferenceFragment {
                     }
 
                     if (state == BluetoothProfile.STATE_CONNECTED) {
-                        ((WearablePreferenceActivity) getActivity())
-                                .startPreferenceFragment(new ModeSelectFragment(), true);
+                        preferenceHost.navigateTo(new ModeSelectFragment(), true);
                     }
                 }
 
@@ -267,7 +291,10 @@ public class PairedDevicesFragment extends PreferenceFragment {
      * <p>Returns null if no preference found.
      */
     private BluetoothDevicePreference findDevicePreference(final BluetoothDevice device) {
-        return (BluetoothDevicePreference) findPreference(device.getAddress());
+        Preference preference = findPreference(device.getAddress());
+        return preference instanceof BluetoothDevicePreference
+                ? (BluetoothDevicePreference) preference
+                : null;
     }
 
     /**
@@ -278,7 +305,7 @@ public class PairedDevicesFragment extends PreferenceFragment {
     private BluetoothDevicePreference findOrAllocateDevicePreference(final BluetoothDevice device) {
         BluetoothDevicePreference pref = findDevicePreference(device);
         if (pref == null) {
-            pref = new BluetoothDevicePreference(getContext(), device, hidDeviceProfile);
+            pref = new BluetoothDevicePreference(requireContext(), device, hidDeviceProfile);
         }
         return pref;
     }

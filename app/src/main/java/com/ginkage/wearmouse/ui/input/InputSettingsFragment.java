@@ -20,9 +20,10 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.StrictMode;
-import android.preference.Preference;
-import android.preference.PreferenceFragment;
-import android.preference.SwitchPreference;
+import androidx.annotation.Nullable;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SwitchPreferenceCompat;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.input.SettingsUtil;
 import com.ginkage.wearmouse.input.SettingsUtil.SettingKey;
@@ -31,28 +32,31 @@ import com.ginkage.wearmouse.ui.onboarding.OnboardingController.ScreenKey;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingRequest;
 
 /** The main Settings fragment. */
-public class InputSettingsFragment extends PreferenceFragment {
+public class InputSettingsFragment extends PreferenceFragmentCompat {
     private static final String ONBOARDING_PREF = "pref_settingReplayTutorials";
     private static final int CALIBRATION_REQUEST_CODE = 1;
 
     private SettingsUtil settings;
-    private SwitchPreference calibrationPref;
+    private SwitchPreferenceCompat calibrationPref;
     private OnboardingRequest onboardingRequest;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
+    public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        settings = new SettingsUtil(requireContext());
+        onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.CALIBRATION);
+    }
 
+    @Override
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         final StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
         try {
-            addPreferencesFromResource(R.xml.prefs_input_settings);
+            setPreferencesFromResource(R.xml.prefs_input_settings, rootKey);
         } finally {
             StrictMode.setThreadPolicy(oldPolicy);
         }
 
-        settings = new SettingsUtil(getActivity());
-        onboardingRequest = new OnboardingRequest(getActivity(), ScreenKey.CALIBRATION);
-        calibrationPref = (SwitchPreference) findPreference(SettingKey.CALIBRATION);
+        calibrationPref = (SwitchPreferenceCompat) findPreference(SettingKey.CALIBRATION);
 
         initBooleanPref(SettingKey.STABILIZE);
         initBooleanPref(SettingKey.CURSOR_8_WAY);
@@ -67,40 +71,47 @@ public class InputSettingsFragment extends PreferenceFragment {
                     return true;
                 });
 
-        OnboardingController onboardingController = new OnboardingController(getActivity());
+        OnboardingController onboardingController = new OnboardingController(requireActivity());
         Preference onboardingPref = findPreference(ONBOARDING_PREF);
-        onboardingPref.setEnabled(onboardingController.isAnyComplete());
-        onboardingPref.setOnPreferenceClickListener(
-                preference -> {
-                    if (preference.isEnabled()) {
-                        onboardingController.resetAll();
-                        preference.setEnabled(false);
-                    }
-                    return true;
-                });
+        if (onboardingPref != null) {
+            onboardingPref.setEnabled(onboardingController.isAnyComplete());
+            onboardingPref.setOnPreferenceClickListener(
+                    preference -> {
+                        if (preference.isEnabled()) {
+                            onboardingController.resetAll();
+                            preference.setEnabled(false);
+                        }
+                        return true;
+                    });
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        getView().requestFocus();
+        if (getView() != null) {
+            getView().requestFocus();
+        }
     }
 
     private void initBooleanPref(@SettingKey final String key) {
-        final SwitchPreference pref = (SwitchPreference) findPreference(key);
-        pref.setChecked(settings.getBoolean(key));
-        pref.setOnPreferenceChangeListener(
-                (p, newVal) -> {
-                    settings.setBoolean(p.getKey(), ((Boolean) newVal));
-                    return true;
-                });
+        final SwitchPreferenceCompat pref = (SwitchPreferenceCompat) findPreference(key);
+        if (pref != null) {
+            pref.setChecked(settings.getBoolean(key));
+            pref.setOnPreferenceChangeListener(
+                    (p, newVal) -> {
+                        settings.setBoolean(p.getKey(), ((Boolean) newVal));
+                        return true;
+                    });
+        }
     }
 
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (onboardingRequest.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
             startActivityForResult(
-                    new Intent(getActivity(), CalibrationActivity.class), CALIBRATION_REQUEST_CODE);
+                    new Intent(requireContext(), CalibrationActivity.class),
+                    CALIBRATION_REQUEST_CODE);
         } else if (requestCode == CALIBRATION_REQUEST_CODE) {
             settings.setBoolean(SettingKey.CALIBRATION, resultCode == Activity.RESULT_OK);
         }
@@ -110,8 +121,10 @@ public class InputSettingsFragment extends PreferenceFragment {
 
     private void updateCalibrationPref() {
         boolean calibrated = settings.getBoolean(SettingKey.CALIBRATION);
-        calibrationPref.setChecked(calibrated);
-        calibrationPref.setTitle(
-                calibrated ? R.string.setting_recalibrate : R.string.pref_settingCalibration);
+        if (calibrationPref != null) {
+            calibrationPref.setChecked(calibrated);
+            calibrationPref.setTitle(
+                    calibrated ? R.string.setting_recalibrate : R.string.pref_settingCalibration);
+        }
     }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_mode_mouse"
+        android:title="@string/menu_mouse"
+        android:icon="@drawable/ic_ms_mouse"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_mode_touchpad"
+        android:title="@string/menu_touchpad"
+        android:icon="@drawable/ic_ms_touchpad"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_mode_keypad"
+        android:title="@string/menu_keypad"
+        android:icon="@drawable/ic_ms_keypad"
+        app:showAsAction="ifRoom" />
+</menu>

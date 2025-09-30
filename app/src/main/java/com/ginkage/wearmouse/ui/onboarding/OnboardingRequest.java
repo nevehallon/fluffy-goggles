@@ -19,9 +19,9 @@ package com.ginkage.wearmouse.ui.onboarding;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import android.app.Activity;
-import android.app.Fragment;
 import android.content.Intent;
 import android.text.TextUtils;
+import androidx.fragment.app.Fragment;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingController.ScreenKey;
 
 /** Wrapper class that allows to launch a tutorial, check and store its completion state. */

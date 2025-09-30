@@ -16,30 +16,27 @@
 
 package com.ginkage.wearmouse.ui.input;
 
-import static android.content.Intent.ACTION_SCREEN_OFF;
-import static android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP;
-import static android.os.PowerManager.SCREEN_DIM_WAKE_LOCK;
-
 import android.app.Activity;
-import android.app.Fragment;
-import android.content.BroadcastReceiver;
-import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.os.PowerManager.WakeLock;
-import android.support.wearable.activity.WearableActivity;
 import android.view.KeyEvent;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import androidx.annotation.IntDef;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.input.KeyboardInputController;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
-/** Implements a "card-flip" animation using custom fragment transactions. */
-public class InputActivity extends WearableActivity {
+/** Phone-friendly host activity for mouse, touchpad, and keypad modes. */
+public class InputActivity extends AppCompatActivity {
     public static final String EXTRA_INPUT_MODE = "input_mode";
 
     @Retention(RetentionPolicy.SOURCE)
@@ -54,91 +51,68 @@ public class InputActivity extends WearableActivity {
 
     private KeyboardInputController keyboardController;
     private @InputMode int currentMode;
-    private WakeLock wakeLock;
-
-    private final BroadcastReceiver screenReceiver =
-            new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent intent) {
-                    if (ACTION_SCREEN_OFF.equals(intent.getAction())) {
-                        wakeUpAndFinish();
-                    }
-                }
-            };
+    private ExtendedFloatingActionButton keyboardFab;
+    private MaterialToolbar toolbar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_card_flip);
-        setAmbientEnabled();
+        setContentView(R.layout.activity_input);
 
-        PowerManager powerManager = getSystemService(PowerManager.class);
-        wakeLock =
-                powerManager.newWakeLock(
-                        SCREEN_DIM_WAKE_LOCK | ACQUIRE_CAUSES_WAKEUP, "WearMouse:PokeScreen");
+        toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        toolbar.setOnMenuItemClickListener(this::onMenuItemClick);
+
+        keyboardFab = findViewById(R.id.keyboard_fab);
 
         keyboardController = new KeyboardInputController(this::finish);
         keyboardController.onCreate(this);
 
-        currentMode = InputMode.MOUSE;
         Intent intent = getIntent();
-        if (intent != null) {
-            int mode = intent.getIntExtra(EXTRA_INPUT_MODE, -1);
-            if (mode > 0) {
-                currentMode = mode;
-            }
-        }
+        @InputMode int requestedMode = intent != null
+                ? intent.getIntExtra(EXTRA_INPUT_MODE, InputMode.MOUSE)
+                : InputMode.MOUSE;
+        currentMode = savedInstanceState != null
+                ? savedInstanceState.getInt(
+                        EXTRA_INPUT_MODE, InputMode.MOUSE)
+                : requestedMode;
 
-        getFragmentManager()
-                .beginTransaction()
-                .add(R.id.fragment_container, getFragment(currentMode))
-                .commit();
-
-        registerReceiver(screenReceiver, new IntentFilter(ACTION_SCREEN_OFF));
-    }
-
-    @Override
-    public void onEnterAmbient(Bundle ambientDetails) {
-        super.onEnterAmbient(ambientDetails);
-        wakeUpAndFinish();
+        setupKeyboardFab();
+        swapToMode(currentMode, false);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         keyboardController.onResume();
-        getFragment().getView().requestFocus();
+        Fragment fragment = getVisibleFragment();
+        if (fragment != null && fragment.getView() != null) {
+            fragment.getView().requestFocus();
+        }
     }
 
     @Override
     protected void onDestroy() {
-        unregisterReceiver(screenReceiver);
         keyboardController.onDestroy(this);
         super.onDestroy();
     }
 
     @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(EXTRA_INPUT_MODE, currentMode);
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        int keyCode = event.getKeyCode();
-        int action = event.getAction();
-        if (keyCode == KeyEvent.KEYCODE_STEM_1) {
-            if (action == KeyEvent.ACTION_UP) {
-                flipCard(
-                        currentMode == InputMode.MOUSE
-                                ? InputMode.TOUCHPAD
-                                : currentMode == InputMode.TOUCHPAD
-                                        ? InputMode.KEYPAD
-                                        : InputMode.MOUSE);
+        if (event.getAction() == KeyEvent.ACTION_UP) {
+            if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP) {
+                swapToMode(InputMode.MOUSE, true);
+                return true;
+            } else if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {
+                swapToMode(InputMode.TOUCHPAD, true);
+                return true;
             }
-            return true;
-        } else if (keyCode == KeyEvent.KEYCODE_STEM_2) {
-            if (action == KeyEvent.ACTION_UP) {
-                Intent intent = keyboardController.getInputIntent(getPackageManager());
-                if (intent != null) {
-                    startActivityForResult(intent, INPUT_REQUEST_CODE);
-                }
-            }
-            return true;
         }
         return super.dispatchKeyEvent(event);
     }
@@ -153,37 +127,104 @@ public class InputActivity extends WearableActivity {
 
     @Override
     public boolean onGenericMotionEvent(MotionEvent ev) {
-        return ((currentMode == InputMode.MOUSE
-                                && ((MouseFragment) getFragment()).onGenericMotionEvent(ev))
-                        || (currentMode == InputMode.TOUCHPAD
-                                && ((TouchpadFragment) getFragment()).onGenericMotionEvent(ev))
-                        || (currentMode == InputMode.KEYPAD
-                                && ((KeypadFragment) getFragment()).onGenericMotionEvent(ev)))
-                || super.onGenericMotionEvent(ev);
+        Fragment fragment = getVisibleFragment();
+        boolean handled = fragment instanceof SupportsGenericMotion
+                && ((SupportsGenericMotion) fragment).onGenericMotionEvent(ev);
+        return handled || super.onGenericMotionEvent(ev);
     }
 
-    private Fragment getFragment() {
-        return getFragmentManager().findFragmentById(R.id.fragment_container);
+    private void setupKeyboardFab() {
+    Intent keyboardIntent = keyboardController.getInputIntent(this);
+        if (keyboardIntent == null) {
+            keyboardFab.setEnabled(false);
+            keyboardFab.setAlpha(0.4f);
+            return;
+        }
+        keyboardFab.setOnClickListener(
+                v -> startActivityForResult(keyboardIntent, INPUT_REQUEST_CODE));
     }
 
-    private void flipCard(@InputMode int mode) {
+    private boolean onMenuItemClick(MenuItem item) {
+        switch (item.getItemId()) {
+            case R.id.action_mode_mouse:
+                swapToMode(InputMode.MOUSE, true);
+                return true;
+            case R.id.action_mode_touchpad:
+                swapToMode(InputMode.TOUCHPAD, true);
+                return true;
+            case R.id.action_mode_keypad:
+                swapToMode(InputMode.KEYPAD, true);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void swapToMode(@InputMode int mode, boolean animate) {
+        if (currentMode == mode && getVisibleFragment() != null) {
+            return;
+        }
+
         currentMode = mode;
-        getFragmentManager()
+        Fragment fragment = createFragmentForMode(mode);
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        fragmentManager
                 .beginTransaction()
-                .setCustomAnimations(R.animator.card_flip_right_in, R.animator.card_flip_right_out)
-                .replace(R.id.fragment_container, getFragment(currentMode))
+                .setCustomAnimations(
+                        animate ? R.animator.card_flip_right_in : 0,
+                        animate ? R.animator.card_flip_right_out : 0)
+                .replace(R.id.fragment_container, fragment)
                 .commit();
+
+        Menu menu = toolbar.getMenu();
+        if (menu != null) {
+            for (int i = 0; i < menu.size(); i++) {
+                MenuItem menuItem = menu.getItem(i);
+                menuItem.setChecked(matchesItem(menuItem.getItemId(), mode));
+            }
+        }
+        toolbar.setSubtitle(getSubtitleForMode(mode));
     }
 
-    private Fragment getFragment(@InputMode int mode) {
-        return mode == InputMode.KEYPAD
-                ? new KeypadFragment()
-                : mode == InputMode.MOUSE ? new MouseFragment() : new TouchpadFragment();
+    private boolean matchesItem(int itemId, @InputMode int mode) {
+        return (itemId == R.id.action_mode_mouse && mode == InputMode.MOUSE)
+                || (itemId == R.id.action_mode_touchpad && mode == InputMode.TOUCHPAD)
+                || (itemId == R.id.action_mode_keypad && mode == InputMode.KEYPAD);
     }
 
-    private void wakeUpAndFinish() {
-        wakeLock.acquire(500);
-        wakeLock.release();
-        finish();
+    private String getSubtitleForMode(@InputMode int mode) {
+        switch (mode) {
+            case InputMode.MOUSE:
+                return getString(R.string.pref_inputMouse);
+            case InputMode.TOUCHPAD:
+                return getString(R.string.pref_inputTouchpad);
+            case InputMode.KEYPAD:
+                return getString(R.string.pref_inputCursor);
+            default:
+                return "";
+        }
+    }
+
+    private Fragment getVisibleFragment() {
+        return getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+    }
+
+    private Fragment createFragmentForMode(@InputMode int mode) {
+        switch (mode) {
+            case InputMode.KEYPAD:
+                return new KeypadFragment();
+            case InputMode.TOUCHPAD:
+                return new TouchpadFragment();
+            case InputMode.MOUSE:
+            default:
+                return new MouseFragment();
+        }
+    }
+
+    /**
+     * Fragments can implement this to receive generic motion events (trackpad/scroll).
+     */
+    public interface SupportsGenericMotion {
+        boolean onGenericMotionEvent(MotionEvent ev);
     }
 }

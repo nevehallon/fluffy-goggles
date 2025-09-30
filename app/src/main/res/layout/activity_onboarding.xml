@@ -68,7 +68,7 @@
             android:minHeight="@dimen/round_button_circle_diameter_large"
             android:src="@drawable/ic_ob_arrow_forward"
             android:background="@drawable/ob_background_oval"
-            android:backgroundTint="@color/btn_colored_background_material"
+            android:backgroundTint="@color/colorPrimary"
             android:scaleType="center"
             tools:ignore="ContentDescription"/>
 

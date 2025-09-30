@@ -1,0 +1,18 @@
+# ninja log v5
+0	287	1759254959658841607	CMakeFiles/sensor_fusion_jni.dir/sensors/lowpass_filter.cc.o	640c584b43ec01dc
+4	446	1759254959820942094	CMakeFiles/sensor_fusion_jni.dir/util/matrix_3x3.cc.o	c08918173defe25c
+288	478	1759254959853048207	CMakeFiles/sensor_fusion_jni.dir/util/matrix_4x4.cc.o	444d049a29789b07
+2	508	1759254959879880017	CMakeFiles/sensor_fusion_jni.dir/sensors/android/device_accelerometer_sensor.cc.o	30a8281b4bc540bf
+3	509	1759254959882787398	CMakeFiles/sensor_fusion_jni.dir/sensors/android/device_gyroscope_sensor.cc.o	adc2940af77bdea9
+1	532	1759254959897470514	CMakeFiles/sensor_fusion_jni.dir/sensors/pose_prediction.cc.o	61155b404bac28bd
+0	554	1759254959921747819	CMakeFiles/sensor_fusion_jni.dir/sensor_fusion_jni.cc.o	39a3256060d3eb49
+0	568	1759254959941385196	CMakeFiles/sensor_fusion_jni.dir/sensors/mean_filter.cc.o	1692520e3cdb17ac
+0	585	1759254959959543778	CMakeFiles/sensor_fusion_jni.dir/sensors/gyroscope_bias_estimator.cc.o	fda943cf4fe7200e
+1	588	1759254959961679991	CMakeFiles/sensor_fusion_jni.dir/sensors/sensor_fusion_ekf.cc.o	6b7e743367007143
+4	605	1759254959978711695	CMakeFiles/sensor_fusion_jni.dir/sensors/android/sensor_event_producer.cc.o	b27130bf91e6d5ac
+0	636	1759254960010357141	CMakeFiles/sensor_fusion_jni.dir/orientation_tracker.cc.o	4fd770ef9f32f315
+508	695	1759254960070400316	CMakeFiles/sensor_fusion_jni.dir/util/vectorutils.cc.o	7ac9d8d6ad38a44a
+1	700	1759254960074618909	CMakeFiles/sensor_fusion_jni.dir/sensors/median_filter.cc.o	14610ba434d1c5cf
+447	734	1759254960109622487	CMakeFiles/sensor_fusion_jni.dir/util/matrixutils.cc.o	b87edb8e0ed6fd5b
+478	781	1759254960156274550	CMakeFiles/sensor_fusion_jni.dir/util/rotation.cc.o	a6565846ebbfc724
+781	830	1759254960203688822	/Users/nevehallon/Documents/GitHub/ginkage/wearmouse/app/build/intermediates/cxx/Debug/154x6m6l/obj/armeabi-v7a/libsensor_fusion_jni.so	e509bea84c6b3d2d

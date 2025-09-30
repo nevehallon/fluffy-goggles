@@ -20,7 +20,6 @@ import static android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP;
 import static android.os.PowerManager.FULL_WAKE_LOCK;
 
 import android.Manifest;
-import android.Manifest.permission;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
@@ -32,11 +31,12 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.StrictMode;
-import android.preference.Preference;
-import android.preference.PreferenceFragment;
-import android.preference.PreferenceGroup;
 import android.util.Log;
 import androidx.annotation.MainThread;
+import androidx.annotation.Nullable;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceFragmentCompat;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile;
@@ -58,7 +58,7 @@ import com.google.common.base.Preconditions;
  * available preference category and appear in the previous fragment bonded preference list. If the
  * bond fails the device will remain in the available preference category.
  */
-public class AvailableDevicesFragment extends PreferenceFragment {
+public class AvailableDevicesFragment extends PreferenceFragmentCompat {
     private static final String TAG = "BluetoothScan";
 
     private static final String KEY_PREF_BLUETOOTH_SCAN = "pref_bluetoothScan";
@@ -75,28 +75,25 @@ public class AvailableDevicesFragment extends PreferenceFragment {
     private BluetoothScanReceiver scanReceiver;
 
     private Preference initiateScanDevices;
-    private PreferenceGroup availableDevices;
+    private PreferenceCategory availableDevices;
 
-    private PowerManager.WakeLock wakeLock;
+    @Nullable private PowerManager.WakeLock wakeLock;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         final StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
         try {
-            addPreferencesFromResource(R.xml.prefs_available_devices);
+            setPreferencesFromResource(R.xml.prefs_available_devices, rootKey);
         } finally {
             StrictMode.setThreadPolicy(oldPolicy);
         }
 
-        Context context = getContext();
         bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
         hidDataSender = HidDataSender.getInstance();
-        hidDeviceProfile = hidDataSender.register(context, profileListener);
+        hidDeviceProfile = hidDataSender.register(requireContext(), profileListener);
 
-        initiateScanDevices = findPreference(KEY_PREF_BLUETOOTH_SCAN);
-        availableDevices = (PreferenceGroup) findPreference(KEY_PREF_BLUETOOTH_AVAILABLE);
+        initiateScanDevices = requirePreference(KEY_PREF_BLUETOOTH_SCAN);
+        availableDevices = requirePreference(KEY_PREF_BLUETOOTH_AVAILABLE);
         availableDevices.setLayoutResource(R.layout.preference_group_no_title);
 
         initScanDevices(initiateScanDevices);
@@ -104,32 +101,37 @@ public class AvailableDevicesFragment extends PreferenceFragment {
 
         registerStateReceiver();
 
-        if (context.checkSelfPermission(permission.ACCESS_FINE_LOCATION)
+        if (requireContext().checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(
                     new String[] {Manifest.permission.ACCESS_FINE_LOCATION}, PERMISSION_REQUEST);
         }
 
-        PowerManager powerManager = getContext().getSystemService(PowerManager.class);
-        wakeLock =
-                powerManager.newWakeLock(
-                        FULL_WAKE_LOCK | ACQUIRE_CAUSES_WAKEUP, "WearMouse:PokeScreen");
+        PowerManager powerManager = requireContext().getSystemService(PowerManager.class);
+        if (powerManager != null) {
+            wakeLock =
+                    powerManager.newWakeLock(
+                            FULL_WAKE_LOCK | ACQUIRE_CAUSES_WAKEUP, "WearMouse:PokeScreen");
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        getView().requestFocus();
+        if (getView() != null) {
+            getView().requestFocus();
+        }
     }
 
     @Override
     public void onRequestPermissionsResult(
             int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 return;
             }
-            getActivity().finish();
+            requireActivity().finish();
         }
     }
 
@@ -137,16 +139,20 @@ public class AvailableDevicesFragment extends PreferenceFragment {
     public void onStart() {
         super.onStart();
         checkBluetoothState();
-        wakeLock.acquire(3*60*1000L /*3 minutes*/);
+        if (wakeLock != null && !wakeLock.isHeld()) {
+            wakeLock.acquire(3 * 60 * 1000L /*3 minutes*/);
+        }
     }
 
     @Override
     public void onDestroy() {
-        wakeLock.release();
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+        }
         stopDiscovery();
         unregisterScanReceiver();
         unregisterStateReceiver();
-        hidDataSender.unregister(getContext(), profileListener);
+        hidDataSender.unregister(requireContext(), profileListener);
         super.onDestroy();
     }
 
@@ -214,7 +220,7 @@ public class AvailableDevicesFragment extends PreferenceFragment {
             case BluetoothAdapter.STATE_TURNING_OFF:
                 initiateScanDevices.setEnabled(false);
                 clearAvailableDevices();
-                startActivity(new Intent(getActivity(), BluetoothStateActivity.class));
+                startActivity(new Intent(requireContext(), BluetoothStateActivity.class));
                 break;
             case BluetoothAdapter.STATE_ON:
                 initiateScanDevices.setTitle(R.string.pref_bluetoothScan);
@@ -251,19 +257,19 @@ public class AvailableDevicesFragment extends PreferenceFragment {
         intentFilter.addAction(BluetoothDevice.ACTION_FOUND);
         intentFilter.addAction(BluetoothDevice.ACTION_NAME_CHANGED);
         intentFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
-        getContext().registerReceiver(scanReceiver = new BluetoothScanReceiver(), intentFilter);
+        requireContext().registerReceiver(scanReceiver = new BluetoothScanReceiver(), intentFilter);
 
         if (!BluetoothUtils.setScanMode(
                 bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE, 0)) {
             Intent discoverableIntent =
-                new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
+                    new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
             startActivityForResult(discoverableIntent, DISCOVERABLE_REQUEST);
         }
     }
 
     private void unregisterScanReceiver() {
         if (scanReceiver != null) {
-            getContext().unregisterReceiver(scanReceiver);
+            requireContext().unregisterReceiver(scanReceiver);
             scanReceiver = null;
             BluetoothUtils.setScanMode(bluetoothAdapter, BluetoothAdapter.SCAN_MODE_CONNECTABLE, 0);
         }
@@ -272,12 +278,12 @@ public class AvailableDevicesFragment extends PreferenceFragment {
     private void registerStateReceiver() {
         Preconditions.checkArgument(stateReceiver == null);
         final IntentFilter intentFilter = new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED);
-        getContext().registerReceiver(stateReceiver = new BluetoothStateReceiver(), intentFilter);
+        requireContext().registerReceiver(stateReceiver = new BluetoothStateReceiver(), intentFilter);
     }
 
     private void unregisterStateReceiver() {
         if (stateReceiver != null) {
-            getContext().unregisterReceiver(stateReceiver);
+            requireContext().unregisterReceiver(stateReceiver);
             stateReceiver = null;
         }
     }
@@ -296,7 +302,7 @@ public class AvailableDevicesFragment extends PreferenceFragment {
 
             switch (action == null ? "" : action) {
                 case BluetoothDevice.ACTION_FOUND:
-                    if (hidDeviceProfile.isProfileSupported(device)) {
+                    if (device != null && hidDeviceProfile.isProfileSupported(device)) {
                         addAvailableDevice(device);
                     }
                     break;
@@ -309,12 +315,16 @@ public class AvailableDevicesFragment extends PreferenceFragment {
                     initiateScanDevices.setTitle(R.string.pref_bluetoothScan);
                     break;
                 case BluetoothDevice.ACTION_BOND_STATE_CHANGED:
-                    updateAvailableDevice(device);
+                    if (device != null) {
+                        updateAvailableDevice(device);
+                    }
                     break;
                 case BluetoothDevice.ACTION_NAME_CHANGED:
-                    BluetoothDevicePreference pref = findDevicePreference(device);
-                    if (pref != null) {
-                        pref.updateName();
+                    if (device != null) {
+                        BluetoothDevicePreference pref = findDevicePreference(device);
+                        if (pref != null) {
+                            pref.updateName();
+                        }
                     }
                     break;
                 default: // fall out
@@ -349,30 +359,33 @@ public class AvailableDevicesFragment extends PreferenceFragment {
                 @MainThread
                 public void onAppStatusChanged(boolean registered) {
                     if (!registered) {
-                        getActivity().finish();
+                        requireActivity().finish();
                     }
                 }
             };
 
-    /**
-     * Looks for a preference in the preference group.
-     *
-     * <p>Returns null if no preference available.
-     */
     private BluetoothDevicePreference findDevicePreference(final BluetoothDevice device) {
-        return (BluetoothDevicePreference) findPreference(device.getAddress());
+        Preference pref = findPreference(device.getAddress());
+        if (pref instanceof BluetoothDevicePreference) {
+            return (BluetoothDevicePreference) pref;
+        }
+        return null;
     }
 
-    /**
-     * Looks for a preference in the preference group.
-     *
-     * <p>Allocates a new preference if none found.
-     */
     private BluetoothDevicePreference findOrAllocateDevicePreference(final BluetoothDevice device) {
         BluetoothDevicePreference pref = findDevicePreference(device);
         if (pref == null) {
-            pref = new BluetoothDevicePreference(getContext(), device, hidDeviceProfile);
+            pref = new BluetoothDevicePreference(requireContext(), device, hidDeviceProfile);
         }
         return pref;
+    }
+
+    private <T extends Preference> T requirePreference(String key) {
+        @SuppressWarnings("unchecked")
+        T preference = (T) findPreference(key);
+        if (preference == null) {
+            throw new IllegalStateException("Missing required preference with key: " + key);
+        }
+        return preference;
     }
 }

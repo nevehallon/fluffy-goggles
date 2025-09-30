@@ -18,22 +18,21 @@ package com.ginkage.wearmouse.ui.devices;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
-import android.support.wearable.preference.WearableDialogPreference;
-import android.support.wearable.view.AcceptDenyDialog;
 import android.text.TextUtils;
 import android.util.Log;
+import androidx.preference.Preference;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /** Preference class representing a single bluetooth device. */
-class BluetoothDevicePreference extends WearableDialogPreference {
+class BluetoothDevicePreference extends Preference {
     private static final String TAG = "BluetoothDevicePref";
 
     private final BluetoothDevice device;
@@ -53,38 +52,11 @@ class BluetoothDevicePreference extends WearableDialogPreference {
 
         setKey(this.device.getAddress());
         setIcon(R.drawable.ic_bt_bluetooth);
+        setIconSpaceReserved(false);
 
         updateName();
         updateBondState();
         updateClass();
-    }
-
-    @Override
-    protected void onPrepareDialogBuilder(AlertDialog.Builder builder) {
-        super.onPrepareDialogBuilder(builder);
-
-        connectionState = hidDeviceProfile.getConnectionState(device);
-        if (connectionState == BluetoothProfile.STATE_CONNECTED
-                || connectionState == BluetoothProfile.STATE_CONNECTING) {
-            builder.setPositiveButton(
-                    R.string.pref_bluetooth_disconnect,
-                    (dialog, which) -> hidDataSender.requestConnect(null));
-        } else {
-            builder.setPositiveButton(
-                    R.string.pref_bluetooth_connect,
-                    (dialog, which) -> hidDataSender.requestConnect(device));
-        }
-
-        if (connectionState == BluetoothProfile.STATE_CONNECTED) {
-            builder.setNegativeButton(
-                    R.string.pref_bluetooth_select,
-                    (dialog, which) -> hidDataSender.requestConnect(device));
-        } else if (device.getBluetoothClass() != null
-                && device.getBluetoothClass().getMajorDeviceClass()
-                        != BluetoothClass.Device.Major.PHONE) {
-            builder.setNegativeButton(
-                    R.string.pref_bluetooth_forget, (dialog, which) -> requestUnpair());
-        }
     }
 
     /** Present when the device is available */
@@ -94,13 +66,44 @@ class BluetoothDevicePreference extends WearableDialogPreference {
             // No need to try to connect to devices when we don't support any profiles
             // on the target device.
             if (hidDeviceProfile.isProfileSupported(device)) {
-                super.onClick();
+                showActionDialog();
             }
         } else {
             // Discovery may be in progress so cancel discovery before attempting to bond.
             stopDiscovery();
             device.createBond();
         }
+    }
+
+    private void showActionDialog() {
+        connectionState = hidDeviceProfile.getConnectionState(device);
+
+        MaterialAlertDialogBuilder builder =
+                new MaterialAlertDialogBuilder(getContext())
+                        .setTitle(getTitle())
+                        .setMessage(getSummary());
+
+        if (connectionState == BluetoothProfile.STATE_CONNECTED
+                || connectionState == BluetoothProfile.STATE_CONNECTING) {
+            builder.setPositiveButton(
+                    R.string.pref_bluetooth_disconnect, (dialog, which) -> hidDataSender.requestConnect(null));
+        } else {
+            builder.setPositiveButton(
+                    R.string.pref_bluetooth_connect, (dialog, which) -> hidDataSender.requestConnect(device));
+        }
+
+        if (connectionState == BluetoothProfile.STATE_CONNECTED) {
+            builder.setNeutralButton(
+                    R.string.pref_bluetooth_select, (dialog, which) -> hidDataSender.requestConnect(device));
+        } else if (device.getBluetoothClass() != null
+                && device.getBluetoothClass().getMajorDeviceClass()
+                        != BluetoothClass.Device.Major.PHONE) {
+            builder.setNeutralButton(
+                    R.string.pref_bluetooth_forget, (dialog, which) -> requestUnpair());
+        }
+
+        builder.setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss());
+        builder.show();
     }
 
     /** Request to unpair and remove the bond */
@@ -110,17 +113,18 @@ class BluetoothDevicePreference extends WearableDialogPreference {
         if (state == BluetoothDevice.BOND_BONDING) {
             BluetoothUtils.cancelBondProcess(device);
         } else if (state != BluetoothDevice.BOND_NONE) {
-            AcceptDenyDialog diag = new AcceptDenyDialog(getContext());
-            diag.setTitle(R.string.pref_bluetooth_unpair);
-            diag.setMessage(device.getName());
-            diag.setPositiveButton(
-                    (dialog, which) -> {
-                        if (!BluetoothUtils.removeBond(device)) {
-                            Log.w(TAG, "Unpair request rejected straight away.");
-                        }
-                    });
-            diag.setNegativeButton((dialog, which) -> {});
-            diag.show();
+            new MaterialAlertDialogBuilder(getContext())
+                    .setTitle(R.string.pref_bluetooth_unpair)
+                    .setMessage(device.getName())
+                    .setPositiveButton(
+                            android.R.string.ok,
+                            (dialog, which) -> {
+                                if (!BluetoothUtils.removeBond(device)) {
+                                    Log.w(TAG, "Unpair request rejected straight away.");
+                                }
+                            })
+                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss())
+                    .show();
         }
     }
 
@@ -140,7 +144,6 @@ class BluetoothDevicePreference extends WearableDialogPreference {
         }
 
         setTitle(name);
-        setDialogTitle(name);
         notifyChanged();
     }
 
@@ -181,10 +184,6 @@ class BluetoothDevicePreference extends WearableDialogPreference {
 
             case BluetoothClass.Device.WEARABLE_WRIST_WATCH:
                 setIcon(R.drawable.ic_bt_watch);
-                break;
-
-            case BluetoothClass.Device.WEARABLE_GLASSES:
-                setIcon(R.drawable.ic_bt_glass);
                 break;
             default: // fall out
         }
