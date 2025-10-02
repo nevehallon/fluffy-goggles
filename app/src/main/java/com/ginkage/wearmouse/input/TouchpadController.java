@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.input;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
@@ -32,6 +33,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 
 public class TouchpadController {
 
@@ -119,7 +121,8 @@ public class TouchpadController {
 	 *
 	 * @param context The context to unregister listener with.
 	 */
-	public void onDestroy(Context context) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    public void onDestroy(Context context) {
 		if (scheduledFuture != null) {
 			executor.shutdownNow();
 			scheduledFuture.cancel(true);
@@ -192,7 +195,8 @@ public class TouchpadController {
 		}
 	}
 
-	private void sendData() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    private void sendData() {
 		int x, y, wheel;
 		synchronized (pendingEvents) {
 			x = (int) dX;

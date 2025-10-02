@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.ui.devices;
 
 import static android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -29,6 +30,9 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
 import android.text.TextUtils;
+
+import androidx.annotation.RequiresPermission;
+
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
 import javax.annotation.Nullable;
@@ -106,7 +110,8 @@ public class NotificationService extends Service {
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	public void onDestroy() {
 		if (isForeground) {
 			stopForeground(true);

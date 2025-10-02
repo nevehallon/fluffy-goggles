@@ -16,10 +16,12 @@
 
 package com.ginkage.wearmouse;
 
+import android.Manifest;
 import android.app.Application;
 import android.bluetooth.BluetoothProfile;
 import android.content.Intent;
 
+import androidx.annotation.RequiresPermission;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleObserver;
 import androidx.lifecycle.OnLifecycleEvent;
@@ -35,7 +37,8 @@ public class WearMouseApp extends Application {
 	private SettingsUtil settingsUtil;
 
 	private final LifecycleObserver lifecycleObserver = new LifecycleObserver() {
-		@OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
 		public void onMoveToBackground() {
 			if (!settingsUtil.getBoolean(SettingKey.STAY_CONNECTED)) {
 				hidDataSender.requestConnect(null);

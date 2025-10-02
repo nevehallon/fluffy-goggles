@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.input;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
@@ -25,6 +26,8 @@ import android.provider.Settings;
 import android.view.MotionEvent;
 import android.view.Surface;
 import androidx.annotation.MainThread;
+import androidx.annotation.RequiresPermission;
+
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
 import com.ginkage.wearmouse.input.MouseSensorListener.HandMode;
 import com.ginkage.wearmouse.input.MouseSensorListener.MouseButton;
@@ -107,7 +110,8 @@ public class MouseController {
 	 *
 	 * @param context The context to unregister listener with.
 	 */
-	public void onDestroy(Context context) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    public void onDestroy(Context context) {
 		hidDataSender.unregister(context, profileListener);
 	}
 

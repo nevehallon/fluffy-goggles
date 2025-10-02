@@ -21,6 +21,7 @@ import static android.Manifest.permission.BLUETOOTH_ADVERTISE;
 import static android.Manifest.permission.BLUETOOTH_CONNECT;
 import static android.Manifest.permission.BLUETOOTH_SCAN;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -36,6 +37,7 @@ import android.view.ViewGroup;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
@@ -275,7 +277,8 @@ public class WelcomeActivity extends AppCompatActivity
 		return true;
 	}
 
-	private void showPairingRequestDialog(
+	@RequiresPermission(Manifest.permission.BLUETOOTH_PRIVILEGED)
+    private void showPairingRequestDialog(
 			@Nullable BluetoothDevice device, int pairingVariant, int passkey) {
 		dismissPairingDialog();
 		pendingPairingDevice = device;
@@ -423,7 +426,8 @@ public class WelcomeActivity extends AppCompatActivity
 		pendingPairingDevice = null;
 	}
 
-	private String formatDeviceLabel(@Nullable BluetoothDevice device) {
+	@RequiresPermission(BLUETOOTH_CONNECT)
+    private String formatDeviceLabel(@Nullable BluetoothDevice device) {
 		if (device == null) {
 			return getString(R.string.pref_bluetooth_unknown_device);
 		}

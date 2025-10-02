@@ -16,11 +16,12 @@
 
 package com.ginkage.wearmouse.ui.input;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import com.ginkage.wearmouse.R;
@@ -75,7 +76,8 @@ public class ModeSelectFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	public void onDestroy() {
 		keyboardController.onDestroy(requireContext());
 		super.onDestroy();

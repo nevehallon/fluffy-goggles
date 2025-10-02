@@ -16,6 +16,8 @@
 
 package com.ginkage.wearmouse.ui.input;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -28,6 +30,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -130,6 +133,7 @@ public class KeypadFragment extends Fragment implements SupportsGenericMotion {
 		}
 	}
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	@Override
 	public void onDestroy() {
 		controller.onDestroy(requireContext());
