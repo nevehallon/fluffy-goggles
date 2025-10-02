@@ -15,36 +15,60 @@
   limitations under the License.
   -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    android:title="@string/pref_inputSettings">
-    <androidx.preference.SwitchPreferenceCompat
-        android:key="pref_settingCalibration"
-        android:title="@string/pref_settingCalibration"
-        android:summary="@string/pref_settingCalibration_summary"
-        android:persistent="false"/>
-    <androidx.preference.SwitchPreferenceCompat
-        android:key="pref_settingStabilize"
-        android:title="@string/pref_settingStabilize"
-        android:summary="@string/pref_settingStabilize_summary"
-        android:persistent="false"/>
-    <androidx.preference.SwitchPreferenceCompat
-        android:key="pref_settingCursor8Way"
-        android:title="@string/pref_settingCursor8Way"
-        android:summary="@string/pref_settingCursor8Way_summary"
-        android:persistent="false"/>
-    <androidx.preference.SwitchPreferenceCompat
-        android:key="pref_settingReducedRate"
-        android:title="@string/pref_settingReducedRate"
-        android:summary="@string/pref_settingReducedRate_summary"
-        android:persistent="false"/>
-    <androidx.preference.SwitchPreferenceCompat
-        android:key="pref_settingStayConnected"
-        android:title="@string/pref_settingStayConnected"
-        android:summary="@string/pref_settingStayConnected_summary"
-        android:persistent="false"/>
-    <Preference
-        android:key="pref_settingReplayTutorials"
-        android:title="@string/pref_settingReplayTutorials"
-        android:summary="@string/pref_settingReplayTutorials_summary"
-        android:persistent="false"
-        android:enabled="false"/>
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:title="@string/pref_inputSettings">
+	<androidx.preference.SwitchPreferenceCompat
+		android:key="pref_settingCalibration"
+		android:title="@string/pref_settingCalibration"
+		android:summary="@string/pref_settingCalibration_summary"
+		android:persistent="false" />
+	<androidx.preference.SwitchPreferenceCompat
+		android:key="pref_settingStabilize"
+		android:title="@string/pref_settingStabilize"
+		android:summary="@string/pref_settingStabilize_summary"
+		android:persistent="false" />
+	<androidx.preference.SwitchPreferenceCompat
+		android:key="pref_settingCursor8Way"
+		android:title="@string/pref_settingCursor8Way"
+		android:summary="@string/pref_settingCursor8Way_summary"
+		android:persistent="false" />
+	<androidx.preference.SwitchPreferenceCompat
+		android:key="pref_settingReducedRate"
+		android:title="@string/pref_settingReducedRate"
+		android:summary="@string/pref_settingReducedRate_summary"
+		android:persistent="false" />
+	<androidx.preference.SwitchPreferenceCompat
+		android:key="pref_settingStayConnected"
+		android:title="@string/pref_settingStayConnected"
+		android:summary="@string/pref_settingStayConnected_summary"
+		android:persistent="false" />
+
+	<!-- Sensitivity slider: 0 .. 500 maps to 0.00 .. 5.00 multiplier -->
+	<androidx.preference.SeekBarPreference
+		android:key="pref_settingSensitivity"
+		android:title="@string/pref_settingSensitivity"
+		android:summary="@string/pref_settingSensitivity_summary"
+		android:defaultValue="100"
+		android:max="500"
+		app:seekBarIncrement="1"
+		app:showSeekBarValue="true"
+		android:persistent="false" />
+
+	<!-- Scroll sensitivity slider: same mapping -->
+	<androidx.preference.SeekBarPreference
+		android:key="pref_settingScrollSensitivity"
+		android:title="@string/pref_settingScrollSensitivity"
+		android:summary="@string/pref_settingScrollSensitivity_summary"
+		android:defaultValue="100"
+		android:max="500"
+		app:seekBarIncrement="1"
+		app:showSeekBarValue="true"
+		android:persistent="false" />
+
+	<Preference
+		android:key="pref_settingReplayTutorials"
+		android:title="@string/pref_settingReplayTutorials"
+		android:summary="@string/pref_settingReplayTutorials_summary"
+		android:persistent="false"
+		android:enabled="false" />
 </PreferenceScreen>

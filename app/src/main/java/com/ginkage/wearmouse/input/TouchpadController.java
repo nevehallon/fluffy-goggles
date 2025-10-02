@@ -82,6 +82,7 @@ public class TouchpadController {
 	@Nullable
 	private ScheduledFuture<?> scheduledFuture;
 	private ScheduledThreadPoolExecutor executor;
+	private SettingsUtil settings;
 
 	/** @param ui Callback for receiving the UI updates. */
 	public TouchpadController(Ui ui) {
@@ -100,8 +101,10 @@ public class TouchpadController {
 	public TouchpadGestureDetector.GestureListener onCreate(Context context) {
 		hidDataSender.register(context, profileListener);
 
+		settings = new SettingsUtil(context);
+
 		if (scheduledFuture == null) {
-			boolean reducedRate = new SettingsUtil(context).getBoolean(SettingKey.REDUCED_RATE);
+			boolean reducedRate = settings.getBoolean(SettingKey.REDUCED_RATE);
 			long samplingPeriodUs = reducedRate ? DATA_RATE_LOW_US : DATA_RATE_HIGH_US;
 			executor = new ScheduledThreadPoolExecutor(1);
 			scheduledFuture = executor.scheduleAtFixedRate(
@@ -132,8 +135,10 @@ public class TouchpadController {
 	 * @param delta Movement of the Mouse Wheel.
 	 */
 	public void onRotaryInput(float delta) {
+		// apply scroll sensitivity if settings available
+		float multiplier = settings != null ? settings.getScrollSensitivity() : 1.0f;
 		synchronized (pendingEvents) {
-			dWheel += delta;
+			dWheel += delta * multiplier;
 		}
 	}
 
@@ -160,16 +165,20 @@ public class TouchpadController {
 
 		@Override
 		public void onMove(float x, float y) {
+			// Multiply motion by user-configurable sensitivity before accumulation.
+			float sens = settings != null ? settings.getSensitivity() : 1.0f;
 			synchronized (pendingEvents) {
-				dX += x;
-				dY += y;
+				dX += x * sens;
+				dY += y * sens;
 			}
 		}
 
 		@Override
 		public void onScroll(float wheel) {
+			// Multiply scroll by scroll-sensitivity before accumulation.
+			float scrollSens = settings != null ? settings.getScrollSensitivity() : 1.0f;
 			synchronized (pendingEvents) {
-				dWheel += wheel;
+				dWheel += wheel * scrollSens;
 			}
 		}
 

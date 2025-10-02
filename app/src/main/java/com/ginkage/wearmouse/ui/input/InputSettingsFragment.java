@@ -25,6 +25,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SeekBarPreference;
 import androidx.preference.SwitchPreferenceCompat;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.input.SettingsUtil;
@@ -32,6 +33,7 @@ import com.ginkage.wearmouse.input.SettingsUtil.SettingKey;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingController;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingController.ScreenKey;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingRequest;
+import java.util.Locale;
 
 /** The main Settings fragment. */
 public class InputSettingsFragment extends PreferenceFragmentCompat {
@@ -41,6 +43,9 @@ public class InputSettingsFragment extends PreferenceFragmentCompat {
 	private SettingsUtil settings;
 	private SwitchPreferenceCompat calibrationPref;
 	private OnboardingRequest onboardingRequest;
+
+	private SeekBarPreference sensitivityPref;
+	private SeekBarPreference scrollSensitivityPref;
 
 	@Override
 	public void onAttach(@NonNull Context context) {
@@ -70,6 +75,9 @@ public class InputSettingsFragment extends PreferenceFragmentCompat {
 		initBooleanPref(SettingKey.REDUCED_RATE);
 		initBooleanPref(SettingKey.STAY_CONNECTED);
 
+		initSensitivityPref();
+		initScrollSensitivityPref();
+
 		updateCalibrationPref();
 		if (calibrationPref != null) {
 			calibrationPref.setOnPreferenceChangeListener(
@@ -92,6 +100,50 @@ public class InputSettingsFragment extends PreferenceFragmentCompat {
 						}
 						return true;
 					});
+		}
+	}
+
+	private void initSensitivityPref() {
+		sensitivityPref = (SeekBarPreference) findPreference(SettingKey.SENSITIVITY);
+		if (sensitivityPref != null) {
+			// UI uses integer value = multiplier * 100 (so 100 -> 1.00x)
+			int uiValue = Math.round(settings.getSensitivity() * 100f);
+			sensitivityPref.setValue(uiValue);
+
+			// show formatted summary like "1.00x"
+			sensitivityPref.setSummaryProvider(pref -> {
+				int v = ((SeekBarPreference) pref).getValue();
+				return String.format(Locale.getDefault(), "%.2fx", v / 100f);
+			});
+
+			sensitivityPref.setOnPreferenceChangeListener((preference, newValue) -> {
+				if (newValue instanceof Integer) {
+					int intVal = (Integer) newValue;
+					settings.setSensitivity(intVal / 100f);
+				}
+				return true;
+			});
+		}
+	}
+
+	private void initScrollSensitivityPref() {
+		scrollSensitivityPref = (SeekBarPreference) findPreference(SettingKey.SCROLL_SENSITIVITY);
+		if (scrollSensitivityPref != null) {
+			int uiValue = Math.round(settings.getScrollSensitivity() * 100f);
+			scrollSensitivityPref.setValue(uiValue);
+
+			scrollSensitivityPref.setSummaryProvider(pref -> {
+				int v = ((SeekBarPreference) pref).getValue();
+				return String.format(Locale.getDefault(), "%.2fx", v / 100f);
+			});
+
+			scrollSensitivityPref.setOnPreferenceChangeListener((preference, newValue) -> {
+				if (newValue instanceof Integer) {
+					int intVal = (Integer) newValue;
+					settings.setScrollSensitivity(intVal / 100f);
+				}
+				return true;
+			});
 		}
 	}
 

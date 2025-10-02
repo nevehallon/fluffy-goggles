@@ -42,7 +42,9 @@ public class SettingsUtil {
 			SettingKey.CURSOR_8_WAY,
 			SettingKey.REDUCED_RATE,
 			SettingKey.STABILIZE,
-			SettingKey.STAY_CONNECTED
+			SettingKey.STAY_CONNECTED,
+			SettingKey.SENSITIVITY,
+			SettingKey.SCROLL_SENSITIVITY
 	})
 	public @interface SettingKey {
 		String CALIBRATION = "pref_settingCalibration";
@@ -51,6 +53,8 @@ public class SettingsUtil {
 		String REDUCED_RATE = "pref_settingReducedRate";
 		String STABILIZE = "pref_settingStabilize";
 		String STAY_CONNECTED = "pref_settingStayConnected";
+		String SENSITIVITY = "pref_settingSensitivity";
+		String SCROLL_SENSITIVITY = "pref_settingScrollSensitivity";
 	}
 
 	private static final Map<String, Boolean> defaults = new ImmutableMap.Builder<String, Boolean>()
@@ -96,7 +100,9 @@ public class SettingsUtil {
 	 * @return Value that corresponds to the key.
 	 */
 	public boolean getBoolean(@SettingKey String key) {
-		return sharedPref.getBoolean(key, defaults.get(key));
+		// fall back to false if key not present in defaults
+		boolean def = defaults.containsKey(key) ? defaults.get(key) : false;
+		return sharedPref.getBoolean(key, def);
 	}
 
 	/**
@@ -107,5 +113,36 @@ public class SettingsUtil {
 	 */
 	public void setBoolean(@SettingKey String key, boolean enabled) {
 		sharedPref.edit().putBoolean(key, enabled).apply();
+	}
+
+	/**
+	 * Get the pointer movement sensitivity multiplier.
+	 * Default is 1.0f (no scaling).
+	 */
+	public float getSensitivity() {
+		return sharedPref.getFloat(SettingKey.SENSITIVITY, 1.0f);
+	}
+
+	/**
+	 * Save the pointer movement sensitivity multiplier.
+	 * Expected range: (0.0 .. 5.0) or whatever your UI slider enforces.
+	 */
+	public void setSensitivity(float sensitivity) {
+		sharedPref.edit().putFloat(SettingKey.SENSITIVITY, sensitivity).apply();
+	}
+
+	/**
+	 * Get the scroll sensitivity multiplier.
+	 * Default is 1.0f (no scaling).
+	 */
+	public float getScrollSensitivity() {
+		return sharedPref.getFloat(SettingKey.SCROLL_SENSITIVITY, 1.0f);
+	}
+
+	/**
+	 * Save the scroll sensitivity multiplier.
+	 */
+	public void setScrollSensitivity(float scrollSensitivity) {
+		sharedPref.edit().putFloat(SettingKey.SCROLL_SENSITIVITY, scrollSensitivity).apply();
 	}
 }
