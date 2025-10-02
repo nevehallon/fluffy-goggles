@@ -1,79 +1,278 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Copyright 2018 Google LLC All Rights Reserved.
+<resources>
 
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
 
-       http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
-  -->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name">WearMouse</string>
+
+
     <string name="please_wait">Подождите…</string>
+
+
     <string name="generic_disabled">ВЫКЛ</string>
+
+
     <string name="pref_bluetooth">Сопряженные устройства</string>
+
+
     <string name="pref_bluetoothAvailable">Доступные устройства</string>
+
+
     <string name="pref_bluetoothScan">Искать устройства рядом</string>
+
+
     <string name="pref_bluetoothScan_scanning">Поиск устройств рядом…</string>
+
+
     <string name="pref_bluetooth_connect">Подключить</string>
+
+
     <string name="pref_bluetooth_disconnect">Отключить</string>
+
+
     <string name="pref_bluetooth_unpair">Отключить</string>
+
+
     <string name="pref_bluetooth_select">Выбрать</string>
+
+
     <string name="pref_bluetooth_turningOn">Включение Bluetooth…</string>
+
+
     <string name="pref_bluetooth_turningOff">Отключение Bluetooth…</string>
+
+
     <string name="pref_bluetooth_available">Доступно</string>
+
+
     <string name="pref_bluetooth_unavailable">Недоступно</string>
+
+
     <string name="pref_bluetooth_pairing">Подключение…</string>
+
+
     <string name="pref_bluetooth_connecting">Подключение…</string>
+
+
     <string name="pref_bluetooth_connected">Подключено</string>
+
+
     <string name="pref_bluetooth_disconnecting">Отключение…</string>
+
+
     <string name="pref_bluetooth_disconnected">Отключено</string>
+
+
     <string name="pref_bluetooth_forget">Удалить</string>
+
+
     <string name="pref_appAbout">О приложении</string>
+
+
     <string name="pref_about_openSource">Лицензия открытого ПО</string>
+
+
     <string name="pref_mode_select">Режим ввода</string>
+
+
     <string name="pref_inputMouse">Мышь</string>
+
+
     <string name="left_button_label">Л</string>
+
+
     <string name="right_button_label">П</string>
+
+
     <string name="click_and_hold">Нажать и удерживать левую кнопку мыши</string>
+
+
     <string name="right_click_hold">Нажать и удерживать правую кнопку мыши</string>
+
+
     <string name="middle_click">Нажать среднюю кнопку мыши</string>
+
+
     <string name="tap_to_click">Чтобы переместить указатель мыши, взмахните рукой.\nЧтобы нажать кнопку мыши, коснитесь кнопки на экране.\nЧтобы сменить руку, потяните экран вниз.</string>
+
+
     <string name="mouse_hand_left">Левая рука\n(часы на левом запястье)</string>
+
+
     <string name="mouse_hand_center">Центр\n(часы в руках)</string>
+
+
     <string name="mouse_hand_right">Правая рука\n(часы на правом запястье)</string>
+
+
     <string name="pref_inputTouchpad">Сенсорная панель</string>
+
+
     <string name="pref_inputCursor">Клавиши курсора</string>
+
+
     <string name="keypad_hint">Двойное нажатие: клавиша ВВОД.\nДолгое нажатие: выход из режима клавиатуры.\nЧтобы посмотреть другие клавиши, проведите по экрану от центра к краю.</string>
+
+
     <string name="key_name_escape">Escape</string>
+
+
     <string name="key_name_backspace">Backspace</string>
+
+
     <string name="key_name_tab">Табуляция</string>
+
+
     <string name="key_name_space">Пробел</string>
+
+
     <string name="pref_inputKeyboard">Ввод с клавиатуры</string>
+
+
     <string name="pref_inputSettings">Настройки</string>
+
+
     <string name="pref_settingCalibration">Калибровка датчиков</string>
-    <string name="pref_settingCalibration_summary">Используйте эту настройку, если указатель мыши \"плавает\"</string>
+
+
+	<string name="pref_settingCalibration_summary">Используйте эту настройку, если указатель мыши
+		\&quot;плавает\&quot;</string>
+
+
     <string name="setting_recalibrate">Повторная калибровка</string>
+
+
     <string name="setting_calibration_running">Калибровка…</string>
+
+
     <string name="pref_settingStabilize">Стабилизация указателя</string>
+
+
     <string name="pref_settingStabilize_summary">Используйте эту настройку, чтобы повысить точность указателя</string>
+
+
     <string name="pref_settingCursor8Way">Перемещение в 8 направлениях</string>
+
+
     <string name="pref_settingCursor8Way_summary">Перемещение по диагонали в режиме курсорных клавиш</string>
+
+
     <string name="pref_settingReducedRate">Уменьшение частоты до 50 Гц</string>
+
+
     <string name="pref_settingReducedRate_summary">Если указатель не успевает за перемещением устройства</string>
+
+
     <string name="pref_settingStayConnected">Не отключаться в фоновом режиме</string>
+
+
     <string name="pref_settingStayConnected_summary">Сохранять подключение к устройству, пока приложение свернуто</string>
+
+
     <string name="pref_settingReplayTutorials">Повторять руководство</string>
+
+
     <string name="pref_settingReplayTutorials_summary">Показывать все справочные подсказки повторно при входе в раздел руководства</string>
+
+
     <string name="onboarding_message_welcome">Используйте часы с Wear OS как мышь или клавиатуру Bluetooth. Для начала подключите часы к другому устройству.</string>
+
+
     <string name="onboarding_message_mouse">Чтобы управлять указателем мыши, двигайте устройство с Wear OS.</string>
+
+
     <string name="onboarding_message_keypad">Чтобы использовать устройство с Wear OS как клавиши со стрелками, нажимайте на края его экрана.</string>
+
+
     <string name="onboarding_message_calibration">Положите устройство с Wear OS на ровную твердую поверхность и не двигайте его некоторое время.</string>
+
+
+	<string name="bluetooth_pairing_accept">Подтверждать</string>
+
+
+	<string name="bluetooth_pairing_confirm">Подтвердите, что код %1$s показан на %2$s.</string>
+
+
+	<string name="bluetooth_pairing_consent">Разрешить %1$s в сочетании с этим телефоном?</string>
+
+
+	<string name="bluetooth_pairing_display">Введите этот код на %1$s: %2$s</string>
+
+
+	<string name="bluetooth_pairing_enter_pin">Введите PIN -код, показанный на %1$s</string>
+
+
+	<string name="bluetooth_pairing_ok">Понятно</string>
+
+
+	<string name="bluetooth_pairing_reject">Отмена</string>
+
+
+	<string name="bluetooth_pairing_submit">Представлять на рассмотрение</string>
+
+
+	<string name="bluetooth_pairing_title">Пара с %1$s</string>
+
+
+	<string name="keyboard_hide_preview_hint">Ввод скрыт. Нажмите на переоборудование, чтобы
+		продолжить печатать.</string>
+
+
+	<string name="keyboard_hide_preview_label">Скрыть текст на этом телефоне</string>
+
+
+	<string name="keyboard_live_update_disconnected">Соединение потеряно; Закрытие клавиатуры.</string>
+
+
+	<string name="keyboard_live_update_enabled">Живой типинг включен. Будущие изменения
+		отправлены\n\t\tнемедленно.</string>
+
+
+	<string name="keyboard_live_update_label">Отправить при вводе</string>
+
+
+	<string name="keyboard_live_update_not_connected">Подключитесь к устройству для отправки клавиш.</string>
+
+
+	<string name="keyboard_refocus_button">Переоборудование ввода</string>
+
+
+	<string name="menu_keyboard">Клавиатура</string>
+
+
+	<string name="menu_keypad">Клавиатура</string>
+
+
+	<string name="menu_mouse">Мышь</string>
+
+
+	<string name="menu_touchpad">Сенсорная панель</string>
+
+
+	<string name="pref_bluetooth_device_address">ID: %1$s</string>
+
+
+	<string name="pref_bluetooth_device_name_with_id">%1$s (%2$s)</string>
+
+
+	<string name="pref_bluetooth_paired">В паре</string>
+
+
+	<string name="pref_bluetooth_status_with_address">%1$s • ID: %2$s</string>
+
+
+	<string name="pref_bluetooth_unknown_device">Неназванное устройство</string>
+
+
+	<string name="pref_settingScrollSensitivity">Чувствительность прокрутки</string>
+
+
+	<string name="pref_settingScrollSensitivity_summary">Отрегулируйте скорость прокрутки/вращения</string>
+
+
+	<string name="pref_settingSensitivity">Чувствительность указателя</string>
+
+
+	<string name="pref_settingSensitivity_summary">Отрегулировать скорость движения указателя</string>
+
+
 </resources>

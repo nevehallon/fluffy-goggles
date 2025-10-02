@@ -1,77 +1,277 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Copyright 2018 Google LLC All Rights Reserved.
+<resources>
 
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
 
-       http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
-  -->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name">WearMouse</string>
+
+
     <string name="please_wait">Vui lòng đợi…</string>
+
+
     <string name="generic_disabled">ĐÃ TẮT</string>
+
+
     <string name="pref_bluetooth">Thiết bị được ghép nối</string>
+
+
     <string name="pref_bluetoothAvailable">Thiết bị có sẵn</string>
+
+
     <string name="pref_bluetoothScan">Quét tìm thiết bị lân cận</string>
+
+
     <string name="pref_bluetoothScan_scanning">Đang quét tìm thiết bị lân cận…</string>
+
+
     <string name="pref_bluetooth_connect">Kết nối</string>
+
+
     <string name="pref_bluetooth_disconnect">Ngắt kết nối</string>
+
+
     <string name="pref_bluetooth_unpair">Hủy ghép nối</string>
+
+
     <string name="pref_bluetooth_select">Chọn</string>
+
+
     <string name="pref_bluetooth_turningOn">Đang bật Bluetooth…</string>
+
+
     <string name="pref_bluetooth_turningOff">Đang tắt Bluetooth…</string>
+
+
     <string name="pref_bluetooth_available">Khả dụng</string>
+
+
     <string name="pref_bluetooth_unavailable">Không khả dụng</string>
+
+
     <string name="pref_bluetooth_pairing">Đang ghép nối…</string>
+
+
     <string name="pref_bluetooth_connecting">Đang kết nối…</string>
+
+
     <string name="pref_bluetooth_connected">Đã kết nối</string>
+
+
     <string name="pref_bluetooth_disconnecting">Đang ngắt kết nối…</string>
+
+
     <string name="pref_bluetooth_disconnected">Đã ngắt kết nối</string>
+
+
     <string name="pref_bluetooth_forget">Bỏ qua</string>
+
+
     <string name="pref_appAbout">Giới thiệu</string>
+
+
     <string name="pref_about_openSource">Giấy phép nguồn mở</string>
+
+
     <string name="pref_mode_select">Chế độ nhập</string>
+
+
     <string name="pref_inputMouse">Chuột</string>
+
+
     <string name="left_button_label">T</string>
+
+
     <string name="right_button_label">P</string>
+
+
     <string name="click_and_hold">Nhấp và giữ chuột trái</string>
+
+
     <string name="right_click_hold">Nhấp và giữ chuột phải</string>
+
+
     <string name="middle_click">Nhấp nút chuột giữa</string>
+
+
     <string name="tap_to_click">Vẫy tay để di chuyển con trỏ\nNhấn vào nút để nhấp\nKéo từ trên xuống để chuyển bàn tay</string>
+
+
     <string name="mouse_hand_left">Tay trái\n(Đồng hồ đeo ở cổ tay trái)</string>
+
+
     <string name="mouse_hand_center">Phần giữa\n(Tay bạn đang cầm đồng hồ)</string>
+
+
     <string name="mouse_hand_right">Tay phải\n(Đồng hồ đeo ở cổ tay phải)</string>
+
+
     <string name="pref_inputTouchpad">Bàn di chuột</string>
+
+
     <string name="pref_inputCursor">Các phím con trỏ</string>
+
+
     <string name="keypad_hint">Nhấn đúp: Phím Enter\nNhấn và giữ: Thoát chế độ bàn phím\nVuốt từ giữa để có thêm phím</string>
+
+
     <string name="key_name_escape">Escape</string>
+
+
     <string name="key_name_backspace">Backspace</string>
+
+
     <string name="key_name_tab">Tab</string>
+
+
     <string name="key_name_space">cách</string>
+
+
     <string name="pref_inputKeyboard">Nhập qua b.phím</string>
+
+
     <string name="pref_inputSettings">Cài đặt</string>
+
+
     <string name="pref_settingCalibration">Hiệu chỉnh cảm biến</string>
+
+
     <string name="pref_settingCalibration_summary">Sử dụng tùy chọn này nếu con trỏ chuột đang trôi</string>
+
+
     <string name="setting_recalibrate">Hiệu chỉnh lại cảm biến</string>
+
+
     <string name="setting_calibration_running">Đang hiệu chỉnh…</string>
+
+
     <string name="pref_settingStabilize">Ổn định chuyển động của con trỏ</string>
+
+
     <string name="pref_settingStabilize_summary">Dễ dàng trỏ tới các mục tiêu nhỏ hơn</string>
+
+
     <string name="pref_settingCursor8Way">Con trỏ 8 hướng</string>
+
+
     <string name="pref_settingCursor8Way_summary">Cho phép chuyển động chéo trong chế độ bàn phím</string>
+
+
     <string name="pref_settingReducedRate">Giảm tốc độ dữ liệu xuống 50 Hz</string>
+
+
     <string name="pref_settingReducedRate_summary">Bật tùy chọn này nếu con trỏ chuột không bắt kịp chuyển động</string>
+
+
     <string name="pref_settingReplayTutorials">Lặp lại tất cả hướng dẫn</string>
+
+
     <string name="pref_settingReplayTutorials_summary">Hiển thị màn hình trợ giúp cho mọi chế độ một lần nữa khi bạn nhập chúng</string>
+
+
     <string name="onboarding_message_welcome">Sử dụng đồng hồ thông minh chạy Wear OS làm chuột hoặc bàn phím Bluetooth; bắt đầu bằng cách ghép nối với một thiết bị khác.</string>
+
+
     <string name="onboarding_message_mouse">Di chuyển thiết bị chạy Wear OS của bạn để di chuyển con trỏ chuột trên màn hình.</string>
+
+
     <string name="onboarding_message_keypad">Nhấn vào các cạnh màn hình của thiết bị chạy Wear OS để nhấn các phím mũi tên.</string>
+
+
     <string name="onboarding_message_calibration">Đặt thiết bị chạy Wear OS của bạn trên một bề mặt cứng, bằng phẳng và đảm bảo thiết bị hoàn toàn đứng yên.</string>
+
+
+	<string name="bluetooth_pairing_accept">Xác nhận</string>
+
+
+	<string name="bluetooth_pairing_confirm">Xác nhận rằng mã %1$s được hiển thị trên %2$s.</string>
+
+
+	<string name="bluetooth_pairing_consent">Cho phép %1$s ghép nối với điện thoại này?</string>
+
+
+	<string name="bluetooth_pairing_display">Nhập mã này vào %1$s: %2$s</string>
+
+
+	<string name="bluetooth_pairing_enter_pin">Nhập mã pin được hiển thị trên %1$s</string>
+
+
+	<string name="bluetooth_pairing_ok">Hiểu rồi</string>
+
+
+	<string name="bluetooth_pairing_reject">Hủy bỏ</string>
+
+
+	<string name="bluetooth_pairing_submit">Nộp</string>
+
+
+	<string name="bluetooth_pairing_title">Ghép với %1$s</string>
+
+
+	<string name="keyboard_hide_preview_hint">Đầu vào ẩn. Nhấn vào tập trung để tiếp tục gõ.</string>
+
+
+	<string name="keyboard_hide_preview_label">Ẩn văn bản trên điện thoại này</string>
+
+
+	<string name="keyboard_live_update_disconnected">Kết nối bị mất; Đóng bàn phím.</string>
+
+
+	<string name="keyboard_live_update_enabled">Trực tiếp gõ được bật. Những thay đổi trong tương lai
+		được gửi\n\t\tngay lập tức.</string>
+
+
+	<string name="keyboard_live_update_label">Gửi khi bạn nhập</string>
+
+
+	<string name="keyboard_live_update_not_connected">Kết nối với một thiết bị để gửi tổ hợp phím.</string>
+
+
+	<string name="keyboard_refocus_button">Tập trung đầu vào</string>
+
+
+	<string name="menu_keyboard">Bàn phím</string>
+
+
+	<string name="menu_keypad">Bàn phím</string>
+
+
+	<string name="menu_mouse">Chuột</string>
+
+
+	<string name="menu_touchpad">Touchpad</string>
+
+
+	<string name="pref_bluetooth_device_address">ID: %1$s</string>
+
+
+	<string name="pref_bluetooth_device_name_with_id">%1$s (%2$s)</string>
+
+
+	<string name="pref_bluetooth_paired">Ghép đôi</string>
+
+
+	<string name="pref_bluetooth_status_with_address">%1$s • id: %2$s</string>
+
+
+	<string name="pref_bluetooth_unknown_device">Thiết bị chưa được đặt tên</string>
+
+
+	<string name="pref_settingScrollSensitivity">Độ nhạy cuộn</string>
+
+
+	<string name="pref_settingScrollSensitivity_summary">Điều chỉnh cuộn/tốc độ quay</string>
+
+
+	<string name="pref_settingSensitivity">Độ nhạy con trỏ</string>
+
+
+	<string name="pref_settingSensitivity_summary">Điều chỉnh tốc độ chuyển động của con trỏ</string>
+
+
+	<string name="pref_settingStayConnected">Giữ kết nối trong nền</string>
+
+
+	<string name="pref_settingStayConnected_summary">Giữ kết nối thiết bị hoạt động trong khi ứng dụng
+		là\n\t\tgiảm thiểu</string>
+
+
 </resources>
