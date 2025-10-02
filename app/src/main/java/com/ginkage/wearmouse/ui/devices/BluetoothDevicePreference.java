@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.ui.devices;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothClass;
 import android.bluetooth.BluetoothDevice;
@@ -26,6 +27,7 @@ import android.content.Context;
 import android.text.TextUtils;
 import android.util.Log;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 import androidx.preference.Preference;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
@@ -42,6 +44,7 @@ class BluetoothDevicePreference extends Preference {
 
 	private int connectionState;
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	BluetoothDevicePreference(
 			Context context,
 			final BluetoothDevice device,
@@ -61,6 +64,7 @@ class BluetoothDevicePreference extends Preference {
 	}
 
 	/** Present when the device is available */
+	@RequiresPermission(allOf = { Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN })
 	@Override
 	protected void onClick() {
 		if (device.getBondState() == BluetoothDevice.BOND_BONDED) {
@@ -76,6 +80,7 @@ class BluetoothDevicePreference extends Preference {
 		}
 	}
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	private void showActionDialog() {
 		connectionState = hidDeviceProfile.getConnectionState(device);
 
@@ -106,6 +111,7 @@ class BluetoothDevicePreference extends Preference {
 	}
 
 	/** Request to unpair and remove the bond */
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	private void requestUnpair() {
 		final int state = device.getBondState();
 
@@ -127,6 +133,7 @@ class BluetoothDevicePreference extends Preference {
 		}
 	}
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
 	private void stopDiscovery() {
 		final BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
 		if (adapter != null) {
@@ -136,6 +143,7 @@ class BluetoothDevicePreference extends Preference {
 		}
 	}
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	void updateName() {
 		String name = device.getName();
 		if (TextUtils.isEmpty(name)) {
@@ -147,6 +155,7 @@ class BluetoothDevicePreference extends Preference {
 	}
 
 	/** Re-examine the device and update the bond state. */
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	void updateBondState() {
 		switch (device.getBondState()) {
 			case BluetoothDevice.BOND_BONDED:
@@ -162,6 +171,7 @@ class BluetoothDevicePreference extends Preference {
 		}
 	}
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	private void updateClass() {
 		if (device.getBluetoothClass() == null) {
 			return;
@@ -196,7 +206,8 @@ class BluetoothDevicePreference extends Preference {
 	 * this target
 	 * device is unavailable.
 	 */
-	void updateProfileConnectionState() {
+    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    void updateProfileConnectionState() {
 		connectionState = hidDeviceProfile.getConnectionState(device);
 		if (!hidDeviceProfile.isProfileSupported(device)) {
 			setEnabled(false);

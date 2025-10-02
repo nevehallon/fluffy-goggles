@@ -1,5 +1,6 @@
 package com.ginkage.wearmouse.ui.input;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
@@ -11,6 +12,9 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.CompoundButton;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
@@ -160,7 +164,8 @@ public class KeyboardInputActivity extends AppCompatActivity {
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	protected void onDestroy() {
 		if (hidListenerRegistered) {
 			hidDataSender.unregister(this, profileListener);
@@ -170,7 +175,7 @@ public class KeyboardInputActivity extends AppCompatActivity {
 	}
 
 	@Override
-	protected void onSaveInstanceState(Bundle outState) {
+	protected void onSaveInstanceState(@NonNull Bundle outState) {
 		super.onSaveInstanceState(outState);
 		outState.putBoolean(STATE_LIVE_UPDATES, liveUpdatesEnabled);
 		outState.putBoolean(STATE_HIDE_PREVIEW, hidePreviewEnabled);

@@ -34,7 +34,9 @@ import android.os.PowerManager;
 import android.os.StrictMode;
 import android.util.Log;
 import androidx.annotation.MainThread;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
@@ -93,7 +95,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 	@Nullable
 	private PowerManager.WakeLock wakeLock;
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    @Override
 	public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
 		final StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
 		try {
@@ -138,7 +141,7 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 
 	@Override
 	public void onRequestPermissionsResult(
-			int requestCode, String[] permissions, int[] grantResults) {
+			int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
 		super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 		if (requestCode == PERMISSION_REQUEST) {
 			if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
@@ -148,7 +151,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    @Override
 	public void onStart() {
 		super.onStart();
 		checkBluetoothState();
@@ -157,7 +161,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	@Override
+    @RequiresPermission(allOf = {Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT})
+    @Override
 	public void onDestroy() {
 		if (wakeLock != null && wakeLock.isHeld()) {
 			wakeLock.release();
@@ -169,7 +174,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		super.onDestroy();
 	}
 
-	protected void initScanDevices(Preference pref) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    protected void initScanDevices(Preference pref) {
 		if (bluetoothAdapter.isDiscovering()) {
 			pref.setEnabled(false);
 		}
@@ -186,17 +192,19 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		clearAvailableDevices();
 	}
 
-	protected BluetoothDevicePreference addAvailableDevice(BluetoothDevice device) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    protected void addAvailableDevice(BluetoothDevice device) {
 		final BluetoothDevicePreference pref = findOrAllocateDevicePreference(device);
 		if (device.getBondState() == BluetoothDevice.BOND_NONE) {
 			availableDevices.addPreference(pref);
 			pref.setEnabled(true);
 		}
-		return pref;
+//		return pref;
 	}
 
 	/** Re-examine the device and update if necessary. */
-	protected void updateAvailableDevice(BluetoothDevice device) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    protected void updateAvailableDevice(BluetoothDevice device) {
 		final BluetoothDevicePreference pref = findDevicePreference(device);
 		if (pref != null) {
 			pref.updateBondState();
@@ -222,7 +230,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 	}
 
 	/** Handles changes in the bluetooth adapter state. */
-	protected void checkBluetoothState() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    protected void checkBluetoothState() {
 		switch (bluetoothAdapter.getState()) {
 			case BluetoothAdapter.STATE_OFF:
 				initiateScanDevices.setTitle(R.string.generic_disabled);
@@ -245,7 +254,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    @Override
 	public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
 		super.onActivityResult(requestCode, resultCode, data);
 		if (requestCode == DISCOVERABLE_REQUEST) {
@@ -260,7 +270,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	private void startDiscovery() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    private void startDiscovery() {
 		if (bluetoothAdapter.isDiscovering()) {
 			bluetoothAdapter.cancelDiscovery();
 		}
@@ -268,13 +279,15 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		initiateScanDevices.setEnabled(false);
 	}
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
 	private void stopDiscovery() {
 		if (bluetoothAdapter.isDiscovering()) {
 			bluetoothAdapter.cancelDiscovery();
 		}
 	}
 
-	private void registerScanReceiver() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    private void registerScanReceiver() {
 		if (scanReceiver != null) {
 			return;
 		}
@@ -297,7 +310,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	private void ensureDiscoverable() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    private void ensureDiscoverable() {
 		if (bluetoothAdapter == null) {
 			return;
 		}
@@ -337,7 +351,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 
 	/** Handles bluetooth scan responses and other indicators. */
 	protected class BluetoothScanReceiver extends BroadcastReceiver {
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		public void onReceive(Context context, Intent intent) {
 			if (getContext() == null) {
 				Log.w(TAG, "BluetoothScanReceiver context disappeared");
@@ -381,7 +396,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 
 	/** Receiver to listen for changes in the bluetooth adapter state. */
 	protected class BluetoothStateReceiver extends BroadcastReceiver {
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+        @Override
 		public void onReceive(final Context context, final Intent intent) {
 			if (BluetoothAdapter.ACTION_STATE_CHANGED.equals(intent.getAction())) {
 				checkBluetoothState();
@@ -395,7 +411,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		public void onServiceStateChanged(BluetoothProfile proxy) {
 		}
 
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		@MainThread
 		public void onConnectionStateChanged(BluetoothDevice device, int state) {
 			final BluetoothDevicePreference pref = findOrAllocateDevicePreference(device);
@@ -419,7 +436,8 @@ public class AvailableDevicesFragment extends PreferenceFragmentCompat {
 		return null;
 	}
 
-	private BluetoothDevicePreference findOrAllocateDevicePreference(final BluetoothDevice device) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    private BluetoothDevicePreference findOrAllocateDevicePreference(final BluetoothDevice device) {
 		BluetoothDevicePreference pref = findDevicePreference(device);
 		if (pref == null) {
 			pref = new BluetoothDevicePreference(requireContext(), device, hidDeviceProfile);

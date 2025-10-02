@@ -18,11 +18,14 @@ package com.ginkage.wearmouse.input;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.Intent;
 import androidx.annotation.MainThread;
+import androidx.annotation.RequiresPermission;
+
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
 import com.ginkage.wearmouse.ui.input.KeyboardInputActivity;
 
@@ -74,7 +77,7 @@ public class KeyboardInputController {
 	 * to request the
 	 * Remote Input data.
 	 *
-	 * @param pm Package Manager for checking if the intent can be resolved.
+	 * @param context The context to register listener with.
 	 * @return Intent for Remote Input or {@code null} if Remote Input is not
 	 *         supported.
 	 */
@@ -103,7 +106,8 @@ public class KeyboardInputController {
 	 *
 	 * @param context The context to unregister listener with.
 	 */
-	public void onDestroy(Context context) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    public void onDestroy(Context context) {
 		hidDataSender.unregister(context, profileListener);
 	}
 

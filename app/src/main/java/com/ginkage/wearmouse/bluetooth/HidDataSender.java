@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.bluetooth;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.BroadcastReceiver;
@@ -28,6 +29,7 @@ import android.os.BatteryManager;
 import android.util.ArraySet;
 import android.util.Log;
 import androidx.annotation.MainThread;
+import androidx.annotation.RequiresPermission;
 import androidx.annotation.WorkerThread;
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile.ServiceStateListener;
 import java.util.Set;
@@ -54,7 +56,8 @@ public class HidDataSender
 	}
 
 	private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		public void onReceive(Context context, Intent intent) {
 			onBatteryChanged(intent);
 		}
@@ -135,7 +138,8 @@ public class HidDataSender
 	 * @param context  Context that is required to listen for battery charge.
 	 * @param listener Callback to unregisterDeviceListener.
 	 */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	public void unregister(Context context, ProfileListener listener) {
 		synchronized (lock) {
 			if (!listeners.remove(listener)) {
@@ -183,7 +187,8 @@ public class HidDataSender
 	 *
 	 * @param device New HID Host to connect to or {@code null} to disconnect.
 	 */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	public void requestConnect(BluetoothDevice device) {
 		synchronized (lock) {
 			waitingForDevice = device;
@@ -203,7 +208,8 @@ public class HidDataSender
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	@WorkerThread
 	public void sendMouse(boolean left, boolean right, boolean middle, int dX, int dY, int dWheel) {
 		synchronized (lock) {
@@ -213,7 +219,8 @@ public class HidDataSender
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	@WorkerThread
 	public void sendKeyboard(
 			int modifier, int key1, int key2, int key3, int key4, int key5, int key6) {
@@ -225,7 +232,8 @@ public class HidDataSender
 	}
 
 	private final ProfileListener profileListener = new ProfileListener() {
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		@MainThread
 		public void onServiceStateChanged(BluetoothProfile proxy) {
 			synchronized (lock) {
@@ -245,7 +253,8 @@ public class HidDataSender
 			}
 		}
 
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		@MainThread
 		public void onConnectionStateChanged(BluetoothDevice device, int state) {
 			synchronized (lock) {
@@ -268,7 +277,8 @@ public class HidDataSender
 			}
 		}
 
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		@MainThread
 		public void onAppStatusChanged(boolean registered) {
 			synchronized (lock) {
@@ -289,7 +299,8 @@ public class HidDataSender
 		}
 	};
 
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	private void updateDeviceList() {
 		synchronized (lock) {
 			BluetoothDevice connected = null;
@@ -328,7 +339,8 @@ public class HidDataSender
 		}
 	}
 
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	private void onBatteryChanged(Intent intent) {
 		int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
 		int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1);

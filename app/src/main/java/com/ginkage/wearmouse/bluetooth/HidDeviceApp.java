@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.bluetooth;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothHidDevice;
 import android.bluetooth.BluetoothProfile;
@@ -26,6 +27,7 @@ import android.os.Looper;
 import android.util.Log;
 import androidx.annotation.BinderThread;
 import androidx.annotation.MainThread;
+import androidx.annotation.RequiresPermission;
 import androidx.annotation.WorkerThread;
 import javax.annotation.Nullable;
 
@@ -84,7 +86,8 @@ public class HidDeviceApp
 			HidDeviceApp.this.onConnectionStateChanged(device, state);
 		}
 
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		@BinderThread
 		public void onGetReport(
 				BluetoothDevice device, byte type, byte id, int bufferSize) {
@@ -100,7 +103,8 @@ public class HidDeviceApp
 			}
 		}
 
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		@BinderThread
 		public void onSetReport(BluetoothDevice device, byte type, byte id, byte[] data) {
 			super.onSetReport(device, type, id, data);
@@ -120,7 +124,8 @@ public class HidDeviceApp
 	 * @param inputHost Interface for managing the paired HID Host devices and
 	 *                  sending the data.
 	 */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	void registerApp(BluetoothProfile inputHost) {
 		this.inputHost = checkNotNull((BluetoothHidDevice) inputHost);
 		this.inputHost.registerApp(
@@ -128,7 +133,8 @@ public class HidDeviceApp
 	}
 
 	/** Unregister the HID Device's SDP record. */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	void unregisterApp() {
 		if (inputHost != null && registered) {
 			inputHost.unregisterApp();
@@ -162,7 +168,8 @@ public class HidDeviceApp
 		this.device = device;
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	@WorkerThread
 	public void sendMouse(boolean left, boolean right, boolean middle, int dX, int dY, int dWheel) {
 		// Store the current values in case the host will try to read them with a
@@ -172,11 +179,12 @@ public class HidDeviceApp
 			// Check if there is any data to send at all. Save power by skipping zero
 			// reports.
 			boolean isZeroReport = true;
-			for (int i = 0; i < report.length && isZeroReport; i++) {
-				if (report[i] != 0) {
-					isZeroReport = false;
-				}
-			}
+            for (byte b : report) {
+                if (b != 0) {
+                    isZeroReport = false;
+                    break;
+                }
+            }
 
 			// Allow sending one zero report to release the buttons, but no more than that.
 			if (!isZeroReport || !lastReportZero) {
@@ -186,7 +194,8 @@ public class HidDeviceApp
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	@WorkerThread
 	public void sendKeyboard(
 			int modifier, int key1, int key2, int key3, int key4, int key5, int key6) {
@@ -198,7 +207,8 @@ public class HidDeviceApp
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	@MainThread
 	public void sendBatteryLevel(float level) {
 		// Store the current values in case the host will try to read them with a
@@ -227,7 +237,8 @@ public class HidDeviceApp
 		});
 	}
 
-	@BinderThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @BinderThread
 	private boolean replyReport(BluetoothDevice device, byte type, byte id) {
 		@Nullable
 		byte[] report = getReport(id);

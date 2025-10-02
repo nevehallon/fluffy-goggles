@@ -18,6 +18,7 @@ package com.ginkage.wearmouse.bluetooth;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothHidDevice;
@@ -26,6 +27,8 @@ import android.content.Context;
 import android.os.ParcelUuid;
 import android.util.Log;
 import androidx.annotation.MainThread;
+import androidx.annotation.RequiresPermission;
+
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -68,7 +71,8 @@ public class HidDeviceProfile {
 	 * @return {@code true} if the HID Host profile is supported, {@code false}
 	 *         otherwise.
 	 */
-	public boolean isProfileSupported(BluetoothDevice device) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    public boolean isProfileSupported(BluetoothDevice device) {
 		// If a device reports itself as a HID Device, then it isn't a HID Host.
 		ParcelUuid[] uuidArray = device.getUuids();
 		if (uuidArray != null) {
@@ -115,7 +119,8 @@ public class HidDeviceProfile {
 	 * @param device Remote Bluetooth device to examine.
 	 * @return A Bluetooth profile connection state.
 	 */
-	public int getConnectionState(BluetoothDevice device) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    public int getConnectionState(BluetoothDevice device) {
 		if (service == null) {
 			return BluetoothProfile.STATE_DISCONNECTED;
 		}
@@ -127,7 +132,8 @@ public class HidDeviceProfile {
 	 *
 	 * @param device Device to connect to.
 	 */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	void connect(BluetoothDevice device) {
 		if (service != null && isProfileSupported(device)) {
 			service.connect(device);
@@ -139,7 +145,8 @@ public class HidDeviceProfile {
 	 *
 	 * @param device Device to disconnect from.
 	 */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	void disconnect(BluetoothDevice device) {
 		if (service != null && isProfileSupported(device)) {
 			service.disconnect(device);
@@ -151,7 +158,8 @@ public class HidDeviceProfile {
 	 *
 	 * @return Connected devices list.
 	 */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	List<BluetoothDevice> getConnectedDevices() {
 		if (service == null) {
 			return new ArrayList<>();
@@ -165,7 +173,8 @@ public class HidDeviceProfile {
 	 * @param states List of states we are interested in.
 	 * @return List of devices that match one of the states.
 	 */
-	@MainThread
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @MainThread
 	List<BluetoothDevice> getDevicesMatchingConnectionStates(int[] states) {
 		if (service == null) {
 			return new ArrayList<>();

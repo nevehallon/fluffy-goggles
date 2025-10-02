@@ -16,6 +16,7 @@
 
 package com.ginkage.wearmouse.ui.input;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -25,6 +26,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -92,6 +94,7 @@ public class InputActivity extends AppCompatActivity {
 		}
 	}
 
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
 	@Override
 	protected void onDestroy() {
 		keyboardController.onDestroy(this);
@@ -146,18 +149,38 @@ public class InputActivity extends AppCompatActivity {
 	}
 
 	private boolean onMenuItemClick(MenuItem item) {
-		switch (item.getItemId()) {
-			case R.id.action_mode_mouse:
+		MenuAction action = MenuAction.fromId(item.getItemId());
+		return switch (action) {
+			case MOUSE -> {
 				swapToMode(InputMode.MOUSE, true);
-				return true;
-			case R.id.action_mode_touchpad:
+				yield true;
+			}
+			case TOUCHPAD -> {
 				swapToMode(InputMode.TOUCHPAD, true);
-				return true;
-			case R.id.action_mode_keypad:
+				yield true;
+			}
+			case KEYPAD -> {
 				swapToMode(InputMode.KEYPAD, true);
-				return true;
-			default:
-				return false;
+				yield true;
+			}
+			default -> false;
+		};
+	}
+
+	// Helper enum to map non-final resource ids to compile-time constants for
+	// switch()
+	private enum MenuAction {
+		MOUSE, TOUCHPAD, KEYPAD, UNKNOWN;
+
+		static MenuAction fromId(int id) {
+			// These comparisons are fine at runtime even if R.id.* are non-final.
+			if (id == R.id.action_mode_mouse)
+				return MOUSE;
+			if (id == R.id.action_mode_touchpad)
+				return TOUCHPAD;
+			if (id == R.id.action_mode_keypad)
+				return KEYPAD;
+			return UNKNOWN;
 		}
 	}
 
