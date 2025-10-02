@@ -122,7 +122,7 @@ public class TouchpadController {
 	 * @param context The context to unregister listener with.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    public void onDestroy(Context context) {
+	public void onDestroy(Context context) {
 		if (scheduledFuture != null) {
 			executor.shutdownNow();
 			scheduledFuture.cancel(true);
@@ -196,7 +196,7 @@ public class TouchpadController {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    private void sendData() {
+	private void sendData() {
 		int x, y, wheel;
 		synchronized (pendingEvents) {
 			x = (int) dX;

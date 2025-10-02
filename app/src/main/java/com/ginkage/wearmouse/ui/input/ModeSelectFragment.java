@@ -77,7 +77,7 @@ public class ModeSelectFragment extends PreferenceFragmentCompat {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @Override
+	@Override
 	public void onDestroy() {
 		keyboardController.onDestroy(requireContext());
 		super.onDestroy();

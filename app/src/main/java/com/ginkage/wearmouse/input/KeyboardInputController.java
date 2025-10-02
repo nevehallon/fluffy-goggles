@@ -107,7 +107,7 @@ public class KeyboardInputController {
 	 * @param context The context to unregister listener with.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    public void onDestroy(Context context) {
+	public void onDestroy(Context context) {
 		hidDataSender.unregister(context, profileListener);
 	}
 

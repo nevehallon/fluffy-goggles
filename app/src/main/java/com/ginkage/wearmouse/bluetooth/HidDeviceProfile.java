@@ -72,7 +72,7 @@ public class HidDeviceProfile {
 	 *         otherwise.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    public boolean isProfileSupported(BluetoothDevice device) {
+	public boolean isProfileSupported(BluetoothDevice device) {
 		// If a device reports itself as a HID Device, then it isn't a HID Host.
 		ParcelUuid[] uuidArray = device.getUuids();
 		if (uuidArray != null) {
@@ -120,7 +120,7 @@ public class HidDeviceProfile {
 	 * @return A Bluetooth profile connection state.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    public int getConnectionState(BluetoothDevice device) {
+	public int getConnectionState(BluetoothDevice device) {
 		if (service == null) {
 			return BluetoothProfile.STATE_DISCONNECTED;
 		}
@@ -133,7 +133,7 @@ public class HidDeviceProfile {
 	 * @param device Device to connect to.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @MainThread
+	@MainThread
 	void connect(BluetoothDevice device) {
 		if (service != null && isProfileSupported(device)) {
 			service.connect(device);
@@ -146,7 +146,7 @@ public class HidDeviceProfile {
 	 * @param device Device to disconnect from.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @MainThread
+	@MainThread
 	void disconnect(BluetoothDevice device) {
 		if (service != null && isProfileSupported(device)) {
 			service.disconnect(device);
@@ -159,7 +159,7 @@ public class HidDeviceProfile {
 	 * @return Connected devices list.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @MainThread
+	@MainThread
 	List<BluetoothDevice> getConnectedDevices() {
 		if (service == null) {
 			return new ArrayList<>();
@@ -174,7 +174,7 @@ public class HidDeviceProfile {
 	 * @return List of devices that match one of the states.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @MainThread
+	@MainThread
 	List<BluetoothDevice> getDevicesMatchingConnectionStates(int[] states) {
 		if (service == null) {
 			return new ArrayList<>();

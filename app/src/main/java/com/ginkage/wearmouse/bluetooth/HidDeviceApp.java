@@ -87,7 +87,7 @@ public class HidDeviceApp
 		}
 
 		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        @Override
+		@Override
 		@BinderThread
 		public void onGetReport(
 				BluetoothDevice device, byte type, byte id, int bufferSize) {
@@ -104,7 +104,7 @@ public class HidDeviceApp
 		}
 
 		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        @Override
+		@Override
 		@BinderThread
 		public void onSetReport(BluetoothDevice device, byte type, byte id, byte[] data) {
 			super.onSetReport(device, type, id, data);
@@ -125,7 +125,7 @@ public class HidDeviceApp
 	 *                  sending the data.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @MainThread
+	@MainThread
 	void registerApp(BluetoothProfile inputHost) {
 		this.inputHost = checkNotNull((BluetoothHidDevice) inputHost);
 		this.inputHost.registerApp(
@@ -134,7 +134,7 @@ public class HidDeviceApp
 
 	/** Unregister the HID Device's SDP record. */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @MainThread
+	@MainThread
 	void unregisterApp() {
 		if (inputHost != null && registered) {
 			inputHost.unregisterApp();
@@ -169,7 +169,7 @@ public class HidDeviceApp
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @Override
+	@Override
 	@WorkerThread
 	public void sendMouse(boolean left, boolean right, boolean middle, int dX, int dY, int dWheel) {
 		// Store the current values in case the host will try to read them with a
@@ -179,12 +179,12 @@ public class HidDeviceApp
 			// Check if there is any data to send at all. Save power by skipping zero
 			// reports.
 			boolean isZeroReport = true;
-            for (byte b : report) {
-                if (b != 0) {
-                    isZeroReport = false;
-                    break;
-                }
-            }
+			for (byte b : report) {
+				if (b != 0) {
+					isZeroReport = false;
+					break;
+				}
+			}
 
 			// Allow sending one zero report to release the buttons, but no more than that.
 			if (!isZeroReport || !lastReportZero) {
@@ -195,7 +195,7 @@ public class HidDeviceApp
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @Override
+	@Override
 	@WorkerThread
 	public void sendKeyboard(
 			int modifier, int key1, int key2, int key3, int key4, int key5, int key6) {
@@ -208,7 +208,7 @@ public class HidDeviceApp
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @Override
+	@Override
 	@MainThread
 	public void sendBatteryLevel(float level) {
 		// Store the current values in case the host will try to read them with a
@@ -238,7 +238,7 @@ public class HidDeviceApp
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @BinderThread
+	@BinderThread
 	private boolean replyReport(BluetoothDevice device, byte type, byte id) {
 		@Nullable
 		byte[] report = getReport(id);

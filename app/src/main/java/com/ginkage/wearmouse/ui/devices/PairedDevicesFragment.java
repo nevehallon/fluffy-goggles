@@ -89,7 +89,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
-    @Override
+	@Override
 	public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
 		super.onActivityResult(requestCode, resultCode, data);
 		if (requestCode == DISCOVERABLE_REQUEST) {
@@ -105,7 +105,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @Override
+	@Override
 	public void onDestroy() {
 		Context context = getContext();
 		if (context != null) {
@@ -160,7 +160,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    protected void updateBondedDevices() {
+	protected void updateBondedDevices() {
 		if (bluetoothAdapter == null) {
 			return;
 		}
@@ -171,7 +171,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 
 	/** Examine the bond state of the device and update preference if necessary. */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    private void updatePreferenceBondState(final BluetoothDevice device) {
+	private void updatePreferenceBondState(final BluetoothDevice device) {
 		final BluetoothDevicePreference pref = findOrAllocateDevicePreference(device);
 		pref.updateBondState();
 		pref.updateProfileConnectionState();
@@ -224,7 +224,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
-    private boolean ensureDiscoverable() {
+	private boolean ensureDiscoverable() {
 		if (bluetoothAdapter == null) {
 			return false;
 		}
@@ -252,7 +252,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 
 	private final HidDataSender.ProfileListener profileListener = new HidDataSender.ProfileListener() {
 		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        @Override
+		@Override
 		@MainThread
 		public void onServiceStateChanged(BluetoothProfile proxy) {
 			if (proxy != null) {
@@ -266,7 +266,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		}
 
 		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        @Override
+		@Override
 		@MainThread
 		public void onConnectionStateChanged(BluetoothDevice device, int state) {
 			updatePreferenceBondState(device);
@@ -295,7 +295,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 	/** Handles bluetooth scan responses and other indicators. */
 	private final BroadcastReceiver bluetoothScanReceiver = new BroadcastReceiver() {
 		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        @Override
+		@Override
 		public void onReceive(Context context, Intent intent) {
 			if (getContext() == null) {
 				Log.w(TAG, "BluetoothScanReceiver got intent with no context");
@@ -353,7 +353,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 	 * Allocates a new preference if none found.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    private BluetoothDevicePreference findOrAllocateDevicePreference(final BluetoothDevice device) {
+	private BluetoothDevicePreference findOrAllocateDevicePreference(final BluetoothDevice device) {
 		BluetoothDevicePreference pref = findDevicePreference(device);
 		if (pref == null) {
 			pref = new BluetoothDevicePreference(requireContext(), device, hidDeviceProfile);

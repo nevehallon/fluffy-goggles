@@ -111,7 +111,7 @@ public class MouseController {
 	 * @param context The context to unregister listener with.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    public void onDestroy(Context context) {
+	public void onDestroy(Context context) {
 		hidDataSender.unregister(context, profileListener);
 	}
 
@@ -190,7 +190,7 @@ public class MouseController {
 	}
 
 	private boolean isLefty(Context context) {
-				return Settings.System.getInt(
+		return Settings.System.getInt(
 				context.getContentResolver(),
 				Settings.System.USER_ROTATION,
 				Surface.ROTATION_0) == Surface.ROTATION_180;

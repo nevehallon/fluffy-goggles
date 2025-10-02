@@ -165,7 +165,7 @@ public class KeyboardInputActivity extends AppCompatActivity {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @Override
+	@Override
 	protected void onDestroy() {
 		if (hidListenerRegistered) {
 			hidDataSender.unregister(this, profileListener);

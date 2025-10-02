@@ -38,7 +38,7 @@ public class WearMouseApp extends Application {
 
 	private final LifecycleObserver lifecycleObserver = new LifecycleObserver() {
 		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-        @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+		@OnLifecycleEvent(Lifecycle.Event.ON_STOP)
 		public void onMoveToBackground() {
 			if (!settingsUtil.getBoolean(SettingKey.STAY_CONNECTED)) {
 				hidDataSender.requestConnect(null);

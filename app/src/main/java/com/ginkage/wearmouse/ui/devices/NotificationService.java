@@ -39,7 +39,7 @@ import javax.annotation.Nullable;
 
 /**
  * Service that shows an ongoing notification if there is a device connected.
-		 * Android P requires
+ * Android P requires
  * that for HID profile app to remain registered, it should be "visible", i.e.
  * have a running
  * activity or a foreground service. We don't want to become unregistered with
@@ -111,7 +111,7 @@ public class NotificationService extends Service {
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    @Override
+	@Override
 	public void onDestroy() {
 		if (isForeground) {
 			stopForeground(true);

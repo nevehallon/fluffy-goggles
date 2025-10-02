@@ -177,7 +177,7 @@ public class KeypadController {
 	 * @param context The context to unregister listener with.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    public void onDestroy(Context context) {
+	public void onDestroy(Context context) {
 		hidDataSender.unregister(context, profileListener);
 	}
 
@@ -187,7 +187,7 @@ public class KeypadController {
 	 * @param delta Movement of the Mouse Wheel.
 	 */
 	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    public void onRotaryInput(float delta) {
+	public void onRotaryInput(float delta) {
 		hidDataSender.sendMouse(false, false, false, 0, 0, (int) delta);
 	}
 

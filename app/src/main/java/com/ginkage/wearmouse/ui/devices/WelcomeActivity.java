@@ -278,7 +278,7 @@ public class WelcomeActivity extends AppCompatActivity
 	}
 
 	@RequiresPermission(Manifest.permission.BLUETOOTH_PRIVILEGED)
-    private void showPairingRequestDialog(
+	private void showPairingRequestDialog(
 			@Nullable BluetoothDevice device, int pairingVariant, int passkey) {
 		dismissPairingDialog();
 		pendingPairingDevice = device;
@@ -427,7 +427,7 @@ public class WelcomeActivity extends AppCompatActivity
 	}
 
 	@RequiresPermission(BLUETOOTH_CONNECT)
-    private String formatDeviceLabel(@Nullable BluetoothDevice device) {
+	private String formatDeviceLabel(@Nullable BluetoothDevice device) {
 		if (device == null) {
 			return getString(R.string.pref_bluetooth_unknown_device);
 		}

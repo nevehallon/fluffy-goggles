@@ -206,8 +206,8 @@ class BluetoothDevicePreference extends Preference {
 	 * this target
 	 * device is unavailable.
 	 */
-    @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
-    void updateProfileConnectionState() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+	void updateProfileConnectionState() {
 		connectionState = hidDeviceProfile.getConnectionState(device);
 		if (!hidDeviceProfile.isProfileSupported(device)) {
 			setEnabled(false);
