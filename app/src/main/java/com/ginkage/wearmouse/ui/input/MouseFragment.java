@@ -16,6 +16,7 @@
 
 package com.ginkage.wearmouse.ui.input;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -28,6 +29,7 @@ import android.widget.ImageView;
 import android.widget.PopupMenu;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 import androidx.fragment.app.Fragment;
 import com.ginkage.wearmouse.R;
 import com.ginkage.wearmouse.input.MouseController;
@@ -120,7 +122,8 @@ public class MouseFragment extends Fragment implements SupportsGenericMotion {
 		super.onStop();
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	public void onDestroy() {
 		controller.onDestroy(requireContext());
 		super.onDestroy();

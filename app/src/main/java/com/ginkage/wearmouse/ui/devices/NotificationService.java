@@ -150,8 +150,10 @@ public class NotificationService extends Service {
 				notificationManager.notify(ONGOING_NOTIFICATION_ID, notification);
 			}
 		} else {
-			startForeground(ONGOING_NOTIFICATION_ID, notification, FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
-			isForeground = true;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(ONGOING_NOTIFICATION_ID, notification, FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
+            }
+            isForeground = true;
 		}
 	}
 

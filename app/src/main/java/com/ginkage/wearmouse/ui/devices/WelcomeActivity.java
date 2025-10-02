@@ -92,7 +92,8 @@ public class WelcomeActivity extends AppCompatActivity
 	private boolean pairingReceiverRegistered;
 
 	private final BroadcastReceiver bluetoothEventReceiver = new BroadcastReceiver() {
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_PRIVILEGED)
+        @Override
 		public void onReceive(Context context, Intent intent) {
 			String action = intent.getAction();
 			if (BluetoothDevice.ACTION_PAIRING_REQUEST.equals(action)) {
@@ -277,7 +278,7 @@ public class WelcomeActivity extends AppCompatActivity
 		return true;
 	}
 
-	@RequiresPermission(Manifest.permission.BLUETOOTH_PRIVILEGED)
+	@RequiresPermission(allOf = {Manifest.permission.BLUETOOTH_PRIVILEGED, BLUETOOTH_CONNECT})
 	private void showPairingRequestDialog(
 			@Nullable BluetoothDevice device, int pairingVariant, int passkey) {
 		dismissPairingDialog();

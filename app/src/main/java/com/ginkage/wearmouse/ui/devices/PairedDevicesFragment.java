@@ -137,7 +137,8 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		stateReceiverRegistered = true;
 	}
 
-	protected void updateBluetoothStateAndDevices() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    protected void updateBluetoothStateAndDevices() {
 		if (bluetoothAdapter == null) {
 			return;
 		}
@@ -205,7 +206,8 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		bondedDevices.clear();
 	}
 
-	private void registerScanReceiver() {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_SCAN)
+    private void registerScanReceiver() {
 		final IntentFilter intentFilter = new IntentFilter();
 		intentFilter.addAction(BluetoothDevice.ACTION_NAME_CHANGED);
 		intentFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
