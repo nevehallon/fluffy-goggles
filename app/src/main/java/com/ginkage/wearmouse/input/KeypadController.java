@@ -18,10 +18,13 @@ package com.ginkage.wearmouse.input;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import android.Manifest;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import androidx.annotation.MainThread;
+import androidx.annotation.RequiresPermission;
+
 import com.ginkage.wearmouse.bluetooth.HidDataSender;
 import com.ginkage.wearmouse.input.KeyboardHelper.Key;
 import com.ginkage.wearmouse.input.SettingsUtil.SettingKey;
@@ -173,7 +176,8 @@ public class KeypadController {
 	 *
 	 * @param context The context to unregister listener with.
 	 */
-	public void onDestroy(Context context) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    public void onDestroy(Context context) {
 		hidDataSender.unregister(context, profileListener);
 	}
 
@@ -182,7 +186,8 @@ public class KeypadController {
 	 *
 	 * @param delta Movement of the Mouse Wheel.
 	 */
-	public void onRotaryInput(float delta) {
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    public void onRotaryInput(float delta) {
 		hidDataSender.sendMouse(false, false, false, 0, 0, (int) delta);
 	}
 
@@ -191,8 +196,8 @@ public class KeypadController {
 	}
 
 	private void sendKeyPress(int key) {
-		keyboardHelper.sendKeyDown(0, key);
-		keyboardHelper.sendKeysUp(0);
+		keyboardHelper.sendKeyDown(KeyboardHelper.Modifier.NONE, key);
+		keyboardHelper.sendKeysUp(KeyboardHelper.Modifier.NONE);
 	}
 
 	private void sendKeyState() {
@@ -209,7 +214,7 @@ public class KeypadController {
 			keyState[index++] = NONE;
 		}
 
-		keyboardHelper.sendKeysDown(0, keyState[0], keyState[1]);
+		keyboardHelper.sendKeysDown(KeyboardHelper.Modifier.NONE, keyState[0], keyState[1]);
 	}
 
 	private class KeypadGestureListener implements KeypadGestureDetector.GestureListener {
