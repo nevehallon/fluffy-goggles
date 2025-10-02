@@ -72,7 +72,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+	@RequiresPermission(allOf = {Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT})
     @Override
 	public void onResume() {
 		super.onResume();
@@ -324,7 +324,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 
 	/** Receiver to listen for changes in the bluetooth adapter state. */
 	private final BroadcastReceiver bluetoothStateReceiver = new BroadcastReceiver() {
-		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+		@RequiresPermission(allOf = {Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT})
         @Override
 		public void onReceive(Context context, Intent intent) {
 			if (getContext() == null) {
