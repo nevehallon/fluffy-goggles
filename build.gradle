@@ -13,10 +13,37 @@ buildscript {
     }
 }
 
+plugins {
+    // Android Translations Converter plugin (provides tasks to export/import translations)
+    id "io.github.philkes.android-translations-converter" version "1.0.5"
+}
+
 allprojects {
     repositories {
         mavenCentral()
         google()
+    }
+}
+
+// Optional: provide sane defaults for the plugin tasks. You can remove or override
+// these in your local environment if you prefer different paths.
+tasks.named("exportTranslationsToExcel") { task ->
+    // Configure only if the task exists (the plugin registers it when applied)
+    try {
+        inputDirectory = project.file("app/src/main/res")
+        outputFile = project.file("translations.xlsx")
+        formatExcel = true
+    } catch(Exception ignored) {
+        // Task may not be present during configuration phase for some Gradle versions
+    }
+}
+
+tasks.named("importTranslationsFromExcel") { task ->
+    try {
+        inputFile = project.file("translations.xlsx")
+        outputFile = project.file("app/src/main/res/")
+    } catch(Exception ignored) {
+        // no-op
     }
 }
 

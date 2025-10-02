@@ -2,5 +2,6 @@
 	"java.project.sourcePaths": [
 		"./app/src/main/java"
 	],
-	"java.import.gradle.enabled": true
+	"java.import.gradle.enabled": true,
+	"java.configuration.updateBuildConfiguration": "interactive"
 }
