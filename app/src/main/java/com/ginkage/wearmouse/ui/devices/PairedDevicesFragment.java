@@ -72,7 +72,8 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		}
 	}
 
-	@Override
+	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+    @Override
 	public void onResume() {
 		super.onResume();
 		updateBluetoothStateAndDevices();
@@ -137,7 +138,7 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 		stateReceiverRegistered = true;
 	}
 
-	@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+	@RequiresPermission(allOf = {Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN})
     protected void updateBluetoothStateAndDevices() {
 		if (bluetoothAdapter == null) {
 			return;
@@ -323,7 +324,8 @@ public class PairedDevicesFragment extends PreferenceFragmentCompat {
 
 	/** Receiver to listen for changes in the bluetooth adapter state. */
 	private final BroadcastReceiver bluetoothStateReceiver = new BroadcastReceiver() {
-		@Override
+		@RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        @Override
 		public void onReceive(Context context, Intent intent) {
 			if (getContext() == null) {
 				Log.w(TAG, "BluetoothStateReceiver got intent with no context");
