@@ -26,54 +26,55 @@ import java.lang.annotation.RetentionPolicy;
 
 /** Stores the "completed" state of various tutorials. */
 public class OnboardingController {
-    private static final String ONBOARDING_PREF = "com.ginkage.wearmouse.ONBOARDING";
-    static final int ONBOARDING_REQUEST_CODE = 16;
-    static final String EXTRA_KEY = "extra_onboarding_key";
+	private static final String ONBOARDING_PREF = "com.ginkage.wearmouse.ONBOARDING";
+	static final int ONBOARDING_REQUEST_CODE = 16;
+	static final String EXTRA_KEY = "extra_onboarding_key";
 
-    @Retention(RetentionPolicy.SOURCE)
-    @StringDef({ScreenKey.WELCOME, ScreenKey.MOUSE, ScreenKey.KEYPAD, ScreenKey.CALIBRATION})
-    public @interface ScreenKey {
-        String WELCOME = "welcome";
-        String MOUSE = "mouse";
-        String KEYPAD = "keypad";
-        String CALIBRATION = "calibration";
-    }
+	@Retention(RetentionPolicy.SOURCE)
+	@StringDef({ ScreenKey.WELCOME, ScreenKey.MOUSE, ScreenKey.KEYPAD, ScreenKey.CALIBRATION })
+	public @interface ScreenKey {
+		String WELCOME = "welcome";
+		String MOUSE = "mouse";
+		String KEYPAD = "keypad";
+		String CALIBRATION = "calibration";
+	}
 
-    private final SharedPreferences sharedPref;
+	private final SharedPreferences sharedPref;
 
-    /** @param context The context to retrieve shared preferences with. */
-    public OnboardingController(Context context) {
-        context = checkNotNull(context).getApplicationContext();
-        sharedPref = context.getSharedPreferences(ONBOARDING_PREF, Context.MODE_PRIVATE);
-    }
+	/** @param context The context to retrieve shared preferences with. */
+	public OnboardingController(Context context) {
+		context = checkNotNull(context).getApplicationContext();
+		sharedPref = context.getSharedPreferences(ONBOARDING_PREF, Context.MODE_PRIVATE);
+	}
 
-    /**
-     * Checks if any of the tutorials has been completed.
-     *
-     * @return {@code true} if at least one tutorial was completed, {@code false} otherwise.
-     */
-    public boolean isAnyComplete() {
-        return isComplete(ScreenKey.WELCOME)
-                || isComplete(ScreenKey.MOUSE)
-                || isComplete(ScreenKey.KEYPAD);
-    }
+	/**
+	 * Checks if any of the tutorials has been completed.
+	 *
+	 * @return {@code true} if at least one tutorial was completed, {@code false}
+	 *         otherwise.
+	 */
+	public boolean isAnyComplete() {
+		return isComplete(ScreenKey.WELCOME)
+				|| isComplete(ScreenKey.MOUSE)
+				|| isComplete(ScreenKey.KEYPAD);
+	}
 
-    /** Forces all tutorials to the default state. */
-    public void resetAll() {
-        reset(ScreenKey.WELCOME);
-        reset(ScreenKey.MOUSE);
-        reset(ScreenKey.KEYPAD);
-    }
+	/** Forces all tutorials to the default state. */
+	public void resetAll() {
+		reset(ScreenKey.WELCOME);
+		reset(ScreenKey.MOUSE);
+		reset(ScreenKey.KEYPAD);
+	}
 
-    boolean isComplete(@ScreenKey String key) {
-        return sharedPref.getBoolean(key, false);
-    }
+	boolean isComplete(@ScreenKey String key) {
+		return sharedPref.getBoolean(key, false);
+	}
 
-    void setComplete(@ScreenKey String key) {
-        sharedPref.edit().putBoolean(key, true).apply();
-    }
+	void setComplete(@ScreenKey String key) {
+		sharedPref.edit().putBoolean(key, true).apply();
+	}
 
-    private void reset(@ScreenKey String key) {
-        sharedPref.edit().remove(key).apply();
-    }
+	private void reset(@ScreenKey String key) {
+		sharedPref.edit().remove(key).apply();
+	}
 }

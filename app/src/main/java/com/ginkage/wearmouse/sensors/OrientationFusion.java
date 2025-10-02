@@ -19,36 +19,37 @@ package com.ginkage.wearmouse.sensors;
 import com.ginkage.wearmouse.sensors.SensorService.OrientationListener;
 
 /**
- * A module that sends the sensor-fused absolute orientation quaternion of the watch with a
+ * A module that sends the sensor-fused absolute orientation quaternion of the
+ * watch with a
  * specified update period.
  */
 class OrientationFusion {
 
-    private static final String TAG = "OrientationFusion";
+	private static final String TAG = "OrientationFusion";
 
-    private SensorFusionJni tracker;
+	private SensorFusionJni tracker;
 
-    /**
-     * Starts listening to the sensors and providing the orientation data.
-     *
-     * @param listener the callback to receive the orientation data.
-     * @param samplingPeriodUs the period between the sensors readings in microseconds.
-     */
-    void start(OrientationListener listener, int samplingPeriodUs, Vector calibrationData) {
-        if (tracker == null) {
-            tracker =
-                new SensorFusionJni(
-                    new double[]{ calibrationData.x, calibrationData.y, calibrationData.z },
-                    samplingPeriodUs,
-                    listener);
-        }
-    }
+	/**
+	 * Starts listening to the sensors and providing the orientation data.
+	 *
+	 * @param listener         the callback to receive the orientation data.
+	 * @param samplingPeriodUs the period between the sensors readings in
+	 *                         microseconds.
+	 */
+	void start(OrientationListener listener, int samplingPeriodUs, Vector calibrationData) {
+		if (tracker == null) {
+			tracker = new SensorFusionJni(
+					new double[] { calibrationData.x, calibrationData.y, calibrationData.z },
+					samplingPeriodUs,
+					listener);
+		}
+	}
 
-    /** Stops listening to the sensors. */
-    void stop() {
-        if (tracker != null) {
-            tracker.destroy();
-            tracker = null;
-        }
-    }
+	/** Stops listening to the sensors. */
+	void stop() {
+		if (tracker != null) {
+			tracker.destroy();
+			tracker = null;
+		}
+	}
 }

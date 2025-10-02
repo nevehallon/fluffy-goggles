@@ -31,52 +31,52 @@ import com.ginkage.wearmouse.ui.input.InputActivity.SupportsGenericMotion;
 
 public class TouchpadFragment extends Fragment implements SupportsGenericMotion {
 
-    private TouchpadGestureDetector gestureDetector;
-    private TouchpadGestureDetector.GestureListener gestureListener;
-    private TouchpadController controller;
+	private TouchpadGestureDetector gestureDetector;
+	private TouchpadGestureDetector.GestureListener gestureListener;
+	private TouchpadController controller;
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        controller = new TouchpadController(() -> requireActivity().finish());
-        gestureListener = controller.onCreate(requireContext());
-    }
+	@Override
+	public void onCreate(@Nullable Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		controller = new TouchpadController(() -> requireActivity().finish());
+		gestureListener = controller.onCreate(requireContext());
+	}
 
-    @Nullable
-    @Override
-    public View onCreateView(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_touchpad, container, false);
-    gestureDetector = new TouchpadGestureDetector(requireContext(), gestureListener);
-        root.findViewById(R.id.container)
-                .setOnTouchListener((view, motionEvent) -> onTouchEvent(motionEvent));
-        return root;
-    }
+	@Nullable
+	@Override
+	public View onCreateView(
+			@NonNull LayoutInflater inflater,
+			@Nullable ViewGroup container,
+			@Nullable Bundle savedInstanceState) {
+		View root = inflater.inflate(R.layout.fragment_touchpad, container, false);
+		gestureDetector = new TouchpadGestureDetector(requireContext(), gestureListener);
+		root.findViewById(R.id.container)
+				.setOnTouchListener((view, motionEvent) -> onTouchEvent(motionEvent));
+		return root;
+	}
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        View view = getView();
-        if (view != null) {
-            view.requestFocus();
-        }
-    }
+	@Override
+	public void onResume() {
+		super.onResume();
+		View view = getView();
+		if (view != null) {
+			view.requestFocus();
+		}
+	}
 
-    @Override
-    public void onDestroy() {
-        controller.onDestroy(requireContext());
-        super.onDestroy();
-    }
+	@Override
+	public void onDestroy() {
+		controller.onDestroy(requireContext());
+		super.onDestroy();
+	}
 
-    public boolean onTouchEvent(MotionEvent e) {
-        gestureDetector.onTouchEvent(e);
-        return true;
-    }
+	public boolean onTouchEvent(MotionEvent e) {
+		gestureDetector.onTouchEvent(e);
+		return true;
+	}
 
-    @Override
-    public boolean onGenericMotionEvent(MotionEvent ev) {
-        return false;
-    }
+	@Override
+	public boolean onGenericMotionEvent(MotionEvent ev) {
+		return false;
+	}
 }

@@ -25,42 +25,45 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import com.ginkage.wearmouse.R;
 
-/** Simple tutorial activity that shows an icon, some hints and a big round button. */
+/**
+ * Simple tutorial activity that shows an icon, some hints and a big round
+ * button.
+ */
 public class OnboardingActivity extends Activity {
-    private static final String TAG = "OnboardingActivity";
+	private static final String TAG = "OnboardingActivity";
 
-    @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_onboarding);
-        setResult(RESULT_CANCELED, getIntent());
+	@Override
+	protected void onCreate(@Nullable Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		setContentView(R.layout.activity_onboarding);
+		setResult(RESULT_CANCELED, getIntent());
 
-        OnboardingResources resources = OnboardingResources.fromIntent(getIntent());
-        if (resources == null) {
-            Log.e(TAG, "Failed to retrieve resources from the Intent: " + getIntent());
-            finish();
-            return;
-        }
+		OnboardingResources resources = OnboardingResources.fromIntent(getIntent());
+		if (resources == null) {
+			Log.e(TAG, "Failed to retrieve resources from the Intent: " + getIntent());
+			finish();
+			return;
+		}
 
-        ImageView headerIcon = findViewById(R.id.header);
-        TextView title = findViewById(R.id.title);
-        TextView message = findViewById(R.id.message);
+		ImageView headerIcon = findViewById(R.id.header);
+		TextView title = findViewById(R.id.title);
+		TextView message = findViewById(R.id.message);
 
-        headerIcon.setBackgroundResource(resources.iconResId);
-        title.setText(resources.titleResId);
-        message.setText(resources.messageResId);
+		headerIcon.setBackgroundResource(resources.iconResId);
+		title.setText(resources.titleResId);
+		message.setText(resources.messageResId);
 
-        findViewById(R.id.roundbutton_image).setOnClickListener(this::onClick);
-    }
+		findViewById(R.id.roundbutton_image).setOnClickListener(this::onClick);
+	}
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        findViewById(R.id.root_view).requestFocus();
-    }
+	@Override
+	protected void onResume() {
+		super.onResume();
+		findViewById(R.id.root_view).requestFocus();
+	}
 
-    private void onClick(View v) {
-        setResult(RESULT_OK, getIntent());
-        finish();
-    }
+	private void onClick(View v) {
+		setResult(RESULT_OK, getIntent());
+		finish();
+	}
 }

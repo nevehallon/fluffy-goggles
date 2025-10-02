@@ -35,105 +35,105 @@ import com.ginkage.wearmouse.ui.onboarding.OnboardingRequest;
 
 /** The main Settings fragment. */
 public class InputSettingsFragment extends PreferenceFragmentCompat {
-    private static final String ONBOARDING_PREF = "pref_settingReplayTutorials";
-    private static final int CALIBRATION_REQUEST_CODE = 1;
+	private static final String ONBOARDING_PREF = "pref_settingReplayTutorials";
+	private static final int CALIBRATION_REQUEST_CODE = 1;
 
-    private SettingsUtil settings;
-    private SwitchPreferenceCompat calibrationPref;
-    private OnboardingRequest onboardingRequest;
+	private SettingsUtil settings;
+	private SwitchPreferenceCompat calibrationPref;
+	private OnboardingRequest onboardingRequest;
 
-		@Override
-		public void onAttach(@NonNull Context context) {
-			super.onAttach(context);
-			settings = new SettingsUtil(context);
+	@Override
+	public void onAttach(@NonNull Context context) {
+		super.onAttach(context);
+		settings = new SettingsUtil(context);
+	}
+
+	@Override
+	public void onCreate(@Nullable Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.CALIBRATION);
+	}
+
+	@Override
+	public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+		final StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
+		try {
+			setPreferencesFromResource(R.xml.prefs_input_settings, rootKey);
+		} finally {
+			StrictMode.setThreadPolicy(oldPolicy);
 		}
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-			super.onCreate(savedInstanceState);
-        onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.CALIBRATION);
-    }
+		calibrationPref = (SwitchPreferenceCompat) findPreference(SettingKey.CALIBRATION);
 
-    @Override
-    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
-        final StrictMode.ThreadPolicy oldPolicy = StrictMode.allowThreadDiskReads();
-        try {
-            setPreferencesFromResource(R.xml.prefs_input_settings, rootKey);
-        } finally {
-            StrictMode.setThreadPolicy(oldPolicy);
-        }
+		initBooleanPref(SettingKey.STABILIZE);
+		initBooleanPref(SettingKey.CURSOR_8_WAY);
+		initBooleanPref(SettingKey.REDUCED_RATE);
+		initBooleanPref(SettingKey.STAY_CONNECTED);
 
-        calibrationPref = (SwitchPreferenceCompat) findPreference(SettingKey.CALIBRATION);
+		updateCalibrationPref();
+		if (calibrationPref != null) {
+			calibrationPref.setOnPreferenceChangeListener(
+					(p, newVal) -> {
+						settings.setBoolean(SettingKey.CALIBRATION, false);
+						onboardingRequest.start(this);
+						return true;
+					});
+		}
 
-        initBooleanPref(SettingKey.STABILIZE);
-        initBooleanPref(SettingKey.CURSOR_8_WAY);
-        initBooleanPref(SettingKey.REDUCED_RATE);
-        initBooleanPref(SettingKey.STAY_CONNECTED);
+		OnboardingController onboardingController = new OnboardingController(requireActivity());
+		Preference onboardingPref = findPreference(ONBOARDING_PREF);
+		if (onboardingPref != null) {
+			onboardingPref.setEnabled(onboardingController.isAnyComplete());
+			onboardingPref.setOnPreferenceClickListener(
+					preference -> {
+						if (preference.isEnabled()) {
+							onboardingController.resetAll();
+							preference.setEnabled(false);
+						}
+						return true;
+					});
+		}
+	}
 
-        updateCalibrationPref();
-				if (calibrationPref != null) {
-					calibrationPref.setOnPreferenceChangeListener(
-							(p, newVal) -> {
-								settings.setBoolean(SettingKey.CALIBRATION, false);
-								onboardingRequest.start(this);
-								return true;
-							});
-				}
+	@Override
+	public void onResume() {
+		super.onResume();
+		if (getView() != null) {
+			getView().requestFocus();
+		}
+	}
 
-        OnboardingController onboardingController = new OnboardingController(requireActivity());
-        Preference onboardingPref = findPreference(ONBOARDING_PREF);
-        if (onboardingPref != null) {
-            onboardingPref.setEnabled(onboardingController.isAnyComplete());
-            onboardingPref.setOnPreferenceClickListener(
-                    preference -> {
-                        if (preference.isEnabled()) {
-                            onboardingController.resetAll();
-                            preference.setEnabled(false);
-                        }
-                        return true;
-                    });
-        }
-    }
+	private void initBooleanPref(@SettingKey final String key) {
+		final SwitchPreferenceCompat pref = (SwitchPreferenceCompat) findPreference(key);
+		if (pref != null) {
+			pref.setChecked(settings.getBoolean(key));
+			pref.setOnPreferenceChangeListener(
+					(p, newVal) -> {
+						settings.setBoolean(p.getKey(), ((Boolean) newVal));
+						return true;
+					});
+		}
+	}
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        if (getView() != null) {
-            getView().requestFocus();
-        }
-    }
+	@Override
+	public void onActivityResult(int requestCode, int resultCode, Intent data) {
+		if (onboardingRequest.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
+			startActivityForResult(
+					new Intent(requireContext(), CalibrationActivity.class),
+					CALIBRATION_REQUEST_CODE);
+		} else if (requestCode == CALIBRATION_REQUEST_CODE) {
+			settings.setBoolean(SettingKey.CALIBRATION, resultCode == Activity.RESULT_OK);
+		}
+		updateCalibrationPref();
+		super.onActivityResult(requestCode, resultCode, data);
+	}
 
-    private void initBooleanPref(@SettingKey final String key) {
-        final SwitchPreferenceCompat pref = (SwitchPreferenceCompat) findPreference(key);
-        if (pref != null) {
-            pref.setChecked(settings.getBoolean(key));
-            pref.setOnPreferenceChangeListener(
-                    (p, newVal) -> {
-                        settings.setBoolean(p.getKey(), ((Boolean) newVal));
-                        return true;
-                    });
-        }
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (onboardingRequest.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
-            startActivityForResult(
-                    new Intent(requireContext(), CalibrationActivity.class),
-                    CALIBRATION_REQUEST_CODE);
-        } else if (requestCode == CALIBRATION_REQUEST_CODE) {
-            settings.setBoolean(SettingKey.CALIBRATION, resultCode == Activity.RESULT_OK);
-        }
-        updateCalibrationPref();
-        super.onActivityResult(requestCode, resultCode, data);
-    }
-
-    private void updateCalibrationPref() {
-        boolean calibrated = settings.getBoolean(SettingKey.CALIBRATION);
-        if (calibrationPref != null) {
-            calibrationPref.setChecked(calibrated);
-            calibrationPref.setTitle(
-                    calibrated ? R.string.setting_recalibrate : R.string.pref_settingCalibration);
-        }
-    }
+	private void updateCalibrationPref() {
+		boolean calibrated = settings.getBoolean(SettingKey.CALIBRATION);
+		if (calibrationPref != null) {
+			calibrationPref.setChecked(calibrated);
+			calibrationPref.setTitle(
+					calibrated ? R.string.setting_recalibrate : R.string.pref_settingCalibration);
+		}
+	}
 }

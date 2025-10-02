@@ -24,63 +24,72 @@ import android.text.TextUtils;
 import androidx.fragment.app.Fragment;
 import com.ginkage.wearmouse.ui.onboarding.OnboardingController.ScreenKey;
 
-/** Wrapper class that allows to launch a tutorial, check and store its completion state. */
+/**
+ * Wrapper class that allows to launch a tutorial, check and store its
+ * completion state.
+ */
 public class OnboardingRequest {
-    private final Activity activity;
-    private final OnboardingController controller;
-    @ScreenKey private final String key;
+	private final Activity activity;
+	private final OnboardingController controller;
+	@ScreenKey
+	private final String key;
 
-    public OnboardingRequest(Activity activity, @ScreenKey String key) {
-        this.activity = checkNotNull(activity);
-        this.controller = new OnboardingController(activity);
-        this.key = checkNotNull(key);
-    }
+	public OnboardingRequest(Activity activity, @ScreenKey String key) {
+		this.activity = checkNotNull(activity);
+		this.controller = new OnboardingController(activity);
+		this.key = checkNotNull(key);
+	}
 
-    /**
-     * Gets the onboarding state of a specified tutorial.
-     *
-     * @return {@code true} if the specified tutorial was completed, {@code false} otherwise.
-     */
-    public boolean isComplete() {
-        return controller.isComplete(key);
-    }
+	/**
+	 * Gets the onboarding state of a specified tutorial.
+	 *
+	 * @return {@code true} if the specified tutorial was completed, {@code false}
+	 *         otherwise.
+	 */
+	public boolean isComplete() {
+		return controller.isComplete(key);
+	}
 
-    /** Marks the specified tutorial as completed. */
-    public void setComplete() {
-        controller.setComplete(key);
-    }
+	/** Marks the specified tutorial as completed. */
+	public void setComplete() {
+		controller.setComplete(key);
+	}
 
-    /** Starts the onboarding activity for the specified tutorial. */
-    public void start() {
-        activity.startActivityForResult(
-                OnboardingResources.forScreen(key)
-                        .toIntent(activity)
-                        .putExtra(OnboardingController.EXTRA_KEY, key),
-                OnboardingController.ONBOARDING_REQUEST_CODE);
-    }
+	/** Starts the onboarding activity for the specified tutorial. */
+	public void start() {
+		activity.startActivityForResult(
+				OnboardingResources.forScreen(key)
+						.toIntent(activity)
+						.putExtra(OnboardingController.EXTRA_KEY, key),
+				OnboardingController.ONBOARDING_REQUEST_CODE);
+	}
 
-    /** Starts the onboarding activity for the specified tutorial from within a fragment. */
-    public void start(Fragment fragment) {
-        fragment.startActivityForResult(
-                OnboardingResources.forScreen(key)
-                        .toIntent(activity)
-                        .putExtra(OnboardingController.EXTRA_KEY, key),
-                OnboardingController.ONBOARDING_REQUEST_CODE);
-    }
+	/**
+	 * Starts the onboarding activity for the specified tutorial from within a
+	 * fragment.
+	 */
+	public void start(Fragment fragment) {
+		fragment.startActivityForResult(
+				OnboardingResources.forScreen(key)
+						.toIntent(activity)
+						.putExtra(OnboardingController.EXTRA_KEY, key),
+				OnboardingController.ONBOARDING_REQUEST_CODE);
+	}
 
-    /**
-     * Checks if an onActivityResult() call corresponds to this onboarding request.
-     *
-     * @param requestCode Request code parameter from onActivityResult().
-     * @param data Data intent parameter from onActivityResult().
-     * @return {@code true} if this request corresponds to the onActivityResult() response, {@code
-     *     false} otherwise.
-     */
-    public boolean isMyResult(int requestCode, Intent data) {
-        if (requestCode == OnboardingController.ONBOARDING_REQUEST_CODE && data != null) {
-            String intentKey = data.getStringExtra(OnboardingController.EXTRA_KEY);
-            return (intentKey != null && TextUtils.equals(intentKey, key));
-        }
-        return false;
-    }
+	/**
+	 * Checks if an onActivityResult() call corresponds to this onboarding request.
+	 *
+	 * @param requestCode Request code parameter from onActivityResult().
+	 * @param data        Data intent parameter from onActivityResult().
+	 * @return {@code true} if this request corresponds to the onActivityResult()
+	 *         response, {@code
+	 *     false} otherwise.
+	 */
+	public boolean isMyResult(int requestCode, Intent data) {
+		if (requestCode == OnboardingController.ONBOARDING_REQUEST_CODE && data != null) {
+			String intentKey = data.getStringExtra(OnboardingController.EXTRA_KEY);
+			return (intentKey != null && TextUtils.equals(intentKey, key));
+		}
+		return false;
+	}
 }

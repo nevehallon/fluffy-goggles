@@ -41,158 +41,158 @@ import com.google.android.material.card.MaterialCardView;
 /** Phone-friendly Air Mouse fragment. */
 public class MouseFragment extends Fragment implements SupportsGenericMotion {
 
-    private static final int[] HAND_BUTTON_IDS = {
-        R.id.hand_left,
-        R.id.hand_center,
-        R.id.hand_right
-    };
+	private static final int[] HAND_BUTTON_IDS = {
+			R.id.hand_left,
+			R.id.hand_center,
+			R.id.hand_right
+	};
 
-    private MouseController controller;
-    private OnboardingRequest onboardingRequest;
-    private MaterialCardView mouseHint;
-    private ImageView pointerImage;
-    private MaterialButtonToggleGroup handToggleGroup;
+	private MouseController controller;
+	private OnboardingRequest onboardingRequest;
+	private MaterialCardView mouseHint;
+	private ImageView pointerImage;
+	private MaterialButtonToggleGroup handToggleGroup;
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        Context context = requireContext();
-        controller = new MouseController(context, () -> requireActivity().finish());
-        controller.onCreate(context);
+	@Override
+	public void onCreate(@Nullable Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		Context context = requireContext();
+		controller = new MouseController(context, () -> requireActivity().finish());
+		controller.onCreate(context);
 
-        onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.MOUSE);
-        if (!onboardingRequest.isComplete()) {
-            onboardingRequest.start(this);
-        }
-    }
+		onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.MOUSE);
+		if (!onboardingRequest.isComplete()) {
+			onboardingRequest.start(this);
+		}
+	}
 
-    @Nullable
-    @Override
-    public View onCreateView(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_mouse, container, false);
+	@Nullable
+	@Override
+	public View onCreateView(
+			@NonNull LayoutInflater inflater,
+			@Nullable ViewGroup container,
+			@Nullable Bundle savedInstanceState) {
+		View root = inflater.inflate(R.layout.fragment_mouse, container, false);
 
-        pointerImage = root.findViewById(R.id.pointer_direction);
-        handToggleGroup = root.findViewById(R.id.hand_toggle_group);
-        mouseHint = root.findViewById(R.id.mouse_hint);
+		pointerImage = root.findViewById(R.id.pointer_direction);
+		handToggleGroup = root.findViewById(R.id.hand_toggle_group);
+		mouseHint = root.findViewById(R.id.mouse_hint);
 
-        View contentFrame = root.findViewById(R.id.content_frame);
-        contentFrame.setOnClickListener(v -> mouseHint.setVisibility(View.GONE));
+		View contentFrame = root.findViewById(R.id.content_frame);
+		contentFrame.setOnClickListener(v -> mouseHint.setVisibility(View.GONE));
 
-        root.findViewById(R.id.left_button).setOnTouchListener(this::onButtonTouch);
-        root.findViewById(R.id.right_button).setOnTouchListener(this::onButtonTouch);
-        root.findViewById(R.id.more_actions).setOnClickListener(this::showExtraActions);
+		root.findViewById(R.id.left_button).setOnTouchListener(this::onButtonTouch);
+		root.findViewById(R.id.right_button).setOnTouchListener(this::onButtonTouch);
+		root.findViewById(R.id.more_actions).setOnClickListener(this::showExtraActions);
 
-        setupHandToggle();
+		setupHandToggle();
 
-        return root;
-    }
+		return root;
+	}
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (onboardingRequest.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
-            mouseHint.setVisibility(View.VISIBLE);
-            onboardingRequest.setComplete();
-        }
-        super.onActivityResult(requestCode, resultCode, data);
-    }
+	@Override
+	public void onActivityResult(int requestCode, int resultCode, Intent data) {
+		if (onboardingRequest.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
+			mouseHint.setVisibility(View.VISIBLE);
+			onboardingRequest.setComplete();
+		}
+		super.onActivityResult(requestCode, resultCode, data);
+	}
 
-    @Override
-    public void onStart() {
-        super.onStart();
-        controller.onStart();
-    }
+	@Override
+	public void onStart() {
+		super.onStart();
+		controller.onStart();
+	}
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        View view = getView();
-        if (view != null) {
-            view.requestFocus();
-        }
-    }
+	@Override
+	public void onResume() {
+		super.onResume();
+		View view = getView();
+		if (view != null) {
+			view.requestFocus();
+		}
+	}
 
-    @Override
-    public void onStop() {
-        controller.onStop();
-        super.onStop();
-    }
+	@Override
+	public void onStop() {
+		controller.onStop();
+		super.onStop();
+	}
 
-    @Override
-    public void onDestroy() {
-        controller.onDestroy(requireContext());
-        super.onDestroy();
-    }
+	@Override
+	public void onDestroy() {
+		controller.onDestroy(requireContext());
+		super.onDestroy();
+	}
 
-    private void setupHandToggle() {
-        int currentHand = controller.getMouseHand();
-        int buttonId = HAND_BUTTON_IDS[Math.max(0, Math.min(HAND_BUTTON_IDS.length - 1, currentHand))];
-        handToggleGroup.check(buttonId);
-        updatePointerRotation(currentHand);
+	private void setupHandToggle() {
+		int currentHand = controller.getMouseHand();
+		int buttonId = HAND_BUTTON_IDS[Math.max(0, Math.min(HAND_BUTTON_IDS.length - 1, currentHand))];
+		handToggleGroup.check(buttonId);
+		updatePointerRotation(currentHand);
 
-        handToggleGroup.addOnButtonCheckedListener(
-                (group, checkedId, isChecked) -> {
-                    if (!isChecked) {
-                        return;
-                    }
-                    for (int i = 0; i < HAND_BUTTON_IDS.length; i++) {
-                        if (HAND_BUTTON_IDS[i] == checkedId) {
-                            controller.setMouseHand(i);
-                            updatePointerRotation(i);
-                            break;
-                        }
-                    }
-                });
-    }
+		handToggleGroup.addOnButtonCheckedListener(
+				(group, checkedId, isChecked) -> {
+					if (!isChecked) {
+						return;
+					}
+					for (int i = 0; i < HAND_BUTTON_IDS.length; i++) {
+						if (HAND_BUTTON_IDS[i] == checkedId) {
+							controller.setMouseHand(i);
+							updatePointerRotation(i);
+							break;
+						}
+					}
+				});
+	}
 
-    private boolean onButtonTouch(View view, MotionEvent event) {
-        controller.onTouch(event, view.getId() == R.id.left_button);
-        return true;
-    }
+	private boolean onButtonTouch(View view, MotionEvent event) {
+		controller.onTouch(event, view.getId() == R.id.left_button);
+		return true;
+	}
 
-    private void showExtraActions(View anchor) {
-        PopupMenu popupMenu = new PopupMenu(requireContext(), anchor);
-        popupMenu.inflate(R.menu.action_drawer_menu);
-        popupMenu.setOnMenuItemClickListener(
-                item -> {
-                    int itemId = item.getItemId();
-                    if (itemId == R.id.menu_click_hold) {
-                        controller.leftClickAndHold();
-                        return true;
-                    } else if (itemId == R.id.menu_right_click) {
-                        controller.rightClickAndHold();
-                        return true;
-                    } else if (itemId == R.id.menu_middle_click) {
-                        controller.middleClick();
-                        return true;
-                    }
-                    return false;
-                });
-        popupMenu.show();
-    }
+	private void showExtraActions(View anchor) {
+		PopupMenu popupMenu = new PopupMenu(requireContext(), anchor);
+		popupMenu.inflate(R.menu.action_drawer_menu);
+		popupMenu.setOnMenuItemClickListener(
+				item -> {
+					int itemId = item.getItemId();
+					if (itemId == R.id.menu_click_hold) {
+						controller.leftClickAndHold();
+						return true;
+					} else if (itemId == R.id.menu_right_click) {
+						controller.rightClickAndHold();
+						return true;
+					} else if (itemId == R.id.menu_middle_click) {
+						controller.middleClick();
+						return true;
+					}
+					return false;
+				});
+		popupMenu.show();
+	}
 
-    private void updatePointerRotation(@HandMode int hand) {
-        switch (hand) {
-            case HandMode.LEFT:
-                pointerImage.setRotation(90f);
-                break;
-            case HandMode.CENTER:
-                pointerImage.setRotation(0f);
-                break;
-            case HandMode.RIGHT:
-                pointerImage.setRotation(-90f);
-                break;
-            default:
-                pointerImage.setRotation(0f);
-                break;
-        }
-    }
+	private void updatePointerRotation(@HandMode int hand) {
+		switch (hand) {
+			case HandMode.LEFT:
+				pointerImage.setRotation(90f);
+				break;
+			case HandMode.CENTER:
+				pointerImage.setRotation(0f);
+				break;
+			case HandMode.RIGHT:
+				pointerImage.setRotation(-90f);
+				break;
+			default:
+				pointerImage.setRotation(0f);
+				break;
+		}
+	}
 
-    @Override
-    public boolean onGenericMotionEvent(MotionEvent ev) {
-        // Rotary input is not available on phones; nothing to handle here.
-        return false;
-    }
+	@Override
+	public boolean onGenericMotionEvent(MotionEvent ev) {
+		// Rotary input is not available on phones; nothing to handle here.
+		return false;
+	}
 }

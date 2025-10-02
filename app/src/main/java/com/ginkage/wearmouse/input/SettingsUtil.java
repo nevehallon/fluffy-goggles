@@ -30,81 +30,82 @@ import java.util.Map;
 /** Helper class to wrap various Settings. */
 public class SettingsUtil {
 
-    private static final String SETTINGS_PREF = "com.ginkage.wearmouse.SETTINGS";
+	private static final String SETTINGS_PREF = "com.ginkage.wearmouse.SETTINGS";
 
-    /** These constants correspond to the various preferences in the Settings menu. */
-    @Retention(RetentionPolicy.SOURCE)
-    @StringDef({
-        SettingKey.CALIBRATION,
-        SettingKey.MOUSE_HAND,
-        SettingKey.CURSOR_8_WAY,
-        SettingKey.REDUCED_RATE,
-        SettingKey.STABILIZE,
-        SettingKey.STAY_CONNECTED
-    })
-    public @interface SettingKey {
-        String CALIBRATION = "pref_settingCalibration";
-        String MOUSE_HAND = "pref_settingMouseHand";
-        String CURSOR_8_WAY = "pref_settingCursor8Way";
-        String REDUCED_RATE = "pref_settingReducedRate";
-        String STABILIZE = "pref_settingStabilize";
-        String STAY_CONNECTED = "pref_settingStayConnected";
-    }
+	/**
+	 * These constants correspond to the various preferences in the Settings menu.
+	 */
+	@Retention(RetentionPolicy.SOURCE)
+	@StringDef({
+			SettingKey.CALIBRATION,
+			SettingKey.MOUSE_HAND,
+			SettingKey.CURSOR_8_WAY,
+			SettingKey.REDUCED_RATE,
+			SettingKey.STABILIZE,
+			SettingKey.STAY_CONNECTED
+	})
+	public @interface SettingKey {
+		String CALIBRATION = "pref_settingCalibration";
+		String MOUSE_HAND = "pref_settingMouseHand";
+		String CURSOR_8_WAY = "pref_settingCursor8Way";
+		String REDUCED_RATE = "pref_settingReducedRate";
+		String STABILIZE = "pref_settingStabilize";
+		String STAY_CONNECTED = "pref_settingStayConnected";
+	}
 
-    private static final Map<String, Boolean> defaults =
-            new ImmutableMap.Builder<String, Boolean>()
-                    .put(SettingKey.CALIBRATION, false)
-                    .put(SettingKey.CURSOR_8_WAY, false)
-                    .put(SettingKey.REDUCED_RATE, false)
-                    .put(SettingKey.STABILIZE, false)
-                    .put(SettingKey.STAY_CONNECTED, false)
-                    .build();
+	private static final Map<String, Boolean> defaults = new ImmutableMap.Builder<String, Boolean>()
+			.put(SettingKey.CALIBRATION, false)
+			.put(SettingKey.CURSOR_8_WAY, false)
+			.put(SettingKey.REDUCED_RATE, false)
+			.put(SettingKey.STABILIZE, false)
+			.put(SettingKey.STAY_CONNECTED, false)
+			.build();
 
-    private final SharedPreferences sharedPref;
+	private final SharedPreferences sharedPref;
 
-    /** @param context The context to retrieve shared preferences with. */
-    public SettingsUtil(Context context) {
-        context = checkNotNull(context).getApplicationContext();
-        sharedPref = context.getSharedPreferences(SETTINGS_PREF, Context.MODE_PRIVATE);
-    }
+	/** @param context The context to retrieve shared preferences with. */
+	public SettingsUtil(Context context) {
+		context = checkNotNull(context).getApplicationContext();
+		sharedPref = context.getSharedPreferences(SETTINGS_PREF, Context.MODE_PRIVATE);
+	}
 
-    /**
-     * Get the last used watch location.
-     *
-     * @return Watch location (left/right wrist, or held in hand).
-     * @see MouseSensorListener
-     */
-    public @HandMode int getMouseHand() {
-        return sharedPref.getInt(SettingKey.MOUSE_HAND, 0);
-    }
+	/**
+	 * Get the last used watch location.
+	 *
+	 * @return Watch location (left/right wrist, or held in hand).
+	 * @see MouseSensorListener
+	 */
+	public @HandMode int getMouseHand() {
+		return sharedPref.getInt(SettingKey.MOUSE_HAND, 0);
+	}
 
-    /**
-     * Save the current watch location.
-     *
-     * @param hand Watch location (left/right wrist, or held in hand).
-     * @see MouseSensorListener
-     */
-    public void putMouseHand(@HandMode int hand) {
-        sharedPref.edit().putInt(SettingKey.MOUSE_HAND, hand).apply();
-    }
+	/**
+	 * Save the current watch location.
+	 *
+	 * @param hand Watch location (left/right wrist, or held in hand).
+	 * @see MouseSensorListener
+	 */
+	public void putMouseHand(@HandMode int hand) {
+		sharedPref.edit().putInt(SettingKey.MOUSE_HAND, hand).apply();
+	}
 
-    /**
-     * Gets the boolean value that corresponds to the specified key.
-     *
-     * @param key Key in the values map.
-     * @return Value that corresponds to the key.
-     */
-    public boolean getBoolean(@SettingKey String key) {
-        return sharedPref.getBoolean(key, defaults.get(key));
-    }
+	/**
+	 * Gets the boolean value that corresponds to the specified key.
+	 *
+	 * @param key Key in the values map.
+	 * @return Value that corresponds to the key.
+	 */
+	public boolean getBoolean(@SettingKey String key) {
+		return sharedPref.getBoolean(key, defaults.get(key));
+	}
 
-    /**
-     * Saves the boolean value that corresponds to the specified key.
-     *
-     * @param key Key in the values map.
-     * @param enabled Value that corresponds to the key.
-     */
-    public void setBoolean(@SettingKey String key, boolean enabled) {
-        sharedPref.edit().putBoolean(key, enabled).apply();
-    }
+	/**
+	 * Saves the boolean value that corresponds to the specified key.
+	 *
+	 * @param key     Key in the values map.
+	 * @param enabled Value that corresponds to the key.
+	 */
+	public void setBoolean(@SettingKey String key, boolean enabled) {
+		sharedPref.edit().putBoolean(key, enabled).apply();
+	}
 }

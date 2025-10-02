@@ -36,68 +36,67 @@ import java.io.UnsupportedEncodingException;
 
 public class AboutFragment extends Fragment {
 
-    @Override
-    public View onCreateView(
-            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_about, container, false);
+	@Override
+	public View onCreateView(
+			LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+		View root = inflater.inflate(R.layout.fragment_about, container, false);
 
-        Context context = getContext();
-        PackageInfo packageInfo;
-        String versionInfo = "0.01";
-        try {
-            packageInfo =
-                    context.getPackageManager()
-                            .getPackageInfo(context.getPackageName(), PackageManager.GET_META_DATA);
-            versionInfo = packageInfo.versionName;
-        } catch (NameNotFoundException e) {
-            e.printStackTrace();
-        }
+		Context context = getContext();
+		PackageInfo packageInfo;
+		String versionInfo = "0.01";
+		try {
+			packageInfo = context.getPackageManager()
+					.getPackageInfo(context.getPackageName(), PackageManager.GET_META_DATA);
+			versionInfo = packageInfo.versionName;
+		} catch (NameNotFoundException e) {
+			e.printStackTrace();
+		}
 
-        TextView message = root.findViewById(R.id.message);
-        message.setText(versionInfo);
+		TextView message = root.findViewById(R.id.message);
+		message.setText(versionInfo);
 
-        Button license = root.findViewById(R.id.license);
-        license.setOnClickListener(v -> createLicenseDialog(getContext()));
+		Button license = root.findViewById(R.id.license);
+		license.setOnClickListener(v -> createLicenseDialog(getContext()));
 
-        return root;
-    }
+		return root;
+	}
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        getView().requestFocus();
-    }
+	@Override
+	public void onResume() {
+		super.onResume();
+		getView().requestFocus();
+	}
 
-    private static void createLicenseDialog(Context context) {
-        Dialog dialog = new Dialog(context);
-        dialog.setContentView(R.layout.dialog_open_source);
-        TextView message = dialog.findViewById(R.id.license_text);
-        message.setText(
-                getTextFromInputStream(
-                        context.getResources().openRawResource(R.raw.apache_license)));
-        dialog.show();
-        dialog.findViewById(R.id.root_view).requestFocus();
-    }
+	private static void createLicenseDialog(Context context) {
+		Dialog dialog = new Dialog(context);
+		dialog.setContentView(R.layout.dialog_open_source);
+		TextView message = dialog.findViewById(R.id.license_text);
+		message.setText(
+				getTextFromInputStream(
+						context.getResources().openRawResource(R.raw.apache_license)));
+		dialog.show();
+		dialog.findViewById(R.id.root_view).requestFocus();
+	}
 
-    private static String getTextFromInputStream(InputStream stream) {
-        byte[] buffer = new byte[1024];
-        ByteArrayOutputStream textArray = new ByteArrayOutputStream();
+	private static String getTextFromInputStream(InputStream stream) {
+		byte[] buffer = new byte[1024];
+		ByteArrayOutputStream textArray = new ByteArrayOutputStream();
 
-        try {
-            int bytes;
-            while ((bytes = stream.read(buffer, 0, buffer.length)) != -1) {
-                textArray.write(buffer, 0, bytes);
-            }
-            stream.close();
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read license", e);
-        }
+		try {
+			int bytes;
+			while ((bytes = stream.read(buffer, 0, buffer.length)) != -1) {
+				textArray.write(buffer, 0, bytes);
+			}
+			stream.close();
+		} catch (IOException e) {
+			throw new RuntimeException("Failed to read license", e);
+		}
 
-        try {
-            return textArray.toString("UTF-8");
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(
-                    "Unsupported encoding UTF8. This should always be supported.", e);
-        }
-    }
+		try {
+			return textArray.toString("UTF-8");
+		} catch (UnsupportedEncodingException e) {
+			throw new RuntimeException(
+					"Unsupported encoding UTF8. This should always be supported.", e);
+		}
+	}
 }

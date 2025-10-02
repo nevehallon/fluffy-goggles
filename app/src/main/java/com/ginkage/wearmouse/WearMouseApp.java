@@ -31,24 +31,23 @@ import com.ginkage.wearmouse.ui.devices.NotificationService;
 
 public class WearMouseApp extends Application {
 
-    private HidDataSender hidDataSender;
-    private SettingsUtil settingsUtil;
+	private HidDataSender hidDataSender;
+	private SettingsUtil settingsUtil;
 
-    private final LifecycleObserver lifecycleObserver =
-            new LifecycleObserver() {
-                @OnLifecycleEvent(Lifecycle.Event.ON_STOP)
-                public void onMoveToBackground() {
-                    if (!settingsUtil.getBoolean(SettingKey.STAY_CONNECTED)) {
-                        hidDataSender.requestConnect(null);
-                    }
-                }
-            };
+	private final LifecycleObserver lifecycleObserver = new LifecycleObserver() {
+		@OnLifecycleEvent(Lifecycle.Event.ON_STOP)
+		public void onMoveToBackground() {
+			if (!settingsUtil.getBoolean(SettingKey.STAY_CONNECTED)) {
+				hidDataSender.requestConnect(null);
+			}
+		}
+	};
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        hidDataSender = HidDataSender.getInstance();
-        settingsUtil = new SettingsUtil(this);
-        ProcessLifecycleOwner.get().getLifecycle().addObserver(lifecycleObserver);
-    }
+	@Override
+	public void onCreate() {
+		super.onCreate();
+		hidDataSender = HidDataSender.getInstance();
+		settingsUtil = new SettingsUtil(this);
+		ProcessLifecycleOwner.get().getLifecycle().addObserver(lifecycleObserver);
+	}
 }

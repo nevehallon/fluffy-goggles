@@ -24,37 +24,37 @@ import com.ginkage.wearmouse.input.CalibrationController;
 /** Show a spinner animation while the gyroscope is being calibrated. */
 public class CalibrationActivity extends AppCompatActivity {
 
-    private CalibrationController calibrationController;
+	private CalibrationController calibrationController;
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_calibration);
+	@Override
+	public void onCreate(Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		setContentView(R.layout.activity_calibration);
 
-        calibrationController = new CalibrationController(this, this::onCalibrationComplete);
-        calibrationController.onCreate();
-    }
+		calibrationController = new CalibrationController(this, this::onCalibrationComplete);
+		calibrationController.onCreate();
+	}
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        calibrationController.startCalibration();
-    }
+	@Override
+	public void onResume() {
+		super.onResume();
+		calibrationController.startCalibration();
+	}
 
-    @Override
-    public void onPause() {
-        calibrationController.stopCalibration();
-        super.onPause();
-    }
+	@Override
+	public void onPause() {
+		calibrationController.stopCalibration();
+		super.onPause();
+	}
 
-    @Override
-    protected void onDestroy() {
-        calibrationController.onDestroy();
-        super.onDestroy();
-    }
+	@Override
+	protected void onDestroy() {
+		calibrationController.onDestroy();
+		super.onDestroy();
+	}
 
-    private void onCalibrationComplete(boolean success) {
-        setResult(success ? RESULT_OK : RESULT_CANCELED);
-        finish();
-    }
+	private void onCalibrationComplete(boolean success) {
+		setResult(success ? RESULT_OK : RESULT_CANCELED);
+		finish();
+	}
 }

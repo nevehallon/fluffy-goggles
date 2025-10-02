@@ -45,161 +45,159 @@ import java.util.Map;
 
 /** The Cursor Keypad UI fragment adapted for phones. */
 public class KeypadFragment extends Fragment implements SupportsGenericMotion {
-    private ImageView pointerView;
-    private ImageView crossView;
-    private LayoutParams defaultLayout;
-    private LayoutParams layoutParams;
-    private TextView swipeName;
-    private MaterialCardView keypadHint;
-    private KeypadGestureDetector gestureDetector;
-    private KeypadGestureDetector.GestureListener gestureListener;
-    private KeypadController controller;
-    private OnboardingRequest onboardingRequest;
-    private int frameWidth;
-    private int frameHeight;
-    private int pointerWidth;
-    private int pointerHeight;
+	private ImageView pointerView;
+	private ImageView crossView;
+	private LayoutParams defaultLayout;
+	private LayoutParams layoutParams;
+	private TextView swipeName;
+	private MaterialCardView keypadHint;
+	private KeypadGestureDetector gestureDetector;
+	private KeypadGestureDetector.GestureListener gestureListener;
+	private KeypadController controller;
+	private OnboardingRequest onboardingRequest;
+	private int frameWidth;
+	private int frameHeight;
+	private int pointerWidth;
+	private int pointerHeight;
 
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        Context context = requireContext();
-        controller = new KeypadController(context, new KeypadUi(), new DefaultKeyNameProvider());
-        gestureListener = controller.onCreate(context);
+	@Override
+	public void onCreate(@Nullable Bundle savedInstanceState) {
+		super.onCreate(savedInstanceState);
+		Context context = requireContext();
+		controller = new KeypadController(context, new KeypadUi(), new DefaultKeyNameProvider());
+		gestureListener = controller.onCreate(context);
 
-        onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.KEYPAD);
-        if (!onboardingRequest.isComplete()) {
-            onboardingRequest.start(this);
-        }
-    }
+		onboardingRequest = new OnboardingRequest(requireActivity(), ScreenKey.KEYPAD);
+		if (!onboardingRequest.isComplete()) {
+			onboardingRequest.start(this);
+		}
+	}
 
-    @Nullable
-    @Override
-    public View onCreateView(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
-        View root = inflater.inflate(R.layout.fragment_keypad, container, false);
+	@Nullable
+	@Override
+	public View onCreateView(
+			@NonNull LayoutInflater inflater,
+			@Nullable ViewGroup container,
+			@Nullable Bundle savedInstanceState) {
+		View root = inflater.inflate(R.layout.fragment_keypad, container, false);
 
-        root.findViewById(R.id.container)
-                .addOnLayoutChangeListener(
-                        (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                            if (gestureDetector == null) {
-                                frameWidth = v.getMeasuredWidth();
-                                frameHeight = v.getMeasuredHeight();
-                                gestureDetector =
-                                        new KeypadGestureDetector(
-                                                requireContext(),
-                                                gestureListener,
-                                                frameWidth,
-                                                frameHeight);
-                                defaultLayout = (LayoutParams) pointerView.getLayoutParams();
-                                layoutParams = new LayoutParams(defaultLayout);
-                                pointerWidth = pointerView.getMeasuredWidth();
-                                pointerHeight = pointerView.getMeasuredHeight();
-                                v.setOnTouchListener(
-                                        (view, motionEvent) -> onTouchEvent(motionEvent));
-                            }
-                        });
+		root.findViewById(R.id.container)
+				.addOnLayoutChangeListener(
+						(v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+							if (gestureDetector == null) {
+								frameWidth = v.getMeasuredWidth();
+								frameHeight = v.getMeasuredHeight();
+								gestureDetector = new KeypadGestureDetector(
+										requireContext(),
+										gestureListener,
+										frameWidth,
+										frameHeight);
+								defaultLayout = (LayoutParams) pointerView.getLayoutParams();
+								layoutParams = new LayoutParams(defaultLayout);
+								pointerWidth = pointerView.getMeasuredWidth();
+								pointerHeight = pointerView.getMeasuredHeight();
+								v.setOnTouchListener(
+										(view, motionEvent) -> onTouchEvent(motionEvent));
+							}
+						});
 
-        swipeName = root.findViewById(R.id.swipe_name);
-        pointerView = root.findViewById(R.id.pointer_image);
-        crossView = root.findViewById(R.id.cross);
+		swipeName = root.findViewById(R.id.swipe_name);
+		pointerView = root.findViewById(R.id.pointer_image);
+		crossView = root.findViewById(R.id.cross);
 
-        keypadHint = root.findViewById(R.id.keypad_hint);
-        keypadHint.setOnClickListener(v -> keypadHint.setVisibility(View.GONE));
+		keypadHint = root.findViewById(R.id.keypad_hint);
+		keypadHint.setOnClickListener(v -> keypadHint.setVisibility(View.GONE));
 
-        return root;
-    }
+		return root;
+	}
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (onboardingRequest.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
-            keypadHint.setVisibility(View.VISIBLE);
-            onboardingRequest.setComplete();
-        }
-        super.onActivityResult(requestCode, resultCode, data);
-    }
+	@Override
+	public void onActivityResult(int requestCode, int resultCode, Intent data) {
+		if (onboardingRequest.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
+			keypadHint.setVisibility(View.VISIBLE);
+			onboardingRequest.setComplete();
+		}
+		super.onActivityResult(requestCode, resultCode, data);
+	}
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        controller.onResume();
-        View view = getView();
-        if (view != null) {
-            view.requestFocus();
-        }
-    }
+	@Override
+	public void onResume() {
+		super.onResume();
+		controller.onResume();
+		View view = getView();
+		if (view != null) {
+			view.requestFocus();
+		}
+	}
 
-    @Override
-    public void onDestroy() {
-        controller.onDestroy(requireContext());
-        super.onDestroy();
-    }
+	@Override
+	public void onDestroy() {
+		controller.onDestroy(requireContext());
+		super.onDestroy();
+	}
 
-    @Override
-    public boolean onGenericMotionEvent(MotionEvent ev) {
-        return false;
-    }
+	@Override
+	public boolean onGenericMotionEvent(MotionEvent ev) {
+		return false;
+	}
 
-    public boolean onTouchEvent(MotionEvent e) {
-        gestureDetector.onTouchEvent(e);
-        return true;
-    }
+	public boolean onTouchEvent(MotionEvent e) {
+		gestureDetector.onTouchEvent(e);
+		return true;
+	}
 
-    private class KeypadUi implements KeypadController.Ui {
-        @Override
-        public void showUsageHint() {
-            keypadHint.setVisibility(View.VISIBLE);
-        }
+	private class KeypadUi implements KeypadController.Ui {
+		@Override
+		public void showUsageHint() {
+			keypadHint.setVisibility(View.VISIBLE);
+		}
 
-        @Override
-        public void showDismissOverlay() {
-            View root = getView();
-            if (root != null) {
-                Snackbar.make(root, R.string.pref_inputCursor, Snackbar.LENGTH_SHORT).show();
-            }
-        }
+		@Override
+		public void showDismissOverlay() {
+			View root = getView();
+			if (root != null) {
+				Snackbar.make(root, R.string.pref_inputCursor, Snackbar.LENGTH_SHORT).show();
+			}
+		}
 
-        @Override
-        public void setPointerPosition(float x, float y) {
-            layoutParams.horizontalBias = (x - pointerWidth * 0.5f) / (frameWidth - pointerWidth);
-            layoutParams.verticalBias = (y - pointerHeight * 0.5f) / (frameHeight - pointerHeight);
-            pointerView.setLayoutParams(layoutParams);
-        }
+		@Override
+		public void setPointerPosition(float x, float y) {
+			layoutParams.horizontalBias = (x - pointerWidth * 0.5f) / (frameWidth - pointerWidth);
+			layoutParams.verticalBias = (y - pointerHeight * 0.5f) / (frameHeight - pointerHeight);
+			pointerView.setLayoutParams(layoutParams);
+		}
 
-        @Override
-        public void resetPointerPosition() {
-            pointerView.setLayoutParams(defaultLayout);
-        }
+		@Override
+		public void resetPointerPosition() {
+			pointerView.setLayoutParams(defaultLayout);
+		}
 
-        @Override
-        public void setCenterText(String text, boolean is8Way) {
-            swipeName.setText(text);
-        crossView.setImageDrawable(
-            ContextCompat.getDrawable(
-                requireContext(),
-                is8Way ? R.drawable.kp_cross_8_way : R.drawable.kp_cross_4_way));
-        }
+		@Override
+		public void setCenterText(String text, boolean is8Way) {
+			swipeName.setText(text);
+			crossView.setImageDrawable(
+					ContextCompat.getDrawable(
+							requireContext(),
+							is8Way ? R.drawable.kp_cross_8_way : R.drawable.kp_cross_4_way));
+		}
 
-        @Override
-        public void onDeviceDisconnected() {
-            requireActivity().finish();
-        }
-    }
+		@Override
+		public void onDeviceDisconnected() {
+			requireActivity().finish();
+		}
+	}
 
-    private class DefaultKeyNameProvider implements KeypadController.KeyNameProvider {
-        private final Map<Integer, String> swipeName =
-                new ImmutableMap.Builder<Integer, String>()
-                        .put(Key.ESCAPE, getString(R.string.key_name_escape))
-                        .put(Key.BACKSPACE, getString(R.string.key_name_backspace))
-                        .put(Key.TAB, getString(R.string.key_name_tab))
-                        .put(Key.SPACE, getString(R.string.key_name_space))
-                        .build();
+	private class DefaultKeyNameProvider implements KeypadController.KeyNameProvider {
+		private final Map<Integer, String> swipeName = new ImmutableMap.Builder<Integer, String>()
+				.put(Key.ESCAPE, getString(R.string.key_name_escape))
+				.put(Key.BACKSPACE, getString(R.string.key_name_backspace))
+				.put(Key.TAB, getString(R.string.key_name_tab))
+				.put(Key.SPACE, getString(R.string.key_name_space))
+				.build();
 
-        @Override
-        public String getKeyName(int scanCode) {
-            return swipeName.get(scanCode);
-        }
-    }
+		@Override
+		public String getKeyName(int scanCode) {
+			return swipeName.get(scanCode);
+		}
+	}
 }
