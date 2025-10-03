@@ -43,14 +43,14 @@
 		android:summary="@string/pref_settingStayConnected_summary"
 		android:persistent="false" />
 
-	<!-- Sensitivity slider: 0 .. 500 maps to 0.00 .. 5.00 multiplier -->
+	<!-- Sensitivity slider: 0 .. 250 maps to 0.00 .. 5.00 multiplier -->
 	<androidx.preference.SeekBarPreference
 		android:key="pref_settingSensitivity"
 		android:title="@string/pref_settingSensitivity"
 		android:summary="@string/pref_settingSensitivity_summary"
 		android:defaultValue="100"
 		android:min="1"
-		android:max="500"
+		android:max="250"
 		app:seekBarIncrement="1"
 		app:showSeekBarValue="true"
 		android:persistent="false" />
@@ -62,7 +62,7 @@
 		android:summary="@string/pref_settingScrollSensitivity_summary"
 		android:defaultValue="100"
 		android:min="1"
-		android:max="500"
+		android:max="250"
 		app:seekBarIncrement="1"
 		app:showSeekBarValue="true"
 		android:persistent="false" />
