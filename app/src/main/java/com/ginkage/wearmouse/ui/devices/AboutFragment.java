@@ -17,7 +17,7 @@
 package com.ginkage.wearmouse.ui.devices;
 
 import android.app.Dialog;
-import android.app.Fragment;
+import androidx.fragment.app.Fragment;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;

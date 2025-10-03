@@ -109,7 +109,7 @@ public class TouchpadController {
 			boolean reducedRate = settings.getBoolean(SettingKey.REDUCED_RATE);
 			long samplingPeriodUs = reducedRate ? DATA_RATE_LOW_US : DATA_RATE_HIGH_US;
 			executor = new ScheduledThreadPoolExecutor(1);
-			scheduledFuture = executor.scheduleAtFixedRate(
+			scheduledFuture = executor.scheduleWithFixedDelay(
 					this::sendData, 0, samplingPeriodUs, TimeUnit.MICROSECONDS);
 		}
 

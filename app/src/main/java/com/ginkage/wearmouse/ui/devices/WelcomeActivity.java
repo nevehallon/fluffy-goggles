@@ -263,7 +263,7 @@ public class WelcomeActivity extends AppCompatActivity
 
 	@Override
 	public boolean onPreferenceStartFragment(
-			PreferenceFragmentCompat caller, Preference pref) {
+			@NonNull PreferenceFragmentCompat caller, Preference pref) {
 		String fragmentClass = pref.getFragment();
 		if (fragmentClass == null) {
 			return false;
