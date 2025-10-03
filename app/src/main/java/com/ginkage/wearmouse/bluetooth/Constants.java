@@ -107,9 +107,9 @@ class Constants {
 	private static final String SDP_DESCRIPTION = "Wear OS HID Device";
 	private static final String SDP_PROVIDER = "Google Inc.";
 	private static final int QOS_TOKEN_RATE = 800; // 9 bytes * 1000000 us / 11250 us
-	private static final int QOS_TOKEN_BUCKET_SIZE = 9;
-	private static final int QOS_PEAK_BANDWIDTH = 0;
-	private static final int QOS_LATENCY = 11250;
+	private static final int QOS_TOKEN_BUCKET_SIZE = 9; // size of a single report
+	private static final int QOS_PEAK_BANDWIDTH = 0; // controls maximum number of bytes sent in a burst - 0 = no limit
+	private static final int QOS_LATENCY = 11250; // polling interval of the HID report
 
 	static final BluetoothHidDeviceAppSdpSettings SDP_RECORD = new BluetoothHidDeviceAppSdpSettings(
 			Constants.SDP_NAME,
