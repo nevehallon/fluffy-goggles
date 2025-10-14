@@ -85,7 +85,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
                 return
             }
             if (bluetoothAdapter != null
-                && bluetoothAdapter!!.getScanMode() != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
+                && bluetoothAdapter!!.scanMode != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
             ) {
                 Log.i(
                     TAG,
@@ -132,7 +132,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
         if (bluetoothAdapter == null) {
             return
         }
-        when (bluetoothAdapter!!.getState()) {
+        when (bluetoothAdapter!!.state) {
             BluetoothAdapter.STATE_OFF -> {
                 unregisterScanReceiver()
                 clearBondedDevices()
@@ -157,7 +157,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
         if (bluetoothAdapter == null) {
             return
         }
-        for (device in bluetoothAdapter!!.getBondedDevices()) {
+        for (device in bluetoothAdapter!!.bondedDevices) {
             updatePreferenceBondState(device)
         }
     }
@@ -168,32 +168,32 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
         val pref = findOrAllocateDevicePreference(device)
         pref.updateBondState()
         pref.updateProfileConnectionState()
-        when (device.getBondState()) {
+        when (device.bondState) {
             BluetoothDevice.BOND_BONDED -> {
-                pref.setEnabled(true)
-                pref.setOrder(PREFERENCE_ORDER_NORMAL)
+                pref.isEnabled = true
+                pref.order = PREFERENCE_ORDER_NORMAL
                 if (!bondedDevices.contains(pref)) {
                     bondedDevices.add(pref)
                 }
-                if (getPreferenceScreen().findPreference<Preference?>(pref.getKey()) == null) {
-                    getPreferenceScreen().addPreference(pref)
+                if (preferenceScreen.findPreference<Preference?>(pref.key) == null) {
+                    preferenceScreen.addPreference(pref)
                 }
             }
 
             BluetoothDevice.BOND_NONE -> {
-                pref.setEnabled(false)
+                pref.isEnabled = false
                 bondedDevices.remove(pref)
-                getPreferenceScreen().removePreference(pref)
+                preferenceScreen.removePreference(pref)
             }
 
-            BluetoothDevice.BOND_BONDING -> pref.setEnabled(false)
+            BluetoothDevice.BOND_BONDING -> pref.isEnabled = false
             else -> {}
         }
     }
 
     protected fun clearBondedDevices() {
         for (p in bondedDevices) {
-            getPreferenceScreen().removePreference(p)
+            preferenceScreen.removePreference(p)
         }
         bondedDevices.clear()
     }
@@ -223,7 +223,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
             return false
         }
 
-        if (bluetoothAdapter!!.getScanMode() == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+        if (bluetoothAdapter!!.scanMode == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
             discoverableIntentLaunched = false
             return true
         }
@@ -251,7 +251,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
         @MainThread
         override fun onServiceStateChanged(proxy: BluetoothProfile?) {
             if (proxy != null) {
-                for (device in bluetoothAdapter!!.getBondedDevices()) {
+                for (device in bluetoothAdapter!!.bondedDevices) {
                     val pref = findDevicePreference(device)
                     if (pref != null) {
                         pref.updateProfileConnectionState()
@@ -268,11 +268,11 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
             val context = getContext()
             if (state != BluetoothProfile.STATE_DISCONNECTED) {
                 val intent: Intent =
-                    NotificationService.Companion.buildIntent(device?.getName(), state)
+                    NotificationService.Companion.buildIntent(device?.name, state)
                 context?.let { ctx ->
-									intent.setClass(ctx, NotificationService::class.java)
-									ctx.startService(intent)
-								}
+                    intent.setClass(ctx, NotificationService::class.java)
+                    ctx.startService(intent)
+                }
             }
 
             if (state == BluetoothProfile.STATE_CONNECTED) {
@@ -298,7 +298,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
             }
             val device = intent.getParcelableExtra<BluetoothDevice?>(BluetoothDevice.EXTRA_DEVICE)
 
-            val action = intent.getAction()
+            val action = intent.action
             when (if (action == null) "" else action) {
                 BluetoothDevice.ACTION_BOND_STATE_CHANGED -> updatePreferenceBondState(
                     device!!
@@ -324,7 +324,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
                 Log.w(TAG, "BluetoothStateReceiver got intent with no context")
                 return
             }
-            if (BluetoothAdapter.ACTION_STATE_CHANGED == intent.getAction()) {
+            if (BluetoothAdapter.ACTION_STATE_CHANGED == intent.action) {
                 updateBluetoothStateAndDevices()
             }
         }
@@ -338,7 +338,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
      * Returns null if no preference found.
      */
     private fun findDevicePreference(device: BluetoothDevice): BluetoothDevicePreference? {
-        val preference = findPreference<Preference?>(device.getAddress())
+        val preference = findPreference<Preference?>(device.address)
         return if (preference is BluetoothDevicePreference)
             preference
         else

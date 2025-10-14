@@ -31,7 +31,6 @@ import android.util.Log
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.OnBackPressedDispatcher
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -63,7 +62,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
     private val bluetoothEventReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         @RequiresPermission(allOf = [permission.BLUETOOTH_PRIVILEGED, permission.BLUETOOTH_CONNECT])
         override fun onReceive(context: Context, intent: Intent) {
-            val action = intent.getAction()
+            val action = intent.action
             if (BluetoothDevice.ACTION_PAIRING_REQUEST == action) {
                 val device =
                     intent.getParcelableExtra<BluetoothDevice?>(BluetoothDevice.EXTRA_DEVICE)
@@ -103,32 +102,30 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
         toolbar.setNavigationOnClickListener(View.OnClickListener { _: View? ->
             onBackPressedDispatcher.onBackPressed()
         })
-        if (getSupportActionBar() != null) {
-            getSupportActionBar()!!.setDisplayHomeAsUpEnabled(false)
+        if (supportActionBar != null) {
+            supportActionBar!!.setDisplayHomeAsUpEnabled(false)
         }
 
-        getSupportFragmentManager()
+        supportFragmentManager
             .addOnBackStackChangedListener(
                 FragmentManager.OnBackStackChangedListener {
-                    if (getSupportActionBar() != null) {
-                        val hasBackStack = getSupportFragmentManager().getBackStackEntryCount() > 0
-                        getSupportActionBar()!!.setDisplayHomeAsUpEnabled(hasBackStack)
+                    if (supportActionBar != null) {
+                        val hasBackStack = supportFragmentManager.backStackEntryCount > 0
+                        supportActionBar!!.setDisplayHomeAsUpEnabled(hasBackStack)
                     }
                 })
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val missingPermissions: MutableList<String?> = ArrayList<String?>()
-            for (permission in REQUIRED_PERMISSIONS) {
-                if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-                    missingPermissions.add(permission)
-                }
+        val missingPermissions: MutableList<String?> = ArrayList<String?>()
+        for (permission in REQUIRED_PERMISSIONS) {
+            if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+                missingPermissions.add(permission)
             }
-            if (!missingPermissions.isEmpty()) {
-                requestPermissions(
-                    missingPermissions.toTypedArray<String?>(), PERMISSION_REQUEST_CODE
-                )
-                return
-            }
+        }
+        if (!missingPermissions.isEmpty()) {
+            requestPermissions(
+                missingPermissions.toTypedArray<String?>(), PERMISSION_REQUEST_CODE
+            )
+            return
         }
 
         maybeStartOnboarding()
@@ -176,8 +173,8 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.getItemId() == android.R.id.home) {
-             onBackPressedDispatcher.onBackPressed()
+        if (item.itemId == android.R.id.home) {
+            onBackPressedDispatcher.onBackPressed()
             return true
         }
         return super.onOptionsItemSelected(item)
@@ -199,7 +196,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
         val filter = IntentFilter()
         filter.addAction(BluetoothDevice.ACTION_PAIRING_REQUEST)
         filter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
-        filter.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY)
+        filter.priority = IntentFilter.SYSTEM_HIGH_PRIORITY
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(bluetoothEventReceiver, filter, RECEIVER_NOT_EXPORTED)
         } else {
@@ -223,7 +220,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
 
     override fun navigateTo(fragment: Fragment?, addToBackStack: Boolean) {
         val transaction = fragment?.let { frag ->
-            getSupportFragmentManager()
+            supportFragmentManager
                 .beginTransaction()
                 .replace(R.id.welcome_container, frag)
         }
@@ -236,13 +233,13 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
     override fun onPreferenceStartFragment(
         caller: PreferenceFragmentCompat, pref: Preference
     ): Boolean {
-        val fragmentClass = pref.getFragment()
+        val fragmentClass = pref.fragment
         if (fragmentClass == null) {
             return false
         }
-        val fragment = getSupportFragmentManager()
+        val fragment = supportFragmentManager
             .getFragmentFactory()
-            .instantiate(getClassLoader(), fragmentClass)
+            .instantiate(classLoader, fragmentClass)
         val args = pref.getExtras()
         fragment.setArguments(if (args == null) null else Bundle(args))
         fragment.setTargetFragment(caller, 0)
@@ -324,21 +321,17 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                     DialogInterface.OnClickListener { _: DialogInterface?, _: Int -> })
         } else if (pairingVariant == VARIANT_PASSKEY || pairingVariant == VARIANT_PIN || pairingVariant == VARIANT_PIN_16_DIGITS) {
             val inputLayout = TextInputLayout(this)
-            inputLayout.setHint(
-                getString(R.string.bluetooth_pairing_enter_pin, deviceLabel)
-            )
+            inputLayout.hint = getString(R.string.bluetooth_pairing_enter_pin, deviceLabel)
 
-            val inputField = TextInputEditText(inputLayout.getContext())
-            inputField.setInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
-            inputField.setLayoutParams(
-                ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                )
+            val inputField = TextInputEditText(inputLayout.context)
+            inputField.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            inputField.layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
             inputLayout.addView(inputField)
 
-            val padding = Math.round(getResources().getDisplayMetrics().density * 16)
+            val padding = Math.round(getResources().displayMetrics.density * 16)
             inputLayout.setPadding(padding, padding, padding, 0)
 
             builder.setView(inputLayout)
@@ -414,11 +407,11 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
         if (device == null) {
             return getString(R.string.pref_bluetooth_unknown_device)
         }
-        var name = device.getName()
+        var name = device.name
         if (TextUtils.isEmpty(name)) {
             name = getString(R.string.pref_bluetooth_unknown_device)
         }
-        val address = device.getAddress()
+        val address = device.address
         if (TextUtils.isEmpty(address)) {
             return name
         }

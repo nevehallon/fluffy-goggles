@@ -72,7 +72,7 @@ class NotificationService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent != null && ACTION_START == intent.getAction()) {
+        if (intent != null && ACTION_START == intent.action) {
             val device = intent.getStringExtra(EXTRA_DEVICE)
             val state = intent.getIntExtra(EXTRA_STATE, BluetoothProfile.STATE_DISCONNECTED)
             updateNotification(device, state)
@@ -141,7 +141,7 @@ class NotificationService : Service() {
         return Notification.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setLocalOnly(true)
             .setOngoing(true)
-            .setSmallIcon(getApplicationInfo().icon)
+            .setSmallIcon(applicationInfo.icon)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setContentIntent(pendingIntent)

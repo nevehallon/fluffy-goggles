@@ -51,7 +51,7 @@ class SettingsUtil(ctx: Context) {
      */
     init {
         var context = ctx
-        context = Preconditions.checkNotNull(context).getApplicationContext()
+        context = Preconditions.checkNotNull(context).applicationContext
         sharedPref = context.getSharedPreferences(SETTINGS_PREF, Context.MODE_PRIVATE)
     }
 
@@ -84,7 +84,7 @@ class SettingsUtil(ctx: Context) {
     fun getBoolean(@SettingKey key: String?): Boolean {
         // fall back to false if key not present in defaults
         val def: Boolean =
-            (if (SettingsUtil.Companion.defaults.containsKey(key)) SettingsUtil.Companion.defaults.get(
+            (if (defaults.containsKey(key)) defaults.get(
                 key
             ) else false)!!
         return sharedPref.getBoolean(key, def)

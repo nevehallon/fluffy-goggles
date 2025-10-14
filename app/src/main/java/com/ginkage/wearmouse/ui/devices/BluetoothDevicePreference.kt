@@ -49,9 +49,9 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
         this.hidDeviceProfile = Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
         this.hidDataSender = HidDataSender.Companion.getInstance()
 
-        setKey(this.device.getAddress())
+        setKey(this.device.address)
         setIcon(R.drawable.ic_bt_bluetooth)
-        setIconSpaceReserved(false)
+        isIconSpaceReserved = false
 
         updateName()
         updateBondState()
@@ -61,7 +61,7 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     /** Present when the device is available  */
     @RequiresPermission(allOf = [permission.BLUETOOTH_CONNECT, permission.BLUETOOTH_SCAN])
     override fun onClick() {
-        if (device.getBondState() == BluetoothDevice.BOND_BONDED) {
+        if (device.bondState == BluetoothDevice.BOND_BONDED) {
             // No need to try to connect to devices when we don't support any profiles
             // on the target device.
             if (hidDeviceProfile.isProfileSupported(device)) {
@@ -78,8 +78,8 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     private fun showActionDialog() {
         connectionState = hidDeviceProfile.getConnectionState(device)
 
-        val builder = MaterialAlertDialogBuilder(getContext())
-            .setTitle(getTitle())
+        val builder = MaterialAlertDialogBuilder(context)
+            .setTitle(title)
             .setMessage(getSummary())
 
         if (connectionState == BluetoothProfile.STATE_CONNECTED
@@ -104,8 +104,8 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
                 DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int ->
                     hidDataSender.requestConnect(device)
                 })
-        } else if (device.getBluetoothClass() != null
-            && device.getBluetoothClass().getMajorDeviceClass() != BluetoothClass.Device.Major.PHONE
+        } else if (device.bluetoothClass != null
+            && device.bluetoothClass.majorDeviceClass != BluetoothClass.Device.Major.PHONE
         ) {
             builder.setNeutralButton(
                 R.string.pref_bluetooth_forget,
@@ -121,14 +121,14 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     /** Request to unpair and remove the bond  */
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     private fun requestUnpair() {
-        val state = device.getBondState()
+        val state = device.bondState
 
         if (state == BluetoothDevice.BOND_BONDING) {
             BluetoothUtils.cancelBondProcess(device)
         } else if (state != BluetoothDevice.BOND_NONE) {
-            MaterialAlertDialogBuilder(getContext())
+            MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.pref_bluetooth_unpair)
-                .setMessage(device.getName())
+                .setMessage(device.name)
                 .setPositiveButton(
                     android.R.string.ok,
                     DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int ->
@@ -147,7 +147,7 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     private fun stopDiscovery() {
         val adapter = BluetoothAdapter.getDefaultAdapter()
         if (adapter != null) {
-            if (adapter.isDiscovering()) {
+            if (adapter.isDiscovering) {
                 adapter.cancelDiscovery()
             }
         }
@@ -155,19 +155,19 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     fun updateName() {
-        var name = device.getName()
+        var name = device.name
         if (TextUtils.isEmpty(name)) {
-            name = getContext().getString(R.string.pref_bluetooth_unknown_device)
+            name = context.getString(R.string.pref_bluetooth_unknown_device)
         }
 
-        setTitle(name)
+        title = name
         notifyChanged()
     }
 
     /** Re-examine the device and update the bond state.  */
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     fun updateBondState() {
-        when (device.getBondState()) {
+        when (device.bondState) {
             BluetoothDevice.BOND_BONDED -> setStatusSummary(R.string.pref_bluetooth_paired)
             BluetoothDevice.BOND_BONDING -> setStatusSummary(R.string.pref_bluetooth_pairing)
             BluetoothDevice.BOND_NONE -> setStatusSummary(R.string.pref_bluetooth_available)
@@ -177,11 +177,11 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     private fun updateClass() {
-        if (device.getBluetoothClass() == null) {
+        if (device.bluetoothClass == null) {
             return
         }
 
-        when (device.getBluetoothClass().getDeviceClass()) {
+        when (device.bluetoothClass.deviceClass) {
             BluetoothClass.Device.PHONE_CELLULAR, BluetoothClass.Device.PHONE_SMART, BluetoothClass.Device.PHONE_UNCATEGORIZED -> setIcon(
                 R.drawable.ic_bt_phone
             )
@@ -209,27 +209,27 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     fun updateProfileConnectionState() {
         connectionState = hidDeviceProfile.getConnectionState(device)
         if (!hidDeviceProfile.isProfileSupported(device)) {
-            setEnabled(false)
+            isEnabled = false
             setStatusSummary(R.string.pref_bluetooth_unavailable)
         } else {
             when (connectionState) {
                 BluetoothProfile.STATE_CONNECTED -> {
-                    setEnabled(true)
+                    isEnabled = true
                     setStatusSummary(R.string.pref_bluetooth_connected)
                 }
 
                 BluetoothProfile.STATE_CONNECTING -> {
-                    setEnabled(false)
+                    isEnabled = false
                     setStatusSummary(R.string.pref_bluetooth_connecting)
                 }
 
                 BluetoothProfile.STATE_DISCONNECTING -> {
-                    setEnabled(false)
+                    isEnabled = false
                     setStatusSummary(R.string.pref_bluetooth_disconnecting)
                 }
 
                 BluetoothProfile.STATE_DISCONNECTED -> {
-                    setEnabled(true)
+                    isEnabled = true
                     setStatusSummary(R.string.pref_bluetooth_disconnected)
                 }
 
@@ -239,18 +239,18 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     }
 
     private fun setStatusSummary(statusResId: Int) {
-        setStatusSummary(getContext().getText(statusResId))
+        setStatusSummary(context.getText(statusResId))
     }
 
     private fun setStatusSummary(statusText: CharSequence?) {
         val summaryText: CharSequence?
-        val address = device.getAddress()
+        val address = device.address
         if (TextUtils.isEmpty(address)) {
             summaryText = statusText
         } else if (TextUtils.isEmpty(statusText)) {
-            summaryText = getContext().getString(R.string.pref_bluetooth_device_address, address)
+            summaryText = context.getString(R.string.pref_bluetooth_device_address, address)
         } else {
-            summaryText = getContext()
+            summaryText = context
                 .getString(
                     R.string.pref_bluetooth_status_with_address,
                     statusText,

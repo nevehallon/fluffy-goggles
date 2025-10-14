@@ -70,22 +70,22 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
 
         init {
             gestureDetector = GestureDetector(context, this)
-            gestureDetector.setIsLongpressEnabled(false)
+            gestureDetector.isLongpressEnabled = false
 
             val configuration = ViewConfiguration.get(context)
-            val touchSlop = configuration.getScaledTouchSlop()
+            val touchSlop = configuration.scaledTouchSlop
             slopSquare = touchSlop * touchSlop
             tapTimeout = ViewConfiguration.getTapTimeout()
         }
 
         fun onTouchEvent(e: MotionEvent) {
-            val action = e.getActionMasked()
+            val action = e.actionMasked
             val pointerUp = action == MotionEvent.ACTION_POINTER_UP
-            val skipIndex = if (pointerUp) e.getActionIndex() else -1
+            val skipIndex = if (pointerUp) e.actionIndex else -1
             var sumX = 0f
             var sumY = 0f
-            val count = e.getPointerCount()
-						for (i in 0 until count) {
+            val count = e.pointerCount
+            for (i in 0 until count) {
                 if (skipIndex == i) continue
                 sumX += e.getX(i)
                 sumY += e.getY(i)
@@ -146,12 +146,12 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
         }
 
         override fun onDoubleTapEvent(e: MotionEvent): Boolean {
-            when (e.getActionMasked()) {
+            when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> inDoubleTap = true
                 MotionEvent.ACTION_UP -> {
                     inDoubleTap = false
                     release()
-                    if (alwaysInTapRegion && (e.getEventTime() - e.getDownTime()) <= tapTimeout) {
+                    if (alwaysInTapRegion && (e.eventTime - e.downTime) <= tapTimeout) {
                         press()
                         release()
                     }

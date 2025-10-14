@@ -39,7 +39,7 @@ class OnboardingController(ctx: Context) {
      */
     init {
         var context = ctx
-        context = Preconditions.checkNotNull(context).getApplicationContext()
+        context = Preconditions.checkNotNull(context).applicationContext
         sharedPref = context.getSharedPreferences(ONBOARDING_PREF, Context.MODE_PRIVATE)
     }
 

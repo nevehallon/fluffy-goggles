@@ -30,7 +30,7 @@ import com.ginkage.wearmouse.R
 class BluetoothStateActivity : AppCompatActivity() {
     private val bluetoothStateReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (BluetoothAdapter.ACTION_STATE_CHANGED == intent.getAction()) {
+            if (BluetoothAdapter.ACTION_STATE_CHANGED == intent.action) {
                 checkState(
                     intent.getIntExtra(
                         BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR
@@ -46,7 +46,7 @@ class BluetoothStateActivity : AppCompatActivity() {
         registerReceiver(
             bluetoothStateReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
         )
-        checkState(BluetoothAdapter.getDefaultAdapter().getState())
+        checkState(BluetoothAdapter.getDefaultAdapter().state)
     }
 
     override fun onDestroy() {
@@ -60,15 +60,12 @@ class BluetoothStateActivity : AppCompatActivity() {
         ) {
             finish()
         } else {
-            (findViewById<View?>(R.id.title) as TextView)
-                .setText(
-                    getString(
-                        if (state == BluetoothAdapter.STATE_TURNING_ON)
-                            R.string.pref_bluetooth_turningOn
-                        else
-                            R.string.pref_bluetooth_turningOff
-                    )
-                )
+            (findViewById<View?>(R.id.title) as TextView).text = getString(
+                if (state == BluetoothAdapter.STATE_TURNING_ON)
+                    R.string.pref_bluetooth_turningOn
+                else
+                    R.string.pref_bluetooth_turningOff
+            )
         }
     }
 }

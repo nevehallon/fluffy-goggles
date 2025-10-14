@@ -74,26 +74,26 @@ class InputSettingsFragment : PreferenceFragmentCompat() {
 
         updateCalibrationPref()
         if (calibrationPref != null) {
-            calibrationPref!!.setOnPreferenceChangeListener(
+            calibrationPref!!.onPreferenceChangeListener =
                 Preference.OnPreferenceChangeListener { p: Preference?, newVal: Any? ->
                     settings!!.setBoolean(SettingKey.Companion.CALIBRATION, false)
                     onboardingRequest!!.start(this)
                     true
-                })
+                }
         }
 
         val onboardingController = OnboardingController(requireActivity())
         val onboardingPref = findPreference<Preference?>(ONBOARDING_PREF)
         if (onboardingPref != null) {
-            onboardingPref.setEnabled(onboardingController.isAnyComplete)
-            onboardingPref.setOnPreferenceClickListener(
+            onboardingPref.isEnabled = onboardingController.isAnyComplete
+            onboardingPref.onPreferenceClickListener =
                 Preference.OnPreferenceClickListener { preference: Preference? ->
-                    if (preference!!.isEnabled()) {
+                    if (preference!!.isEnabled) {
                         onboardingController.resetAll()
-                        preference.setEnabled(false)
+                        preference.isEnabled = false
                     }
                     true
-                })
+                }
         }
     }
 
@@ -111,13 +111,14 @@ class InputSettingsFragment : PreferenceFragmentCompat() {
                 String.format(Locale.getDefault(), "%.2fx", v / 100f)
             })
 
-            sensitivityPref!!.setOnPreferenceChangeListener(Preference.OnPreferenceChangeListener { preference: Preference?, newValue: Any? ->
-                if (newValue is Int) {
-                    val intVal = newValue
-                    settings!!.sensitivity = intVal / 100f
+            sensitivityPref!!.onPreferenceChangeListener =
+                Preference.OnPreferenceChangeListener { preference: Preference?, newValue: Any? ->
+                    if (newValue is Int) {
+                        val intVal = newValue
+                        settings!!.sensitivity = intVal / 100f
+                    }
+                    true
                 }
-                true
-            })
         }
     }
 
@@ -133,19 +134,20 @@ class InputSettingsFragment : PreferenceFragmentCompat() {
                 String.format(Locale.getDefault(), "%.2fx", v / 100f)
             })
 
-            scrollSensitivityPref!!.setOnPreferenceChangeListener(Preference.OnPreferenceChangeListener { preference: Preference?, newValue: Any? ->
-                if (newValue is Int) {
-                    val intVal = newValue
-                    settings!!.scrollSensitivity = intVal / 100f
+            scrollSensitivityPref!!.onPreferenceChangeListener =
+                Preference.OnPreferenceChangeListener { preference: Preference?, newValue: Any? ->
+                    if (newValue is Int) {
+                        val intVal = newValue
+                        settings!!.scrollSensitivity = intVal / 100f
+                    }
+                    true
                 }
-                true
-            })
         }
     }
 
     override fun onResume() {
         super.onResume()
-        if (getView() != null) {
+        if (view != null) {
             requireView().requestFocus()
         }
     }
@@ -154,11 +156,11 @@ class InputSettingsFragment : PreferenceFragmentCompat() {
         val pref = findPreference<Preference?>(key) as SwitchPreferenceCompat?
         if (pref != null) {
             pref.setChecked(settings!!.getBoolean(key))
-            pref.setOnPreferenceChangeListener(
+            pref.onPreferenceChangeListener =
                 Preference.OnPreferenceChangeListener { p: Preference?, newVal: Any? ->
-                    settings!!.setBoolean(p!!.getKey(), ((newVal as kotlin.Boolean?)!!))
+                    settings!!.setBoolean(p!!.key, ((newVal as Boolean?)!!))
                     true
-                })
+                }
         }
     }
 

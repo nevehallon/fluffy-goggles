@@ -31,11 +31,11 @@ class OnboardingActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_onboarding)
-        setResult(RESULT_CANCELED, getIntent())
+        setResult(RESULT_CANCELED, intent)
 
-        val resources: OnboardingResources? = OnboardingResources.Companion.fromIntent(getIntent())
+        val resources: OnboardingResources? = OnboardingResources.Companion.fromIntent(intent)
         if (resources == null) {
-            Log.e(TAG, "Failed to retrieve resources from the Intent: " + getIntent())
+            Log.e(TAG, "Failed to retrieve resources from the Intent: " + intent)
             finish()
             return
         }
@@ -61,7 +61,7 @@ class OnboardingActivity : Activity() {
     }
 
     private fun onClick(v: View?) {
-        setResult(RESULT_OK, getIntent())
+        setResult(RESULT_OK, intent)
         finish()
     }
 

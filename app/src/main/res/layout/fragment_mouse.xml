@@ -54,7 +54,8 @@
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:layout_gravity="center"
-			android:src="@drawable/am_pointer_arrow" />
+            android:contentDescription="pointer"
+            android:src="@drawable/am_pointer_arrow" />
 	</FrameLayout>
 
 	<com.google.android.material.button.MaterialButtonToggleGroup
@@ -87,6 +88,7 @@
 			style="?attr/materialButtonOutlinedStyle"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
+			android:minWidth="48dp"
 			android:text="@string/mouse_hand_right" />
 
 	</com.google.android.material.button.MaterialButtonToggleGroup>

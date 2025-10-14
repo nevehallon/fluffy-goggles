@@ -100,7 +100,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
 
         initiateScanDevices = requirePreference<Preference>(KEY_PREF_BLUETOOTH_SCAN)
         availableDevices = requirePreference<PreferenceCategory>(KEY_PREF_BLUETOOTH_AVAILABLE)
-        availableDevices!!.setLayoutResource(R.layout.preference_group_no_title)
+        availableDevices!!.layoutResource = R.layout.preference_group_no_title
 
         initScanDevices(initiateScanDevices!!)
         initAvailableDevices()
@@ -148,14 +148,14 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     override fun onStart() {
         super.onStart()
         checkBluetoothState()
-        if (wakeLock != null && !wakeLock!!.isHeld()) {
+        if (wakeLock != null && !wakeLock!!.isHeld) {
             wakeLock!!.acquire(3 * 60 * 1000L /* 3 minutes */)
         }
     }
 
     @RequiresPermission(allOf = [permission.BLUETOOTH_SCAN, permission.BLUETOOTH_CONNECT])
     override fun onDestroy() {
-        if (wakeLock != null && wakeLock!!.isHeld()) {
+        if (wakeLock != null && wakeLock!!.isHeld) {
             wakeLock!!.release()
         }
         stopDiscovery()
@@ -167,16 +167,15 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
 
     @RequiresPermission(permission.BLUETOOTH_SCAN)
     protected fun initScanDevices(pref: Preference) {
-        if (bluetoothAdapter!!.isDiscovering()) {
-            pref.setEnabled(false)
+        if (bluetoothAdapter!!.isDiscovering) {
+            pref.isEnabled = false
         }
 
-        pref.setOnPreferenceClickListener(
-            Preference.OnPreferenceClickListener { p: Preference? ->
-                clearAvailableDevices()
-                startDiscovery()
-                true
-            })
+        pref.onPreferenceClickListener = Preference.OnPreferenceClickListener { p: Preference? ->
+            clearAvailableDevices()
+            startDiscovery()
+            true
+        }
     }
 
     protected fun initAvailableDevices() {
@@ -186,9 +185,9 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     protected fun addAvailableDevice(device: BluetoothDevice) {
         val pref = findOrAllocateDevicePreference(device)
-        if (device.getBondState() == BluetoothDevice.BOND_NONE) {
+        if (device.bondState == BluetoothDevice.BOND_NONE) {
             availableDevices!!.addPreference(pref)
-            pref.setEnabled(true)
+            pref.isEnabled = true
         }
         // return pref;
     }
@@ -199,15 +198,15 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
         val pref = findDevicePreference(device)
         if (pref != null) {
             pref.updateBondState()
-            when (device.getBondState()) {
+            when (device.bondState) {
                 BluetoothDevice.BOND_BONDED -> {
-                    pref.setEnabled(false)
+                    pref.isEnabled = false
                     availableDevices!!.removePreference(pref)
                 }
 
-                BluetoothDevice.BOND_BONDING -> pref.setEnabled(false)
+                BluetoothDevice.BOND_BONDING -> pref.isEnabled = false
                 BluetoothDevice.BOND_NONE -> {
-                    pref.setEnabled(true)
+                    pref.isEnabled = true
                     addAvailableDevice(device)
                 }
 
@@ -223,22 +222,22 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     /** Handles changes in the bluetooth adapter state.  */
     @RequiresPermission(permission.BLUETOOTH_SCAN)
     protected fun checkBluetoothState() {
-        when (bluetoothAdapter!!.getState()) {
+        when (bluetoothAdapter!!.state) {
             BluetoothAdapter.STATE_OFF -> {
                 initiateScanDevices!!.setTitle(R.string.generic_disabled)
-                initiateScanDevices!!.setEnabled(false)
+                initiateScanDevices!!.isEnabled = false
                 clearAvailableDevices()
             }
 
             BluetoothAdapter.STATE_TURNING_ON, BluetoothAdapter.STATE_TURNING_OFF -> {
-                initiateScanDevices!!.setEnabled(false)
+                initiateScanDevices!!.isEnabled = false
                 clearAvailableDevices()
                 startActivity(Intent(requireContext(), BluetoothStateActivity::class.java))
             }
 
             BluetoothAdapter.STATE_ON -> {
                 initiateScanDevices!!.setTitle(R.string.pref_bluetoothScan)
-                initiateScanDevices!!.setEnabled(true)
+                initiateScanDevices!!.isEnabled = true
                 registerScanReceiver()
                 startDiscovery()
             }
@@ -256,7 +255,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
                 return
             }
             if (bluetoothAdapter != null
-                && bluetoothAdapter!!.getScanMode() != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
+                && bluetoothAdapter!!.scanMode != BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE
             ) {
                 Log.i(TAG, "Discoverable dialog approved; awaiting adapter mode change")
             }
@@ -265,16 +264,16 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
 
     @RequiresPermission(permission.BLUETOOTH_SCAN)
     private fun startDiscovery() {
-        if (bluetoothAdapter!!.isDiscovering()) {
+        if (bluetoothAdapter!!.isDiscovering) {
             bluetoothAdapter!!.cancelDiscovery()
         }
         bluetoothAdapter!!.startDiscovery()
-        initiateScanDevices!!.setEnabled(false)
+        initiateScanDevices!!.isEnabled = false
     }
 
     @RequiresPermission(permission.BLUETOOTH_SCAN)
     private fun stopDiscovery() {
-        if (bluetoothAdapter!!.isDiscovering()) {
+        if (bluetoothAdapter!!.isDiscovering) {
             bluetoothAdapter!!.cancelDiscovery()
         }
     }
@@ -312,7 +311,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
             return
         }
 
-        if (bluetoothAdapter!!.getScanMode() == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
+        if (bluetoothAdapter!!.scanMode == BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE) {
             discoverableIntentLaunched = false
             return
         }
@@ -359,7 +358,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
                 return
             }
 
-            val action = intent.getAction()
+            val action = intent.action
             val device = intent.getParcelableExtra<BluetoothDevice?>(BluetoothDevice.EXTRA_DEVICE)
 
             when (if (action == null) "" else action) {
@@ -371,12 +370,12 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
                 }
 
                 BluetoothAdapter.ACTION_DISCOVERY_STARTED -> {
-                    initiateScanDevices!!.setEnabled(false)
+                    initiateScanDevices!!.isEnabled = false
                     initiateScanDevices!!.setTitle(R.string.pref_bluetoothScan_scanning)
                 }
 
                 BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> {
-                    initiateScanDevices!!.setEnabled(true)
+                    initiateScanDevices!!.isEnabled = true
                     initiateScanDevices!!.setTitle(R.string.pref_bluetoothScan)
                 }
 
@@ -414,9 +413,9 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
         @RequiresPermission(permission.BLUETOOTH_CONNECT)
         @MainThread
         override fun onConnectionStateChanged(device: BluetoothDevice?, state: Int) {
-						if (device == null) {
-								return
-						}
+            if (device == null) {
+                return
+            }
             val pref = findOrAllocateDevicePreference(device)
             pref.updateProfileConnectionState()
         }
@@ -430,7 +429,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     }
 
     private fun findDevicePreference(device: BluetoothDevice): BluetoothDevicePreference? {
-        val pref = findPreference<Preference?>(device.getAddress())
+        val pref = findPreference<Preference?>(device.address)
         if (pref is BluetoothDevicePreference) {
             return pref
         }

@@ -124,7 +124,7 @@ class MouseController(context: Context, ui: Ui?) {
      * @param event      Touch event to react to.
      */
     fun onTouch(event: MotionEvent, leftButton: Boolean) {
-        val action = event.getActionMasked()
+        val action = event.actionMasked
         @MouseButton val button: Int =
             if (leftButton) MouseButton.Companion.LEFT else MouseButton.Companion.RIGHT
         if (action == MotionEvent.ACTION_DOWN) {
@@ -191,7 +191,7 @@ class MouseController(context: Context, ui: Ui?) {
 
     private fun isLefty(context: Context): Boolean {
         return Settings.System.getInt(
-            context.getContentResolver(),
+            context.contentResolver,
             Settings.System.USER_ROTATION,
             Surface.ROTATION_0
         ) == Surface.ROTATION_180

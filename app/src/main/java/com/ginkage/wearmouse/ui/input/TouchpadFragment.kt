@@ -36,7 +36,7 @@ class TouchpadFragment : Fragment(), SupportsGenericMotion {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        controller = TouchpadController(TouchpadController.Ui { requireActivity().finish() })
+        controller = TouchpadController { requireActivity().finish() }
         gestureListener = controller!!.onCreate(requireContext())
     }
 
@@ -48,20 +48,18 @@ class TouchpadFragment : Fragment(), SupportsGenericMotion {
         val root = inflater.inflate(R.layout.fragment_touchpad, container, false)
         gestureDetector = TouchpadGestureDetector(requireContext(), gestureListener)
         root.findViewById<View?>(R.id.container)
-            .setOnTouchListener(OnTouchListener { _: View?, motionEvent: MotionEvent? ->
-                onTouchEvent(
+            .setOnTouchListener(OnTouchListener(fun(_: View?, motionEvent: MotionEvent?): Boolean {
+                return onTouchEvent(
                     motionEvent
                 )
-            })
+            }))
         return root
     }
 
     override fun onResume() {
         super.onResume()
         val view = getView()
-        if (view != null) {
-            view.requestFocus()
-        }
+        view?.requestFocus()
     }
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)

@@ -69,7 +69,7 @@ class SensorService : Service() {
                 return
             }
 
-            when (event.sensor.getType()) {
+            when (event.sensor.type) {
                 Sensor.TYPE_GYROSCOPE, Sensor.TYPE_GYROSCOPE_UNCALIBRATED -> if (calibrating && calibrationData!!.add(
                         event.values
                     )

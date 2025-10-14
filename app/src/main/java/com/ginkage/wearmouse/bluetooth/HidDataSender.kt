@@ -44,20 +44,20 @@ private constructor(hidDeviceApp: HidDeviceApp?, hidDeviceProfile: HidDeviceProf
         : DeviceStateListener, HidDeviceProfile.ServiceStateListener
 
     internal object InstanceHolder {
-				/**
-				* Retrieve the singleton instance of the class.
-				*
-				* @return Singleton instance.
-				*/
-				val instance: HidDataSender by lazy {
-						// Clear and type-safe initialization of the singleton
-						HidDataSender(HidDeviceApp(), HidDeviceProfile())
-				}
+        /**
+         * Retrieve the singleton instance of the class.
+         *
+         * @return Singleton instance.
+         */
+        val instance: HidDataSender by lazy {
+            // Clear and type-safe initialization of the singleton
+            HidDataSender(HidDeviceApp(), HidDeviceProfile())
+        }
 
-				// Helper kept for readability if you prefer a named factory:
-				@Suppress("unused")
-				private fun createInstance(): HidDataSender =
-						HidDataSender(HidDeviceApp(), HidDeviceProfile())
+        // Helper kept for readability if you prefer a named factory:
+        @Suppress("unused")
+        private fun createInstance(): HidDataSender =
+            HidDataSender(HidDeviceApp(), HidDeviceProfile())
     }
 
     private val batteryReceiver: BroadcastReceiver = object : BroadcastReceiver() {
@@ -68,7 +68,8 @@ private constructor(hidDeviceApp: HidDeviceApp?, hidDeviceProfile: HidDeviceProf
     }
 
     private val hidDeviceApp: HidDeviceApp = Preconditions.checkNotNull<HidDeviceApp>(hidDeviceApp)
-    private val hidDeviceProfile: HidDeviceProfile = Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
+    private val hidDeviceProfile: HidDeviceProfile =
+        Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
 
     private val lock = Any()
 

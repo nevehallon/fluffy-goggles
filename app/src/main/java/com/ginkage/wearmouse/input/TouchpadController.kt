@@ -87,6 +87,7 @@ class TouchpadController(ui: Ui?) {
      * [TouchpadGestureDetector]
      * constructor.
      */
+    @RequiresPermission(permission.BLUETOOTH_CONNECT)
     fun onCreate(context: Context): TouchpadGestureDetector.GestureListener {
         hidDataSender.register(context, profileListener)
 

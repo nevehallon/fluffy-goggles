@@ -42,19 +42,19 @@ class AboutFragment : Fragment() {
         val packageInfo: PackageInfo
         var versionInfo: String? = "0.01"
         try {
-            packageInfo = context!!.getPackageManager()
-                .getPackageInfo(context.getPackageName(), PackageManager.GET_META_DATA)
+            packageInfo = context!!.packageManager
+                .getPackageInfo(context.packageName, PackageManager.GET_META_DATA)
             versionInfo = packageInfo.versionName
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
         }
 
         val message = root.findViewById<TextView>(R.id.message)
-        message.setText(versionInfo)
+        message.text = versionInfo
 
         val license = root.findViewById<Button>(R.id.license)
         license.setOnClickListener(View.OnClickListener { v: View? ->
-            Companion.createLicenseDialog(
+            createLicenseDialog(
                 requireContext()
             )
         })
@@ -72,10 +72,8 @@ class AboutFragment : Fragment() {
             val dialog = Dialog(context)
             dialog.setContentView(R.layout.dialog_open_source)
             val message = dialog.findViewById<TextView>(R.id.license_text)
-            message.setText(
-                getTextFromInputStream(
-                    context.getResources().openRawResource(R.raw.apache_license)
-                )
+            message.text = getTextFromInputStream(
+                context.resources.openRawResource(R.raw.apache_license)
             )
             dialog.show()
             dialog.findViewById<View?>(R.id.root_view).requestFocus()

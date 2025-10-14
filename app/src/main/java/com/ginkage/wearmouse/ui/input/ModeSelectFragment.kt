@@ -47,19 +47,18 @@ class ModeSelectFragment : PreferenceFragmentCompat() {
 
         val keyboardPref = findPreference<Preference?>(KEY_PREF_INPUT_KEYBOARD)
         if (keyboardPref != null) {
-            keyboardPref.setOnPreferenceClickListener(
-                Preference.OnPreferenceClickListener { p: Preference? ->
-                    val intent = keyboardController!!.getInputIntent(requireContext())
-                    startActivityForResult(intent, INPUT_REQUEST_CODE)
-                    true
-                })
+            keyboardPref.onPreferenceClickListener = Preference.OnPreferenceClickListener { p: Preference? ->
+                val intent = keyboardController!!.getInputIntent(requireContext())
+                startActivityForResult(intent, INPUT_REQUEST_CODE)
+                true
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
         keyboardController!!.onResume()
-        if (getView() != null) {
+        if (view != null) {
             requireView().requestFocus()
         }
     }
@@ -80,15 +79,14 @@ class ModeSelectFragment : PreferenceFragmentCompat() {
     private fun assignIntent(prefKey: String, inputMode: Int) {
         val preference = findPreference<Preference?>(prefKey)
         if (preference != null) {
-            preference.setOnPreferenceClickListener(
-                Preference.OnPreferenceClickListener { pref: Preference? ->
-                    startActivity(
-                        Intent(requireContext(), InputActivity::class.java)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                            .putExtra(InputActivity.Companion.EXTRA_INPUT_MODE, inputMode)
-                    )
-                    true
-                })
+            preference.onPreferenceClickListener = Preference.OnPreferenceClickListener { pref: Preference? ->
+                startActivity(
+                    Intent(requireContext(), InputActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .putExtra(InputActivity.Companion.EXTRA_INPUT_MODE, inputMode)
+                )
+                true
+            }
         }
     }
 

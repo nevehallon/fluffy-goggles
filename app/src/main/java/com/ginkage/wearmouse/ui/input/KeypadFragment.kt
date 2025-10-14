@@ -83,8 +83,8 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
             .addOnLayoutChangeListener(
                 OnLayoutChangeListener { v: View?, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int ->
                     if (gestureDetector == null) {
-                        frameWidth = v!!.getMeasuredWidth()
-                        frameHeight = v.getMeasuredHeight()
+                        frameWidth = v!!.measuredWidth
+                        frameHeight = v.measuredHeight
                         gestureDetector = KeypadGestureDetector(
                             requireContext(),
                             gestureListener,
@@ -92,16 +92,17 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
                             frameHeight
                         )
                         defaultLayout =
-                            pointerView!!.getLayoutParams() as ConstraintLayout.LayoutParams?
+                            pointerView!!.layoutParams as ConstraintLayout.LayoutParams?
                         layoutParams = ConstraintLayout.LayoutParams(defaultLayout)
-                        pointerWidth = pointerView!!.getMeasuredWidth()
-                        pointerHeight = pointerView!!.getMeasuredHeight()
+                        pointerWidth = pointerView!!.measuredWidth
+                        pointerHeight = pointerView!!.measuredHeight
                         v.setOnTouchListener(
-                            OnTouchListener { view: View?, motionEvent: MotionEvent? ->
-                                onTouchEvent(
+                            OnTouchListener(fun(view: View?, motionEvent: MotionEvent?): Boolean {
+                                return onTouchEvent(
                                     motionEvent!!
                                 )
                             })
+                        )
                     }
                 })
 
@@ -111,9 +112,7 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
 
         keypadHint = root.findViewById<MaterialCardView>(R.id.keypad_hint)
         keypadHint!!.setOnClickListener(View.OnClickListener { v: View? ->
-            keypadHint!!.setVisibility(
-                View.GONE
-            )
+            keypadHint!!.visibility = View.GONE
         })
 
         return root
@@ -121,7 +120,7 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (onboardingRequest!!.isMyResult(requestCode, data) && resultCode == Activity.RESULT_OK) {
-            keypadHint!!.setVisibility(View.VISIBLE)
+            keypadHint!!.visibility = View.VISIBLE
             onboardingRequest!!.setComplete()
         }
         super.onActivityResult(requestCode, resultCode, data)
@@ -153,11 +152,11 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
 
     private inner class KeypadUi : KeypadController.Ui {
         override fun showUsageHint() {
-            keypadHint!!.setVisibility(View.VISIBLE)
+            keypadHint!!.visibility = View.VISIBLE
         }
 
         override fun showDismissOverlay() {
-            val root = getView()
+            val root = view
             if (root != null) {
                 Snackbar.make(root, R.string.pref_inputCursor, Snackbar.LENGTH_SHORT).show()
             }
@@ -166,15 +165,15 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
         override fun setPointerPosition(x: Float, y: Float) {
             layoutParams!!.horizontalBias = (x - pointerWidth * 0.5f) / (frameWidth - pointerWidth)
             layoutParams!!.verticalBias = (y - pointerHeight * 0.5f) / (frameHeight - pointerHeight)
-            pointerView!!.setLayoutParams(layoutParams)
+            pointerView!!.layoutParams = layoutParams
         }
 
         override fun resetPointerPosition() {
-            pointerView!!.setLayoutParams(defaultLayout)
+            pointerView!!.layoutParams = defaultLayout
         }
 
         override fun setCenterText(text: String?, is8Way: Boolean) {
-            swipeName!!.setText(text)
+            swipeName!!.text = text
             crossView!!.setImageDrawable(
                 ContextCompat.getDrawable(
                     requireContext(),

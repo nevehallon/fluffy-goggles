@@ -40,7 +40,7 @@ internal object BluetoothUtils {
     fun cancelBondProcess(device: BluetoothDevice?): Boolean {
         if (methodCancelBondProcess != null) {
             try {
-                return (BluetoothUtils.methodCancelBondProcess?.invoke(device) as kotlin.Boolean?)!!
+                return (methodCancelBondProcess?.invoke(device) as Boolean?)!!
             } catch (e: Exception) {
                 Log.e(TAG, "Error invoking cancelBondProcess", e)
             }
@@ -60,7 +60,7 @@ internal object BluetoothUtils {
     fun removeBond(device: BluetoothDevice?): Boolean {
         if (methodRemoveBond != null) {
             try {
-                return (BluetoothUtils.methodRemoveBond?.invoke(device) as kotlin.Boolean?)!!
+                return (methodRemoveBond?.invoke(device) as Boolean?)!!
             } catch (e: Exception) {
                 Log.e(TAG, "Error invoking removeBond", e)
             }
@@ -95,11 +95,11 @@ internal object BluetoothUtils {
         }
         if (methodSetScanMode != null) {
             try {
-                return (BluetoothUtils.methodSetScanMode?.invoke(
+                return (methodSetScanMode?.invoke(
                     adapter,
                     mode,
                     duration
-                ) as kotlin.Boolean?)!!
+                ) as Boolean?)!!
             } catch (e: Exception) {
                 Log.e(TAG, "Error invoking setScanMode", e)
             }

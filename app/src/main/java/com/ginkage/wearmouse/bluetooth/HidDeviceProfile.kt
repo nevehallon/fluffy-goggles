@@ -43,7 +43,8 @@ class HidDeviceProfile internal constructor() {
         fun onServiceStateChanged(proxy: BluetoothProfile?)
     }
 
-    private val bluetoothAdapter: BluetoothAdapter = Preconditions.checkNotNull(BluetoothAdapter.getDefaultAdapter())
+    private val bluetoothAdapter: BluetoothAdapter =
+        Preconditions.checkNotNull(BluetoothAdapter.getDefaultAdapter())
     private var serviceStateListener: ServiceStateListener? = null
     private var service: BluetoothHidDevice? = null
 

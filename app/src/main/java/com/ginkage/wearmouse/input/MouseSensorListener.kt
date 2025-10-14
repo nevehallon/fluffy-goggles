@@ -19,18 +19,11 @@ import androidx.annotation.IntDef
 import com.ginkage.wearmouse.bluetooth.MouseReport.MouseDataSender
 import com.ginkage.wearmouse.sensors.SensorService
 import com.google.common.base.Preconditions
-import kotlin.Double
-import kotlin.Boolean
-import kotlin.Byte
-import kotlin.DoubleArray
-import kotlin.Int
-import kotlin.arrayOf
 import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.pow
-import kotlin.synchronized
 
 /**
  * Helper class that interprets sensor data and translates it to Mouse data
@@ -39,7 +32,7 @@ import kotlin.synchronized
 class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
     SensorService.OrientationListener {
     @Retention(AnnotationRetention.SOURCE)
-    @IntDef(value =[HandMode.Companion.LEFT, HandMode.Companion.CENTER, HandMode.Companion.RIGHT])
+    @IntDef(value = [HandMode.Companion.LEFT, HandMode.Companion.CENTER, HandMode.Companion.RIGHT])
     annotation class HandMode {
         companion object {
             const val LEFT: Int = 0
@@ -49,7 +42,7 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
     }
 
     @Retention(AnnotationRetention.SOURCE)
-    @IntDef(value =[MouseButton.Companion.LEFT, MouseButton.Companion.RIGHT, MouseButton.Companion.MIDDLE])
+    @IntDef(value = [MouseButton.Companion.LEFT, MouseButton.Companion.RIGHT, MouseButton.Companion.MIDDLE])
     annotation class MouseButton {
         companion object {
             const val LEFT: Int = 0
@@ -101,9 +94,9 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
     }
 
     override fun onOrientation(quaternion: DoubleArray?) {
-				if (quaternion == null || quaternion.size != 4) {
-						return
-				}
+        if (quaternion == null || quaternion.size != 4) {
+            return
+        }
         var q1 = quaternion[0] // X * sin(T/2)
         var q2 = quaternion[1] // Y * sin(T/2)
         val q3 = quaternion[2] // Z * sin(T/2)
@@ -148,7 +141,7 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
             val newYaw = highpass(this.yaw, yaw)
             val newPitch = highpass(this.pitch, pitch)
 
-            val dYaw: kotlin.Double = clamp(this.yaw - newYaw)
+            val dYaw: Double = clamp(this.yaw - newYaw)
             val dPitch = this.pitch - newPitch
             this.yaw = newYaw
             this.pitch = newPitch
@@ -190,7 +183,7 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
      * @param y     Extra displacement along Y axis.
      * @param wheel Extra Wheel rotation.
      */
-    fun sendMouseMove(x: kotlin.Double, y: kotlin.Double, wheel: kotlin.Double) {
+    fun sendMouseMove(x: Double, y: Double, wheel: Double) {
         dYaw += x / CURSOR_SPEED
         dPitch += y / CURSOR_SPEED
         dWheel += wheel
@@ -231,11 +224,11 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
      * simple returns
      * the new value.
      */
-    private fun highpass(oldVal: kotlin.Double, newVal: kotlin.Double): kotlin.Double {
+    private fun highpass(oldVal: Double, newVal: Double): Double {
         if (!stabilize) {
             return newVal
         }
-        val delta: kotlin.Double = clamp(oldVal - newVal)
+        val delta: Double = clamp(oldVal - newVal)
         val alpha = max(0.0, 1 - (abs(delta) * CURSOR_SPEED / STABILIZE_BIAS).pow(3.0))
         return newVal + alpha * delta
     }
@@ -247,8 +240,8 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
      */
     private fun sendCurrentState(): Boolean {
         var overflow = false
-        var dX: kotlin.Double = dYaw * CURSOR_SPEED
-        var dY: kotlin.Double = dPitch * CURSOR_SPEED
+        var dX: Double = dYaw * CURSOR_SPEED
+        var dY: Double = dPitch * CURSOR_SPEED
         var dZ = dWheel
 
         // Scale the shift down to fit the protocol.
@@ -328,7 +321,7 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
         private val CURSOR_SPEED = 1024.0 / (Math.PI / 4)
         private const val STABILIZE_BIAS = 16.0
 
-        private fun clamp(`_val`: kotlin.Double): kotlin.Double {
+        private fun clamp(`_val`: Double): Double {
             var `val` = `_val`
             while (`val` <= -Math.PI) {
                 `val` += 2 * Math.PI

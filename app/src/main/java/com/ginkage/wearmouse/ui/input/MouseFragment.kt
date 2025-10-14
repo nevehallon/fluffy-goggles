@@ -77,17 +77,17 @@ class MouseFragment : Fragment(), SupportsGenericMotion {
         }
 
         root.findViewById<View?>(R.id.left_button)
-            .setOnTouchListener { _: View?, event: MotionEvent? ->
-                this.onButtonTouch(
+            .setOnTouchListener(fun(_: View?, event: MotionEvent?): Boolean {
+                return this.onButtonTouch(
                     requireView(), event!!
                 )
-            }
+            })
         root.findViewById<View?>(R.id.right_button)
-            .setOnTouchListener { _: View?, event: MotionEvent? ->
-                this.onButtonTouch(
+            .setOnTouchListener(fun(_: View?, event: MotionEvent?): Boolean {
+                return this.onButtonTouch(
                     requireView(), event!!
                 )
-            }
+            })
         root.findViewById<View?>(R.id.more_actions)
             .setOnClickListener { anchor: View? -> this.showExtraActions(anchor) }
 
@@ -128,25 +128,25 @@ class MouseFragment : Fragment(), SupportsGenericMotion {
     }
 
     private fun setupHandToggle() {
-				controller?.mouseHand?.let { currentHand ->
-					val buttonId: Int = HAND_BUTTON_IDS[max(0, min(HAND_BUTTON_IDS.size - 1, currentHand))]
-					handToggleGroup!!.check(buttonId)
-					updatePointerRotation(currentHand)
+        controller?.mouseHand?.let { currentHand ->
+            val buttonId: Int = HAND_BUTTON_IDS[max(0, min(HAND_BUTTON_IDS.size - 1, currentHand))]
+            handToggleGroup!!.check(buttonId)
+            updatePointerRotation(currentHand)
 
-					handToggleGroup!!.addOnButtonCheckedListener(
-							OnButtonCheckedListener { _: MaterialButtonToggleGroup?, checkedId: Int, isChecked: Boolean ->
-									if (!isChecked) {
-											return@OnButtonCheckedListener
-									}
-									for (i in HAND_BUTTON_IDS.indices) {
-											if (HAND_BUTTON_IDS[i] == checkedId) {
-													controller?.mouseHand = i
-													updatePointerRotation(i)
-													break
-											}
-									}
-							})
-				}
+            handToggleGroup!!.addOnButtonCheckedListener(
+                OnButtonCheckedListener { _: MaterialButtonToggleGroup?, checkedId: Int, isChecked: Boolean ->
+                    if (!isChecked) {
+                        return@OnButtonCheckedListener
+                    }
+                    for (i in HAND_BUTTON_IDS.indices) {
+                        if (HAND_BUTTON_IDS[i] == checkedId) {
+                            controller?.mouseHand = i
+                            updatePointerRotation(i)
+                            break
+                        }
+                    }
+                })
+        }
     }
 
     private fun onButtonTouch(view: View, event: MotionEvent): Boolean {
@@ -165,14 +165,17 @@ class MouseFragment : Fragment(), SupportsGenericMotion {
                         controller!!.leftClickAndHold()
                         return@OnMenuItemClickListener true
                     }
+
                     R.id.menu_right_click -> {
                         controller!!.rightClickAndHold()
                         return@OnMenuItemClickListener true
                     }
+
                     R.id.menu_middle_click -> {
                         controller!!.middleClick()
                         return@OnMenuItemClickListener true
                     }
+
                     else -> false
                 }
             })

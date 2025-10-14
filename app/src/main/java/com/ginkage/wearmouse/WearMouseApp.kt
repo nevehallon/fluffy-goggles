@@ -18,8 +18,6 @@ package com.ginkage.wearmouse
 import android.Manifest
 import android.app.Application
 import androidx.annotation.RequiresPermission
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner

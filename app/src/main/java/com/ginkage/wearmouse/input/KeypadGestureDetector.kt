@@ -98,16 +98,16 @@ class KeypadGestureDetector(
 
     /** Should be called in the View's onTouchEvent() method.  */
     fun onTouchEvent(e: MotionEvent) {
-        when (e.getActionMasked()) {
+        when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 fromCenter = isInCenter(e)
                 if (!fromCenter) {
                     gestureListener.onAreaSwipe(-1)
                 }
-                onTouchDown(e.getX(), e.getY())
+                onTouchDown(e.x, e.y)
             }
 
-            MotionEvent.ACTION_MOVE -> onTouchDown(e.getX(), e.getY())
+            MotionEvent.ACTION_MOVE -> onTouchDown(e.x, e.y)
             MotionEvent.ACTION_UP -> {
                 fromCenter = false
                 onTouchUp()
@@ -151,7 +151,7 @@ class KeypadGestureDetector(
     }
 
     private fun isInCenter(e: MotionEvent): Boolean {
-        return isInCenter(calcDistFromCenter(e.getX(), e.getY()))
+        return isInCenter(calcDistFromCenter(e.x, e.y))
     }
 
     private fun calcDistFromCenter(x: Float, y: Float): Float {

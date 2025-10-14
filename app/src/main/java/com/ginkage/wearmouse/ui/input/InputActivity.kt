@@ -88,7 +88,7 @@ class InputActivity : AppCompatActivity() {
         super.onResume()
         keyboardController!!.onResume()
         val fragment = this.visibleFragment
-        if (fragment != null && fragment.getView() != null) {
+        if (fragment != null && fragment.view != null) {
             fragment.requireView().requestFocus()
         }
     }
@@ -105,11 +105,11 @@ class InputActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (event.getAction() == KeyEvent.ACTION_UP) {
-            if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP) {
+        if (event.action == KeyEvent.ACTION_UP) {
+            if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
                 swapToMode(InputMode.Companion.MOUSE, true)
                 return true
-            } else if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            } else if (event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
                 swapToMode(InputMode.Companion.TOUCHPAD, true)
                 return true
             }
@@ -134,8 +134,8 @@ class InputActivity : AppCompatActivity() {
     private fun setupKeyboardFab() {
         val keyboardIntent = keyboardController!!.getInputIntent(this)
         if (keyboardIntent == null) {
-            keyboardFab!!.setEnabled(false)
-            keyboardFab!!.setAlpha(0.4f)
+            keyboardFab!!.isEnabled = false
+            keyboardFab!!.alpha = 0.4f
             return
         }
         keyboardFab!!.setOnClickListener(
@@ -148,7 +148,7 @@ class InputActivity : AppCompatActivity() {
     }
 
     private fun onMenuItemClick(item: MenuItem): Boolean {
-        val action = MenuAction.Companion.fromId(item.getItemId())
+        val action = MenuAction.Companion.fromId(item.itemId)
         return when (action) {
             MenuAction.MOUSE -> {
                 swapToMode(InputMode.Companion.MOUSE, true)
@@ -177,10 +177,10 @@ class InputActivity : AppCompatActivity() {
         companion object {
             fun fromId(id: Int): MenuAction {
                 // These comparisons are fine at runtime even if R.id.* are non-final.
-                if (id == R.id.action_mode_mouse) return MenuAction.MOUSE
-                if (id == R.id.action_mode_touchpad) return MenuAction.TOUCHPAD
-                if (id == R.id.action_mode_keypad) return MenuAction.KEYPAD
-                return MenuAction.UNKNOWN
+                if (id == R.id.action_mode_mouse) return MOUSE
+                if (id == R.id.action_mode_touchpad) return TOUCHPAD
+                if (id == R.id.action_mode_keypad) return KEYPAD
+                return UNKNOWN
             }
         }
     }
@@ -192,7 +192,7 @@ class InputActivity : AppCompatActivity() {
 
         currentMode = mode
         val fragment = createFragmentForMode(mode)
-        val fragmentManager = getSupportFragmentManager()
+        val fragmentManager = supportFragmentManager
         fragmentManager
             .beginTransaction()
             .setCustomAnimations(
@@ -204,9 +204,9 @@ class InputActivity : AppCompatActivity() {
 
         val menu = toolbar!!.getMenu()
         if (menu != null) {
-						for (i in 0 until menu.size()) {
+            for (i in 0 until menu.size()) {
                 val menuItem = menu.getItem(i)
-                menuItem.setChecked(matchesItem(menuItem.getItemId(), mode))
+                menuItem.isChecked = matchesItem(menuItem.itemId, mode)
             }
         }
         toolbar!!.setSubtitle(getSubtitleForMode(mode))
@@ -228,7 +228,7 @@ class InputActivity : AppCompatActivity() {
     }
 
     private val visibleFragment: Fragment?
-        get() = getSupportFragmentManager().findFragmentById(R.id.fragment_container)
+        get() = supportFragmentManager.findFragmentById(R.id.fragment_container)
 
     private fun createFragmentForMode(@InputMode mode: Int): Fragment {
         when (mode) {

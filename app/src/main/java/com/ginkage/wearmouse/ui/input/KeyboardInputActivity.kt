@@ -11,6 +11,7 @@ import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.CompoundButton
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
 import com.ginkage.wearmouse.R
@@ -105,7 +106,7 @@ class KeyboardInputActivity : AppCompatActivity() {
         requestFocusForInput()
 
         val liveListener =
-            CompoundButton.OnCheckedChangeListener { buttonView: CompoundButton?, isChecked: Boolean ->
+            CompoundButton.OnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
                 if (suppressLiveToggleCallback) {
                     return@OnCheckedChangeListener
                 }
@@ -113,7 +114,7 @@ class KeyboardInputActivity : AppCompatActivity() {
             }
 
         val hideListener =
-            CompoundButton.OnCheckedChangeListener { buttonView: CompoundButton?, isChecked: Boolean ->
+            CompoundButton.OnCheckedChangeListener { _: CompoundButton?, isChecked: Boolean ->
                 updatePreviewVisibility(
                     isChecked,
                     true
@@ -132,10 +133,10 @@ class KeyboardInputActivity : AppCompatActivity() {
         updatePreviewVisibility(savedHide, false)
         hidePreviewSwitch!!.setOnCheckedChangeListener(hideListener)
 
-        refocusButton!!.setOnClickListener(View.OnClickListener { v: View? -> requestFocusForInput() })
+        refocusButton!!.setOnClickListener(View.OnClickListener { _: View? -> requestFocusForInput() })
 
         submitButton!!.setOnClickListener(
-            View.OnClickListener { v: View? ->
+            View.OnClickListener { _: View? ->
                 val text: CharSequence? = inputEditText!!.getText()
                 val result = Intent()
                 if (text != null) {
@@ -144,6 +145,15 @@ class KeyboardInputActivity : AppCompatActivity() {
                 setResult(RESULT_OK, result)
                 finish()
             })
+
+
+        // Register back callback using a lambda
+        onBackPressedDispatcher.addCallback(this /* lifecycleOwner */) {
+            // `this` is an OnBackPressedCallback instance.
+            // Mirror previous behavior: return canceled result and finish activity.
+            setResult(RESULT_CANCELED)
+            finish()
+        }
     }
 
     override fun onResume() {
@@ -169,11 +179,6 @@ class KeyboardInputActivity : AppCompatActivity() {
         outState.putBoolean(STATE_HIDE_PREVIEW, hidePreviewEnabled)
     }
 
-    override fun onBackPressed() {
-        setResult(RESULT_CANCELED)
-        super.onBackPressed()
-    }
-
     private fun updateLiveUpdateMode(enabled: Boolean, userInitiated: Boolean) {
         if (enabled && hidDataSender?.isHIDConnected != true) {
             suppressLiveToggleCallback = true
@@ -195,15 +200,15 @@ class KeyboardInputActivity : AppCompatActivity() {
 
     private fun updatePreviewVisibility(hide: Boolean, userInitiated: Boolean) {
         hidePreviewEnabled = hide
-        refocusButton!!.setVisibility(if (hide) View.VISIBLE else View.GONE)
-        inputLayout!!.setAlpha(if (hide) 0f else 1f)
+        refocusButton!!.visibility = if (hide) View.VISIBLE else View.GONE
+        inputLayout!!.alpha = if (hide) 0f else 1f
         inputLayout!!.setImportantForAccessibility(
             if (hide)
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             else
                 View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         )
-        inputEditText!!.setCursorVisible(!hide)
+        inputEditText!!.isCursorVisible = !hide
         if (hide && userInitiated) {
             requestFocusForInput()
             val root = findViewById<View?>(R.id.keyboard_root)
@@ -215,7 +220,7 @@ class KeyboardInputActivity : AppCompatActivity() {
     }
 
     private fun sendBackspaces(count: Int) {
-				for (i in 0 until count) {
+        for (i in 0 until count) {
             keyboardHelper!!.sendKeyPress(
                 KeyboardHelper.Modifier.Companion.NONE,
                 KeyboardHelper.Key.Companion.BACKSPACE
@@ -241,7 +246,7 @@ class KeyboardInputActivity : AppCompatActivity() {
     }
 
     private fun handleDisconnected() {
-        if (isFinishing() || isDestroyed()) {
+        if (isFinishing || isDestroyed) {
             return
         }
         Toast.makeText(this, R.string.keyboard_live_update_disconnected, Toast.LENGTH_SHORT)
