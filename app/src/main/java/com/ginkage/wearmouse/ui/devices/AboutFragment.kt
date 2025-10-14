@@ -55,7 +55,7 @@ class AboutFragment : Fragment() {
         val license = root.findViewById<Button>(R.id.license)
         license.setOnClickListener(View.OnClickListener { v: View? ->
             Companion.createLicenseDialog(
-                getContext()!!
+                requireContext()
             )
         })
 
@@ -64,7 +64,7 @@ class AboutFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        getView()!!.requestFocus()
+        requireView().requestFocus()
     }
 
     companion object {

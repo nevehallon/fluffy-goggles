@@ -89,7 +89,7 @@ class InputActivity : AppCompatActivity() {
         keyboardController!!.onResume()
         val fragment = this.visibleFragment
         if (fragment != null && fragment.getView() != null) {
-            fragment.getView()!!.requestFocus()
+            fragment.requireView().requestFocus()
         }
     }
 

@@ -60,7 +60,7 @@ class ModeSelectFragment : PreferenceFragmentCompat() {
         super.onResume()
         keyboardController!!.onResume()
         if (getView() != null) {
-            getView()!!.requestFocus()
+            requireView().requestFocus()
         }
     }
 
