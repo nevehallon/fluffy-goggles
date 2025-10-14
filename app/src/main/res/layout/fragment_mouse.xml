@@ -14,118 +14,119 @@
   See the License for the specific language governing permissions and
   limitations under the License.
   -->
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="16dp">
+<androidx.constraintlayout.widget.ConstraintLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:padding="16dp">
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/mouse_hint"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:cardElevation="4dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/mouse_hint"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:visibility="gone"
+		app:cardElevation="4dp"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="parent">
 
-        <TextView
-            android:id="@+id/mouse_hint_text"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:text="@string/tap_to_click"
-            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
-    </com.google.android.material.card.MaterialCardView>
+		<TextView
+			android:id="@+id/mouse_hint_text"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:padding="16dp"
+			android:text="@string/tap_to_click"
+			android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+	</com.google.android.material.card.MaterialCardView>
 
-    <FrameLayout
-        android:id="@+id/content_frame"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/mouse_hint"
-        app:layout_constraintBottom_toTopOf="@id/mouse_controls"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+	<FrameLayout
+		android:id="@+id/content_frame"
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		app:layout_constraintTop_toBottomOf="@id/mouse_hint"
+		app:layout_constraintBottom_toTopOf="@id/mouse_controls"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent">
 
-        <ImageView
-            android:id="@+id/pointer_direction"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:src="@drawable/am_pointer_arrow" />
-    </FrameLayout>
+		<ImageView
+			android:id="@+id/pointer_direction"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center"
+			android:src="@drawable/am_pointer_arrow" />
+	</FrameLayout>
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/hand_toggle_group"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        app:selectionRequired="true"
-        app:singleSelection="true"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/mouse_controls">
+	<com.google.android.material.button.MaterialButtonToggleGroup
+		android:id="@+id/hand_toggle_group"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginBottom="16dp"
+		app:selectionRequired="true"
+		app:singleSelection="true"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintBottom_toTopOf="@id/mouse_controls">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/hand_left"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/mouse_hand_left" />
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/hand_left"
+			style="?attr/materialButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="@string/mouse_hand_left" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/hand_center"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/mouse_hand_center" />
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/hand_center"
+			style="?attr/materialButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="@string/mouse_hand_center" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/hand_right"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/mouse_hand_right" />
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/hand_right"
+			style="?attr/materialButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="@string/mouse_hand_right" />
 
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+	</com.google.android.material.button.MaterialButtonToggleGroup>
 
-    <LinearLayout
-        android:id="@+id/mouse_controls"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingVertical="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+	<LinearLayout
+		android:id="@+id/mouse_controls"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:gravity="center"
+		android:orientation="horizontal"
+		android:paddingVertical="12dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/left_button"
-            style="?attr/materialButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/left_button_label"
-            android:textSize="24sp" />
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/left_button"
+			style="?attr/materialButtonStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="@string/left_button_label"
+			android:textSize="24sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/right_button"
-            style="?attr/materialButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/right_button_label"
-            android:textSize="24sp" />
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/right_button"
+			style="?attr/materialButtonStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="16dp"
+			android:text="@string/right_button_label"
+			android:textSize="24sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/more_actions"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:contentDescription="@string/middle_click"
-            android:icon="@drawable/ic_bt_ellipsis" />
-    </LinearLayout>
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/more_actions"
+			style="?attr/materialButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="16dp"
+			android:contentDescription="@string/middle_click"
+			android:icon="@drawable/ic_bt_ellipsis" />
+	</LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
