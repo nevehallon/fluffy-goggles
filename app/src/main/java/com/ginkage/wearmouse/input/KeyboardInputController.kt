@@ -57,14 +57,12 @@ class KeyboardInputController(ui: Ui?) {
 
     private val ui: Ui
     private val hidDataSender: HidDataSender
-    private val keyboardHelper: KeyboardHelper
 
     /** @param ui Callback for receiving the UI updates.
      */
     init {
         this.ui = Preconditions.checkNotNull<Ui>(ui)
-        this.hidDataSender = HidDataSender.Companion.getInstance()
-        this.keyboardHelper = KeyboardHelper(hidDataSender)
+    this.hidDataSender = HidDataSender.getInstance()
     }
 
     /**
@@ -111,18 +109,7 @@ class KeyboardInputController(ui: Ui?) {
      * that was invoked
      * in response to the Intent returned by `getInputIntent`.
      */
-    fun onActivityResult(data: Intent?) {
-        if (data == null) {
-            return
-        }
-        val text = data.getCharSequenceExtra(KeyboardInputActivity.Companion.EXTRA_RESULT_TEXT)
-        if (text != null) {
-            var i = 0
-            val n = text.length
-            while (i < n) {
-                keyboardHelper.sendChar(text.get(i))
-                ++i
-            }
-        }
+    fun onActivityResult(@Suppress("UNUSED_PARAMETER") data: Intent?) {
+        // No text is returned; input is streamed live via HID.
     }
 }

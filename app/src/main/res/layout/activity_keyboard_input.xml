@@ -7,67 +7,48 @@
 	android:layout_height="match_parent"
 	android:padding="24dp">
 
-	<com.google.android.material.textfield.TextInputLayout
-		android:id="@+id/input_layout"
-		style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/keyboard_hint"
+		style="@style/TextAppearance.Material3.BodyMedium"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:hint="@string/menu_keyboard"
-		app:layout_constraintTop_toTopOf="parent"
+		android:text="@string/keyboard_capture_hint"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toEndOf="parent">
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="parent" />
 
-		<com.google.android.material.textfield.TextInputEditText
-			android:id="@+id/input_text"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:inputType="textMultiLine"
-			android:maxLines="4"
-			android:minLines="2"
-			android:textColorHint="@color/colorOnSurfaceVariant" />
-	</com.google.android.material.textfield.TextInputLayout>
-
-	<com.google.android.material.materialswitch.MaterialSwitch
-		android:id="@+id/live_update_switch"
+	<com.ginkage.wearmouse.ui.input.KeyboardCaptureView
+		android:id="@+id/keyboard_capture"
 		android:layout_width="0dp"
-		android:layout_height="wrap_content"
+		android:layout_height="0dp"
 		android:layout_marginTop="16dp"
-		android:textColor="#607D8B"
-		android:text="@string/keyboard_live_update_label"
-		app:layout_constraintTop_toBottomOf="@id/input_layout"
+		android:layout_marginBottom="24dp"
+		android:background="?attr/colorSurfaceVariant"
+		android:contentDescription="@string/keyboard_capture_description"
+		android:focusable="true"
+		android:focusableInTouchMode="true"
+		android:minHeight="160dp"
+		app:layout_constraintTop_toBottomOf="@id/keyboard_hint"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toEndOf="parent" />
-
-	<com.google.android.material.materialswitch.MaterialSwitch
-		android:id="@+id/hide_preview_switch"
-		android:layout_width="0dp"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="12dp"
-		android:textColor="#607D8B"
-		android:text="@string/keyboard_hide_preview_label"
-		app:layout_constraintTop_toBottomOf="@id/live_update_switch"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toEndOf="parent" />
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintBottom_toTopOf="@id/refocus_button" />
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/refocus_button"
 		style="?attr/materialButtonOutlinedStyle"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="16dp"
 		android:text="@string/keyboard_refocus_button"
-		android:visibility="gone"
-		app:layout_constraintTop_toBottomOf="@id/hide_preview_switch"
-		app:layout_constraintStart_toStartOf="parent" />
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent" />
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/submit_button"
 		style="?attr/materialButtonStyle"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="24dp"
 		android:text="@android:string/ok"
-		app:layout_constraintTop_toBottomOf="@id/refocus_button"
-		app:layout_constraintEnd_toEndOf="parent" />
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

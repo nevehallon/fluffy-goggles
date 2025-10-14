@@ -47,7 +47,39 @@ class KeyboardHelper(dataSender: KeyboardDataSender?) {
 
     @Retention(AnnotationRetention.SOURCE)
     @IntDef(
-        value = [Key.Companion.ENTER, Key.Companion.ESCAPE, Key.Companion.BACKSPACE, Key.Companion.TAB, Key.Companion.SPACE, Key.Companion.RIGHT, Key.Companion.LEFT, Key.Companion.DOWN, Key.Companion.UP
+        value = [
+            Key.Companion.ENTER,
+            Key.Companion.ESCAPE,
+            Key.Companion.BACKSPACE,
+            Key.Companion.TAB,
+            Key.Companion.SPACE,
+            Key.Companion.CAPS_LOCK,
+            Key.Companion.PRINT_SCREEN,
+            Key.Companion.SCROLL_LOCK,
+            Key.Companion.PAUSE,
+            Key.Companion.INSERT,
+            Key.Companion.HOME,
+            Key.Companion.PAGE_UP,
+            Key.Companion.DELETE,
+            Key.Companion.END,
+            Key.Companion.PAGE_DOWN,
+            Key.Companion.RIGHT,
+            Key.Companion.LEFT,
+            Key.Companion.DOWN,
+            Key.Companion.UP,
+            Key.Companion.NUM_LOCK,
+            Key.Companion.F1,
+            Key.Companion.F2,
+            Key.Companion.F3,
+            Key.Companion.F4,
+            Key.Companion.F5,
+            Key.Companion.F6,
+            Key.Companion.F7,
+            Key.Companion.F8,
+            Key.Companion.F9,
+            Key.Companion.F10,
+            Key.Companion.F11,
+            Key.Companion.F12
         ]
     )
     annotation class Key {
@@ -57,10 +89,33 @@ class KeyboardHelper(dataSender: KeyboardDataSender?) {
             const val BACKSPACE: Int = 42
             const val TAB: Int = 43
             const val SPACE: Int = 44
+            const val CAPS_LOCK: Int = 57
+            const val F1: Int = 58
+            const val F2: Int = 59
+            const val F3: Int = 60
+            const val F4: Int = 61
+            const val F5: Int = 62
+            const val F6: Int = 63
+            const val F7: Int = 64
+            const val F8: Int = 65
+            const val F9: Int = 66
+            const val F10: Int = 67
+            const val F11: Int = 68
+            const val F12: Int = 69
+            const val PRINT_SCREEN: Int = 70
+            const val SCROLL_LOCK: Int = 71
+            const val PAUSE: Int = 72
+            const val INSERT: Int = 73
+            const val HOME: Int = 74
+            const val PAGE_UP: Int = 75
+            const val DELETE: Int = 76
+            const val END: Int = 77
+            const val PAGE_DOWN: Int = 78
             const val RIGHT: Int = 79
             const val LEFT: Int = 80
             const val DOWN: Int = 81
             const val UP: Int = 82
+            const val NUM_LOCK: Int = 83
         }
     }
 
@@ -160,7 +215,7 @@ class KeyboardHelper(dataSender: KeyboardDataSender?) {
      * @param modifier Modifier keys bit mask (Ctrl/Shift/Alt/GUI).
      */
     fun sendKeysUp(@Modifier modifier: Int) {
-        sendKeysDown(modifier, 0, 0, 0, 0, 0, 0)
+        sendKeysState(modifier, emptyList())
     }
 
     /**
@@ -189,7 +244,31 @@ class KeyboardHelper(dataSender: KeyboardDataSender?) {
         sendKeysUp(Modifier.Companion.NONE)
     }
 
-    private fun sendKeysDown(
+    fun sendKeysState(@Modifier modifier: Int, keys: Collection<Int>) {
+        val keyArray = IntArray(6)
+        var index = 0
+        for (key in keys) {
+            if (key == 0) {
+                continue
+            }
+            if (index >= keyArray.size) {
+                break
+            }
+            keyArray[index] = key
+            index += 1
+        }
+        dataSender.sendKeyboard(
+            modifier,
+            keyArray[0],
+            keyArray[1],
+            keyArray[2],
+            keyArray[3],
+            keyArray[4],
+            keyArray[5]
+        )
+    }
+
+    fun sendKeysDown(
         @Modifier modifier: Int, key1: Int, key2: Int, key3: Int, key4: Int, key5: Int, key6: Int
     ) {
         dataSender.sendKeyboard(modifier, key1, key2, key3, key4, key5, key6)
