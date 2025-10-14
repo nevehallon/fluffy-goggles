@@ -37,7 +37,7 @@
 	<Space
 		android:layout_width="0dp"
 		android:layout_height="8dp" />
-	<TextView android:id="@+id/text"
+	<TextView
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:textSize="16sp"

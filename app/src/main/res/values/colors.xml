@@ -23,12 +23,6 @@
     <color name="colorSurfaceVariant">#1c2835</color>
     <color name="colorOnSurfaceVariant">#bdc7d4</color>
     <color name="colorOutline">#8693a3</color>
-    <color name="colorPrimaryInverse">#006096</color>
-    <color name="colorOnPrimaryInverse">#ffffff</color>
-    <color name="colorSurfaceInverse">#e1efff</color>
-    <color name="colorOnSurfaceInverse">#001c2c</color>
-    <color name="colorSurfaceTint">#4CC2FF</color>
-    <color name="black">#000000</color>
     <color name="grey">#99a6b6</color>
     <color name="dark_grey">#0f141a</color>
 </resources>
