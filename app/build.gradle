@@ -1,9 +1,10 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 android {
     namespace 'com.ginkage.wearmouse'
-    compileSdk 36
+    compileSdk = 36
     ndkVersion "27.1.12297006"
 
     defaultConfig {
@@ -66,8 +67,14 @@ android {
             useLegacyPackaging false
         }
     }
+
+		kotlin {
+			compilerOptions {
+				jvmTarget = JvmTarget.JVM_17
+			}
+		}
     kotlinOptions {
-        jvmTarget = '17'
+        jvmTarget = JavaVersion.VERSION_17
     }
 }
 
