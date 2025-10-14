@@ -29,11 +29,7 @@ internal object BluetoothUtils {
     private val methodSetScanMode: Method?
 
     init {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            methodSetScanMode = lookupSetScanMode()
-        } else {
-            methodSetScanMode = null
-        }
+        methodSetScanMode = null
     }
 
     /** Cancel an in-progress bonding request started with [.createBond].  */
@@ -86,13 +82,11 @@ internal object BluetoothUtils {
      * and complete its discovery process.
      */
     fun setScanMode(adapter: BluetoothAdapter?, mode: Int, duration: Int): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Log.i(
-                TAG,
-                "Programmatic scan mode changes are not supported on API " + Build.VERSION.SDK_INT
-            )
-            return false
-        }
+        Log.i(
+            TAG,
+            "Programmatic scan mode changes are not supported on API " + Build.VERSION.SDK_INT
+        )
+        return false
         if (methodSetScanMode != null) {
             try {
                 return (methodSetScanMode?.invoke(

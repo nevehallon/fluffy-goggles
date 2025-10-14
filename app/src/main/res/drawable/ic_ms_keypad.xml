@@ -21,7 +21,7 @@
         android:left="@dimen/settings_list_icon_margin"
         android:right="@dimen/settings_list_icon_margin"
         android:top="@dimen/settings_list_icon_margin">
-        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+        <vector
             android:width="@dimen/settings_list_icon_size"
             android:height="@dimen/settings_list_icon_size"
             android:tint="@color/icon_color"

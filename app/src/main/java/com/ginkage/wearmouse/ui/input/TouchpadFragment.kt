@@ -34,6 +34,7 @@ class TouchpadFragment : Fragment(), SupportsGenericMotion {
     private var gestureListener: TouchpadGestureDetector.GestureListener? = null
     private var controller: TouchpadController? = null
 
+    @RequiresPermission(permission.BLUETOOTH_CONNECT)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         controller = TouchpadController { requireActivity().finish() }

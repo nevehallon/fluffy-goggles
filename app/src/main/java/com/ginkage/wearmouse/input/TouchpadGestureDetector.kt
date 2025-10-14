@@ -70,7 +70,7 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
 
         init {
             gestureDetector = GestureDetector(context, this)
-            gestureDetector.isLongpressEnabled = false
+            gestureDetector.setIsLongpressEnabled(false)
 
             val configuration = ViewConfiguration.get(context)
             val touchSlop = configuration.scaledTouchSlop
