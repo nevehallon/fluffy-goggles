@@ -140,7 +140,7 @@
     <string name="setting_recalibrate">센서 재보정</string>
 
 
-    <string name="setting_calibration_running">보정 중...</string>
+    <string name="setting_calibration_running">보정 중…</string>
 
 
     <string name="pref_settingStabilize">포인터 이동 안정화</string>

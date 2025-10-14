@@ -33,9 +33,12 @@ class OnboardingActivity : Activity() {
         setContentView(R.layout.activity_onboarding)
         setResult(RESULT_CANCELED, intent)
 
-        val resources: OnboardingResources? = OnboardingResources.Companion.fromIntent(intent)
+        // Prefer a trusted screen key supplied by callers; map that to internal resources.
+        // This prevents external apps from injecting arbitrary resource IDs.
+        val key = intent.getStringExtra(OnboardingController.Companion.EXTRA_KEY)
+        val resources: OnboardingResources? = OnboardingResources.Companion.forScreen(key)
         if (resources == null) {
-            Log.e(TAG, "Failed to retrieve resources from the Intent: " + intent)
+            Log.e(TAG, "OnboardingActivity started without a valid screen key: $key")
             finish()
             return
         }
@@ -48,10 +51,8 @@ class OnboardingActivity : Activity() {
         title.setText(resources.titleResId)
         message.setText(resources.messageResId)
 
-        findViewById<View?>(R.id.roundbutton_image).setOnClickListener(View.OnClickListener { v: View? ->
-            this.onClick(
-                v
-            )
+        findViewById<View?>(R.id.roundbutton_image).setOnClickListener(View.OnClickListener { _: View? ->
+            this.onClick()
         })
     }
 
@@ -60,7 +61,7 @@ class OnboardingActivity : Activity() {
         findViewById<View?>(R.id.root_view).requestFocus()
     }
 
-    private fun onClick(v: View?) {
+    private fun onClick() {
         setResult(RESULT_OK, intent)
         finish()
     }
