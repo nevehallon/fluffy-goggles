@@ -21,6 +21,7 @@ import android.util.Log
 import java.util.Arrays
 import java.util.Collections
 import kotlin.math.sqrt
+import androidx.core.content.edit
 
 /**
  * Helper class to gather some stats and store the calibration data. Right now
@@ -182,13 +183,13 @@ internal class CalibrationData(context: Context) {
 
     private fun storeData() {
         sharedPref
-            .edit()
-            .putString(KEY_MEAN, mean.toString())
-            .putString(KEY_MEDIAN, median.toString())
-            .putString(KEY_SIGMA, sigma.toString())
-            .putString(KEY_DELTA, delta.toString())
-            .putBoolean(KEY_COMPLETE, this.isComplete)
-            .apply()
+            .edit {
+                putString(KEY_MEAN, mean.toString())
+                    .putString(KEY_MEDIAN, median.toString())
+                    .putString(KEY_SIGMA, sigma.toString())
+                    .putString(KEY_DELTA, delta.toString())
+                    .putBoolean(KEY_COMPLETE, isComplete)
+            }
     }
 
     companion object {
