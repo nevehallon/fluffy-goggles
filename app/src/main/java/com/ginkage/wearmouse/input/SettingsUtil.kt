@@ -21,6 +21,7 @@ import androidx.annotation.StringDef
 import com.ginkage.wearmouse.input.MouseSensorListener.HandMode
 import com.google.common.base.Preconditions
 import com.google.common.collect.ImmutableMap
+import androidx.core.content.edit
 
 /** Helper class to wrap various Settings.  */
 class SettingsUtil(ctx: Context) {
@@ -72,7 +73,7 @@ class SettingsUtil(ctx: Context) {
      * @see MouseSensorListener
      */
     fun putMouseHand(@HandMode hand: Int) {
-        sharedPref.edit().putInt(SettingKey.Companion.MOUSE_HAND, hand).apply()
+        sharedPref.edit { putInt(SettingKey.Companion.MOUSE_HAND, hand)}
     }
 
     /**
@@ -97,7 +98,7 @@ class SettingsUtil(ctx: Context) {
      * @param enabled Value that corresponds to the key.
      */
     fun setBoolean(@SettingKey key: String?, enabled: Boolean) {
-        sharedPref.edit().putBoolean(key, enabled).apply()
+        sharedPref.edit {putBoolean(key, enabled)}
     }
 
     var sensitivity: Float
@@ -111,7 +112,7 @@ class SettingsUtil(ctx: Context) {
          * Expected range: (0.0 .. 5.0) or whatever your UI slider enforces.
          */
         set(sensitivity) {
-            sharedPref.edit().putFloat(SettingKey.Companion.SENSITIVITY, sensitivity).apply()
+            sharedPref.edit { putFloat(SettingKey.Companion.SENSITIVITY, sensitivity)}
         }
 
     var scrollSensitivity: Float
@@ -124,8 +125,9 @@ class SettingsUtil(ctx: Context) {
          * Save the scroll sensitivity multiplier.
          */
         set(scrollSensitivity) {
-            sharedPref.edit().putFloat(SettingKey.Companion.SCROLL_SENSITIVITY, scrollSensitivity)
-                .apply()
+            sharedPref.edit {
+                putFloat(SettingKey.Companion.SCROLL_SENSITIVITY, scrollSensitivity)
+            }
         }
 
     companion object {

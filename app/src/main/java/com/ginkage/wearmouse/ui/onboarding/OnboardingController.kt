@@ -19,6 +19,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.StringDef
 import com.google.common.base.Preconditions
+import androidx.core.content.edit
 
 /** Stores the "completed" state of various tutorials.  */
 class OnboardingController(ctx: Context) {
@@ -66,11 +67,11 @@ class OnboardingController(ctx: Context) {
     }
 
     fun setComplete(@ScreenKey key: String?) {
-        sharedPref.edit().putBoolean(key, true).apply()
+        sharedPref.edit {putBoolean(key, true)}
     }
 
     private fun reset(@ScreenKey key: String?) {
-        sharedPref.edit().remove(key).apply()
+        sharedPref.edit { remove(key) }
     }
 
     companion object {

@@ -31,6 +31,8 @@ import com.ginkage.wearmouse.R
 import com.ginkage.wearmouse.input.KeyboardInputController
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import androidx.core.view.size
+import androidx.core.view.get
 
 /** Phone-friendly host activity for mouse, touchpad, and keypad modes.  */
 class InputActivity : AppCompatActivity() {
@@ -204,8 +206,8 @@ class InputActivity : AppCompatActivity() {
 
         val menu = toolbar!!.getMenu()
         if (menu != null) {
-            for (i in 0 until menu.size()) {
-                val menuItem = menu.getItem(i)
+            for (i in 0 until menu.size) {
+                val menuItem = menu[i]
                 menuItem.isChecked = matchesItem(menuItem.itemId, mode)
             }
         }
