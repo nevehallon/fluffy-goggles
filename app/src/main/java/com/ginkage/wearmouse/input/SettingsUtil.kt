@@ -85,9 +85,7 @@ class SettingsUtil(ctx: Context) {
     fun getBoolean(@SettingKey key: String?): Boolean {
         // fall back to false if key not present in defaults
         val def: Boolean =
-            (if (defaults.containsKey(key)) defaults.get(
-                key
-            ) else false)!!
+            (if (defaults.containsKey(key)) defaults[key] else false)!!
         return sharedPref.getBoolean(key, def)
     }
 

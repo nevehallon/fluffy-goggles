@@ -192,7 +192,7 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
             .build()
 
         override fun getKeyName(scanCode: Int): String? {
-            return swipeName.get(scanCode)
+            return swipeName[scanCode]
         }
     }
 }

@@ -220,10 +220,10 @@ class KeyboardHelper(dataSender: KeyboardDataSender?) {
      */
     fun sendChar(key: Char) {
         var shift = false
-        var code: Int? = keyMap.get(key)
+        var code: Int? = keyMap[key]
         if (code == null) {
             shift = true
-            code = shiftKeyMap.get(key)
+            code = shiftKeyMap[key]
             if (code == null) {
                 return
             }

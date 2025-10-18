@@ -221,9 +221,9 @@ internal class CalibrationData(context: Context) {
             val count = list.size
             val middle = count / 2
             return (if (count % 2 == 1)
-                list.get(middle)
+                list[middle]
             else
-                (list.get(middle - 1) + list.get(middle)) / 2.0f)
+                (list[middle - 1] + list[middle]) / 2.0f)
         }
     }
 }
