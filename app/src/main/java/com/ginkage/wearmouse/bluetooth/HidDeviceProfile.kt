@@ -20,12 +20,14 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.os.ParcelUuid
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresPermission
 import com.google.common.base.Preconditions
+import com.ginkage.wearmouse.util.getBluetoothAdapter
 
 /**
  * Wrapper for BluetoothHidDevice profile that manages paired HID Host devices.
@@ -43,8 +45,10 @@ class HidDeviceProfile internal constructor() {
         fun onServiceStateChanged(proxy: BluetoothProfile?)
     }
 
-    private val bluetoothAdapter: BluetoothAdapter =
-        Preconditions.checkNotNull(BluetoothAdapter.getDefaultAdapter())
+    // Lazily resolved adapter. We can't access a Context at construction time here,
+    // so obtain the adapter when registerServiceListener(...) is called.
+    private var bluetoothAdapter: BluetoothAdapter? = null
+
     private var serviceStateListener: ServiceStateListener? = null
     private var service: BluetoothHidDevice? = null
 
@@ -88,10 +92,15 @@ class HidDeviceProfile internal constructor() {
      */
     @MainThread
     fun registerServiceListener(ctx: Context, listener: ServiceStateListener?) {
-        var context = ctx
-        context = Preconditions.checkNotNull(context!!).applicationContext
+        var context = Preconditions.checkNotNull(ctx).applicationContext
         serviceStateListener = Preconditions.checkNotNull(listener!!)
-        bluetoothAdapter.getProfileProxy(
+
+        // Resolve and cache the adapter from the provided Context.
+        bluetoothAdapter = Preconditions.checkNotNull(
+            context.getBluetoothAdapter(),
+            "BluetoothAdapter unavailable"
+        )
+        bluetoothAdapter!!.getProfileProxy(
             context, ServiceListener(), BluetoothProfile.HID_DEVICE
         )
     }
@@ -101,7 +110,7 @@ class HidDeviceProfile internal constructor() {
     fun unregisterServiceListener() {
         if (service != null) {
             try {
-                bluetoothAdapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, service)
+                bluetoothAdapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, service)
             } catch (t: Throwable) {
                 Log.w(TAG, "Error cleaning up proxy", t)
             }
@@ -187,7 +196,7 @@ class HidDeviceProfile internal constructor() {
             if (serviceStateListener != null) {
                 serviceStateListener!!.onServiceStateChanged(service)
             } else {
-                bluetoothAdapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, proxy)
+                bluetoothAdapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, proxy)
             }
         }
 

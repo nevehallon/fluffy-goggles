@@ -34,9 +34,10 @@ import com.ginkage.wearmouse.bluetooth.MouseReport.MouseDataSender
 import com.google.common.base.Preconditions
 import javax.annotation.concurrent.GuardedBy
 
+
 /** Central point for enabling the HID SDP record and sending all data.  */
 class HidDataSender
-private constructor(hidDeviceApp: HidDeviceApp?, hidDeviceProfile: HidDeviceProfile?) :
+private constructor(hidDeviceApp: HidDeviceApp, hidDeviceProfile: HidDeviceProfile) :
     MouseDataSender, KeyboardDataSender {
     /** Compound interface that listens to both device and service state changes.  */
     interface ProfileListener
@@ -235,7 +236,7 @@ private constructor(hidDeviceApp: HidDeviceApp?, hidDeviceProfile: HidDeviceProf
                         onAppStatusChanged(false)
                     }
                 } else {
-                    hidDeviceApp?.registerApp(proxy)
+                    hidDeviceApp.registerApp(proxy)
                 }
                 updateDeviceList()
                 for (listener in listeners) {

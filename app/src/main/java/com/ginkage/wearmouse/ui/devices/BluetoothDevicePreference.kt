@@ -31,6 +31,8 @@ import com.ginkage.wearmouse.bluetooth.HidDataSender
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.common.base.Preconditions
+import com.ginkage.wearmouse.util.getBluetoothAdapter
+
 
 /** Preference class representing a single bluetooth device.  */
 internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOTH_CONNECT) constructor(
@@ -141,14 +143,12 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     }
 
     @RequiresPermission(permission.BLUETOOTH_SCAN)
-    private fun stopDiscovery() {
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-        if (adapter != null) {
-            if (adapter.isDiscovering) {
-                adapter.cancelDiscovery()
-            }
-        }
-    }
+		private fun stopDiscovery() {
+			context.getBluetoothAdapter()?.let { adapter ->
+					if (!adapter.isDiscovering) return
+					adapter.cancelDiscovery()
+			}
+		}
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     fun updateName() {

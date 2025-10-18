@@ -40,6 +40,7 @@ import com.ginkage.wearmouse.bluetooth.HidDataSender
 import com.ginkage.wearmouse.bluetooth.HidDataSender.ProfileListener
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile
 import com.google.common.base.Preconditions
+import com.ginkage.wearmouse.util.getBluetoothAdapter
 
 /**
  * Bluetooth device discovery scan for available devices.
@@ -93,10 +94,11 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
         } finally {
             StrictMode.setThreadPolicy(oldPolicy)
         }
+        val ctx = requireContext()
 
-        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
+        bluetoothAdapter = ctx.getBluetoothAdapter()
         hidDataSender = HidDataSender.Companion.getInstance()
-        hidDeviceProfile = hidDataSender!!.register(requireContext(), profileListener)
+        hidDeviceProfile = hidDataSender!!.register(ctx, profileListener)
 
         initiateScanDevices = requirePreference<Preference>(KEY_PREF_BLUETOOTH_SCAN)
         availableDevices = requirePreference<PreferenceCategory>(KEY_PREF_BLUETOOTH_AVAILABLE)
@@ -107,7 +109,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
 
         registerStateReceiver()
 
-        if (requireContext()
+        if (ctx
                 .checkSelfPermission(permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(
@@ -116,7 +118,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
         }
 
         val powerManager =
-            requireContext().getSystemService(PowerManager::class.java)
+            ctx.getSystemService(PowerManager::class.java)
         if (powerManager != null) {
             wakeLock = powerManager.newWakeLock(
                 PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,

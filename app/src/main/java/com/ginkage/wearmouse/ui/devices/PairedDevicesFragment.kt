@@ -36,6 +36,7 @@ import com.ginkage.wearmouse.bluetooth.HidDataSender
 import com.ginkage.wearmouse.bluetooth.HidDataSender.ProfileListener
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile
 import com.ginkage.wearmouse.ui.input.ModeSelectFragment
+import com.ginkage.wearmouse.util.getBluetoothAdapter
 
 /** Paired Bluetooth devices list.  */
 class PairedDevicesFragment : PreferenceFragmentCompat() {
@@ -52,10 +53,10 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
 
     override fun onAttach(context: Context) {
         super.onAttach(context)
-        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
+        bluetoothAdapter = context.getBluetoothAdapter()
         hidDataSender = HidDataSender.Companion.getInstance()
         if (context is PreferenceHost) {
-            preferenceHost = context as PreferenceHost
+            preferenceHost = context
         } else {
             throw IllegalStateException("Parent activity must implement PreferenceHost")
         }

@@ -25,6 +25,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.ginkage.wearmouse.R
+import com.ginkage.wearmouse.util.getBluetoothAdapter
 
 /** Show a spinner animation while the Bluetooth is turning on or off.  */
 class BluetoothStateActivity : AppCompatActivity() {
@@ -46,7 +47,7 @@ class BluetoothStateActivity : AppCompatActivity() {
         registerReceiver(
             bluetoothStateReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
         )
-        checkState(BluetoothAdapter.getDefaultAdapter().state)
+        this.getBluetoothAdapter()?.state?.let { checkState(it) }
     }
 
     override fun onDestroy() {
