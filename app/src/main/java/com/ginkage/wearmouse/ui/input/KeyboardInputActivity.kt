@@ -109,8 +109,11 @@ class KeyboardInputActivity : AppCompatActivity() {
 
     private fun requestFocusForInput() {
         captureView.requestFocus()
-        val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
-        imm?.showSoftInput(captureView, InputMethodManager.SHOW_IMPLICIT)
+        // Post the keyboard show request to the view's message queue
+        captureView.post {
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.showSoftInput(captureView, InputMethodManager.SHOW_IMPLICIT)
+        }
     }
 
     private fun showNotConnectedMessage() {

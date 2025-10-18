@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import android.text.InputType
+import android.text.InputType.*
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -51,7 +52,7 @@ class KeyboardCaptureView @JvmOverloads constructor(
 
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
         outAttrs.imeOptions = outAttrs.imeOptions or EditorInfo.IME_FLAG_NO_EXTRACT_UI
-    outAttrs.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        outAttrs.inputType = TYPE_CLASS_TEXT or TYPE_TEXT_FLAG_MULTI_LINE
         return CaptureInputConnection()
     }
 
