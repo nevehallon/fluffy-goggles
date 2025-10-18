@@ -102,7 +102,7 @@ class KeyboardInputController(ui: Ui?) {
      * that was invoked
      * in response to the Intent returned by `getInputIntent`.
      */
-    fun onActivityResult(@Suppress("UNUSED_PARAMETER") data: Intent?) {
+    fun onActivityResult(data: Intent?) {
         // No text is returned; input is streamed live via HID.
     }
 }

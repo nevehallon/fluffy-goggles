@@ -63,8 +63,8 @@ class MouseController(context: Context, ui: Ui?) {
 
     private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
     private val settings: SettingsUtil = SettingsUtil(context)
-    private val hidDataSender: HidDataSender
-    private val sensorListener: MouseSensorListener
+    private val hidDataSender: HidDataSender = HidDataSender.Companion.getInstance()
+    private val sensorListener: MouseSensorListener = MouseSensorListener(hidDataSender)
     private val connection: SensorServiceConnection
 
     /**
@@ -72,8 +72,6 @@ class MouseController(context: Context, ui: Ui?) {
      * @param ui      Callback for receiving the UI updates.
      */
     init {
-        this.hidDataSender = HidDataSender.Companion.getInstance()
-        this.sensorListener = MouseSensorListener(hidDataSender)
         this.connection =
             SensorServiceConnection(context) { service: SensorService? ->
                 this.onServiceConnected(

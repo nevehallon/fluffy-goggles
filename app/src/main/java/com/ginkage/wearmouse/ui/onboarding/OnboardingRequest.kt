@@ -31,11 +31,7 @@ class OnboardingRequest(activity: Activity, @ScreenKey key: String?) {
     private val controller: OnboardingController = OnboardingController(activity)
 
     @ScreenKey
-    private val key: String
-
-    init {
-        this.key = Preconditions.checkNotNull<String>(key)
-    }
+    private val key: String = Preconditions.checkNotNull<String>(key)
 
     val isComplete: Boolean
         /**

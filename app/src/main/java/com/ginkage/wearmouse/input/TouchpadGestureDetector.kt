@@ -60,6 +60,7 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
         private var inRightClick = false
 
         init {
+            //noinspection UsePropertyAccessSyntax
             gestureDetector.setIsLongpressEnabled(false)
 
             val configuration = ViewConfiguration.get(context)

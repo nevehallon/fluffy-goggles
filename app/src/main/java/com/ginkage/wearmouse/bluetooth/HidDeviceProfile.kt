@@ -20,14 +20,13 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
 import android.bluetooth.BluetoothProfile
-import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.os.ParcelUuid
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresPermission
-import com.google.common.base.Preconditions
 import com.ginkage.wearmouse.util.getBluetoothAdapter
+import com.google.common.base.Preconditions
 
 /**
  * Wrapper for BluetoothHidDevice profile that manages paired HID Host devices.
@@ -92,7 +91,7 @@ class HidDeviceProfile internal constructor() {
      */
     @MainThread
     fun registerServiceListener(ctx: Context, listener: ServiceStateListener?) {
-        var context = Preconditions.checkNotNull(ctx).applicationContext
+        val context = Preconditions.checkNotNull(ctx).applicationContext
         serviceStateListener = Preconditions.checkNotNull(listener!!)
 
         // Resolve and cache the adapter from the provided Context.

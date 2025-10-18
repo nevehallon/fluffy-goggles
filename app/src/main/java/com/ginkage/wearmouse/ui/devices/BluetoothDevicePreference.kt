@@ -16,7 +16,6 @@
 package com.ginkage.wearmouse.ui.devices
 
 import android.Manifest.permission
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothProfile
@@ -29,9 +28,9 @@ import androidx.preference.Preference
 import com.ginkage.wearmouse.R
 import com.ginkage.wearmouse.bluetooth.HidDataSender
 import com.ginkage.wearmouse.bluetooth.HidDeviceProfile
+import com.ginkage.wearmouse.util.getBluetoothAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.common.base.Preconditions
-import com.ginkage.wearmouse.util.getBluetoothAdapter
 
 
 /** Preference class representing a single bluetooth device.  */
