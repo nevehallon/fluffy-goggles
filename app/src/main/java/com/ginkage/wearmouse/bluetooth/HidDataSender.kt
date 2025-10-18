@@ -31,6 +31,8 @@ import androidx.annotation.WorkerThread
 import com.ginkage.wearmouse.bluetooth.HidDeviceApp.DeviceStateListener
 import com.ginkage.wearmouse.bluetooth.KeyboardReport.KeyboardDataSender
 import com.ginkage.wearmouse.bluetooth.MouseReport.MouseDataSender
+import com.ginkage.wearmouse.input.SettingsUtil
+import com.ginkage.wearmouse.input.SettingsUtil.SettingKey
 import com.google.common.base.Preconditions
 import javax.annotation.concurrent.GuardedBy
 
@@ -86,6 +88,9 @@ private constructor(hidDeviceApp: HidDeviceApp, hidDeviceProfile: HidDeviceProfi
     @GuardedBy("lock")
     private var isAppRegistered = false
 
+    @Volatile
+    private var descriptorVariant: HidDescriptorVariant = HidDescriptorVariant.STANDARD
+
     /**
      * Ensure that the HID Device SDP record is registered and start listening for
      * the profile proxy
@@ -109,6 +114,11 @@ private constructor(hidDeviceApp: HidDeviceApp, hidDeviceProfile: HidDeviceProfi
             }
 
             context = Preconditions.checkNotNull(context).applicationContext
+            descriptorVariant = if (SettingsUtil(context).getBoolean(SettingKey.MAC_TRACKPAD_MODE)) {
+                HidDescriptorVariant.MAC_DIGITIZER
+            } else {
+                HidDescriptorVariant.STANDARD
+            }
             hidDeviceProfile.registerServiceListener(context, profileListener)
             hidDeviceApp.registerDeviceListener(profileListener)
             context.registerReceiver(
@@ -195,22 +205,23 @@ private constructor(hidDeviceApp: HidDeviceApp, hidDeviceProfile: HidDeviceProfi
         }
     }
 
-    @RequiresPermission(permission.BLUETOOTH_CONNECT)
-    @WorkerThread
-    override fun sendMouse(
-        left: Boolean,
-        right: Boolean,
-        middle: Boolean,
-        dX: Int,
-        dY: Int,
-        dWheel: Int
-    ) {
-        synchronized(lock) {
-            if (isHIDConnected) {
-                hidDeviceApp.sendMouse(left, right, middle, dX, dY, dWheel)
-            }
-        }
-    }
+		@RequiresPermission(permission.BLUETOOTH_CONNECT)
+		@WorkerThread
+		override fun sendMouse(
+				left: Boolean,
+				right: Boolean,
+				middle: Boolean,
+				dX: Int,
+				dY: Int,
+				dWheel: Int,
+				dHWheel: Int
+		) {
+				synchronized(lock) {
+						if (isHIDConnected) {
+								hidDeviceApp.sendMouse(left, right, middle, dX, dY, dWheel, dHWheel)
+						}
+				}
+		}
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     @WorkerThread
@@ -236,7 +247,7 @@ private constructor(hidDeviceApp: HidDeviceApp, hidDeviceProfile: HidDeviceProfi
                         onAppStatusChanged(false)
                     }
                 } else {
-                    hidDeviceApp.registerApp(proxy)
+                    hidDeviceApp.registerApp(proxy, descriptorVariant)
                 }
                 updateDeviceList()
                 for (listener in listeners) {

@@ -30,7 +30,7 @@ class SettingsUtil(ctx: Context) {
      */
     @Retention(AnnotationRetention.SOURCE)
     @StringDef(
-        value = [SettingKey.Companion.CALIBRATION, SettingKey.Companion.MOUSE_HAND, SettingKey.Companion.CURSOR_8_WAY, SettingKey.Companion.REDUCED_RATE, SettingKey.Companion.STABILIZE, SettingKey.Companion.STAY_CONNECTED, SettingKey.Companion.SENSITIVITY, SettingKey.Companion.SCROLL_SENSITIVITY
+        value = [SettingKey.Companion.CALIBRATION, SettingKey.Companion.MOUSE_HAND, SettingKey.Companion.CURSOR_8_WAY, SettingKey.Companion.REDUCED_RATE, SettingKey.Companion.STABILIZE, SettingKey.Companion.STAY_CONNECTED, SettingKey.Companion.SENSITIVITY, SettingKey.Companion.SCROLL_SENSITIVITY, SettingKey.Companion.MAC_TRACKPAD_MODE
         ]
     )
     annotation class SettingKey {
@@ -43,6 +43,7 @@ class SettingsUtil(ctx: Context) {
             const val STAY_CONNECTED: String = "pref_settingStayConnected"
             const val SENSITIVITY: String = "pref_settingSensitivity"
             const val SCROLL_SENSITIVITY: String = "pref_settingScrollSensitivity"
+            const val MAC_TRACKPAD_MODE: String = "pref_settingMacTrackpad"
         }
     }
 
@@ -138,6 +139,7 @@ class SettingsUtil(ctx: Context) {
                 .put(SettingKey.Companion.REDUCED_RATE, false)
                 .put(SettingKey.Companion.STABILIZE, false)
                 .put(SettingKey.Companion.STAY_CONNECTED, false)
+                .put(SettingKey.Companion.MAC_TRACKPAD_MODE, false)
                 .build()
     }
 }

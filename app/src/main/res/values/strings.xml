@@ -186,6 +186,11 @@
 	<!-- Description of the preference for keeping the device connection in the background -->
 	<string name="pref_settingStayConnected_summary">Keep device connection active while the app is
 		minimized</string>
+	<!-- Name of the preference for enabling macOS trackpad descriptor -->
+	<string name="pref_settingMacTrackpad">Enable macOS trackpad mode</string>
+	<!-- Description of the preference for enabling macOS trackpad descriptor -->
+	<string name="pref_settingMacTrackpad_summary">Advertise a HID Digitizer report for macOS hosts
+		(reconnect required)</string>
 	<!-- Name of the preference that allows you to go through all tutorials once again -->
 	<string name="pref_settingReplayTutorials">Repeat all tutorials</string>
 	<!-- Description of the preference that allows you to go through all tutorials once again -->

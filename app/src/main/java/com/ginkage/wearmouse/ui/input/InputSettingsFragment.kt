@@ -68,6 +68,7 @@ class InputSettingsFragment : PreferenceFragmentCompat() {
         initBooleanPref(SettingKey.Companion.CURSOR_8_WAY)
         initBooleanPref(SettingKey.Companion.REDUCED_RATE)
         initBooleanPref(SettingKey.Companion.STAY_CONNECTED)
+    initBooleanPref(SettingKey.Companion.MAC_TRACKPAD_MODE)
 
         initSensitivityPref()
         initScrollSensitivityPref()

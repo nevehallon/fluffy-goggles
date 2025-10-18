@@ -42,6 +42,11 @@
 		android:title="@string/pref_settingStayConnected"
 		android:summary="@string/pref_settingStayConnected_summary"
 		android:persistent="false" />
+	<androidx.preference.SwitchPreferenceCompat
+		android:key="pref_settingMacTrackpad"
+		android:title="@string/pref_settingMacTrackpad"
+		android:summary="@string/pref_settingMacTrackpad_summary"
+		android:persistent="false" />
 
 	<!-- Sensitivity slider: 0 .. 250 maps to 0.00 .. 5.00 multiplier -->
 	<androidx.preference.SeekBarPreference

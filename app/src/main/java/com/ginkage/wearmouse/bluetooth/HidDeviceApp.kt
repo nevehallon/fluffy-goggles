@@ -57,11 +57,13 @@ class HidDeviceApp
     private val mouseReport = MouseReport()
     private val keyboardReport = KeyboardReport()
     private val batteryReport = BatteryReport()
+    private val touchpadReport = TouchpadReport()
     private val mainThreadHandler = Handler(Looper.getMainLooper())
 
     private var device: BluetoothDevice? = null
     private var deviceStateListener: DeviceStateListener? = null
     private var lastReportZero = false
+    private var descriptorVariant: HidDescriptorVariant = HidDescriptorVariant.STANDARD
 
     /** Callback to receive the HID Device's SDP record state.  */
     private val callback: BluetoothHidDevice.Callback = object : BluetoothHidDevice.Callback() {
@@ -118,11 +120,16 @@ class HidDeviceApp
      */
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     @MainThread
-    fun registerApp(inputHost: BluetoothProfile?) {
+    fun registerApp(
+        inputHost: BluetoothProfile?,
+    descriptorVariant: HidDescriptorVariant
+    ) {
         this.inputHost =
             Preconditions.checkNotNull((inputHost as BluetoothHidDevice?)!!)
+        this.descriptorVariant = descriptorVariant
+        touchpadReport.reset()
         this.inputHost!!.registerApp(
-            Constants.SDP_RECORD,
+            Constants.sdpRecord(descriptorVariant),
             null,
             Constants.QOS_OUT,
             { obj: Runnable? -> obj!!.run() },
@@ -166,37 +173,38 @@ class HidDeviceApp
         this.device = device
     }
 
-    @RequiresPermission(permission.BLUETOOTH_CONNECT)
-    @WorkerThread
-    override fun sendMouse(
-        left: Boolean,
-        right: Boolean,
-        middle: Boolean,
-        dX: Int,
-        dY: Int,
-        dWheel: Int
-    ) {
-        // Store the current values in case the host will try to read them with a
-        // GET_REPORT call.
-        val report = mouseReport.setValue(left, right, middle, dX, dY, dWheel)
-        if (inputHost != null && device != null) {
-            // Check if there is any data to send at all. Save power by skipping zero
-            // reports.
-            var isZeroReport = true
-            for (b in report) {
-                if (b.toInt() != 0) {
-                    isZeroReport = false
-                    break
-                }
-            }
+		@RequiresPermission(permission.BLUETOOTH_CONNECT)
+		@WorkerThread
+		override fun sendMouse(
+				left: Boolean,
+				right: Boolean,
+				middle: Boolean,
+				dX: Int,
+				dY: Int,
+				dWheel: Int,
+				dHWheel: Int
+		) {
+				// Store the current values in case the host will try to read them with a
+				// GET_REPORT call.
+				val report = mouseReport.setValue(left, right, middle, dX, dY, dWheel, dHWheel)
+				if (inputHost != null && device != null) {
+						// Check if there is any data to send at all. Save power by skipping zero
+						// reports.
+						var isZeroReport = true
+						for (b in report) {
+								if (b.toInt() != 0) {
+										isZeroReport = false
+										break
+								}
+						}
 
-            // Allow sending one zero report to release the buttons, but no more than that.
-            if (!isZeroReport || !lastReportZero) {
-                inputHost!!.sendReport(device, Constants.ID_MOUSE.toInt(), report)
-            }
-            lastReportZero = isZeroReport
-        }
-    }
+						// Allow sending one zero report to release the buttons, but no more than that.
+						if (!isZeroReport || !lastReportZero) {
+								inputHost!!.sendReport(device, Constants.ID_MOUSE.toInt(), report)
+						}
+						lastReportZero = isZeroReport
+				}
+		}
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     @WorkerThread
@@ -243,7 +251,7 @@ class HidDeviceApp
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     @BinderThread
     private fun replyReport(device: BluetoothDevice?, type: Byte, id: Byte): Boolean {
-        val report = getReport(id)
+        val report = getReport(type, id)
         if (report == null) {
             return false
         }
@@ -255,13 +263,24 @@ class HidDeviceApp
     }
 
     @BinderThread
-    private fun getReport(id: Byte): ByteArray? {
+    private fun getReport(type: Byte, id: Byte): ByteArray? {
         when (id) {
             Constants.ID_KEYBOARD -> return keyboardReport.report
 
             Constants.ID_MOUSE -> return mouseReport.report
 
             Constants.ID_BATTERY -> return batteryReport.report
+
+            Constants.ID_TOUCHPAD -> {
+                if (descriptorVariant != HidDescriptorVariant.MAC_DIGITIZER) {
+                    return null
+                }
+                return when (type) {
+                    BluetoothHidDevice.REPORT_TYPE_INPUT -> touchpadReport.inputReport
+                    BluetoothHidDevice.REPORT_TYPE_FEATURE -> touchpadReport.featureReport
+                    else -> null
+                }
+            }
 
             else -> {}
         }
