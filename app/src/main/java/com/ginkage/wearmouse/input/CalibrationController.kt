@@ -71,9 +71,7 @@ class CalibrationController(context: Context, ui: Ui?) {
 
     fun stopCalibration() {
         val service = connection.service
-        if (service != null) {
-            service.stopInput()
-        }
+        service?.stopInput()
         scheduledCalibration = false
     }
 }

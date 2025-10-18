@@ -130,9 +130,7 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
         super.onResume()
         controller!!.onResume()
         val view = getView()
-        if (view != null) {
-            view.requestFocus()
-        }
+        view?.requestFocus()
     }
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)

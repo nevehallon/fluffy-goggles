@@ -272,9 +272,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 .setPositiveButton(
                     R.string.bluetooth_pairing_accept,
                     DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device != null) {
-                            device.setPairingConfirmation(true)
-                        }
+                        device?.setPairingConfirmation(true)
                     })
                 .setNegativeButton(
                     R.string.bluetooth_pairing_reject,
@@ -293,9 +291,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 .setPositiveButton(
                     R.string.bluetooth_pairing_accept,
                     DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device != null) {
-                            device.setPairingConfirmation(true)
-                        }
+                        device?.setPairingConfirmation(true)
                     })
                 .setNegativeButton(
                     R.string.bluetooth_pairing_reject,
@@ -370,9 +366,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 .setPositiveButton(
                     R.string.bluetooth_pairing_accept,
                     DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device != null) {
-                            device.setPairingConfirmation(true)
-                        }
+                        device?.setPairingConfirmation(true)
                     })
                 .setNegativeButton(
                     R.string.bluetooth_pairing_reject,

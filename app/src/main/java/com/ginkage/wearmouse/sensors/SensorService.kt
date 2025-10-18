@@ -134,9 +134,7 @@ class SensorService : Service() {
             || !sensorManager!!.registerListener(sensorEventListener, sensorGyroscope, 10000)
         ) {
             Log.e(TAG, "Failed to register listener for Gyroscope: " + sensorGyroscope)
-            if (listener != null) {
-                listener.onCalibrationComplete(false)
-            }
+            listener?.onCalibrationComplete(false)
             return
         }
 

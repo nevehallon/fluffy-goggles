@@ -56,7 +56,7 @@ internal object BluetoothUtils {
     fun removeBond(device: BluetoothDevice?): Boolean {
         if (methodRemoveBond != null) {
             try {
-                return (methodRemoveBond?.invoke(device) as Boolean?)!!
+                return (methodRemoveBond.invoke(device) as Boolean?)!!
             } catch (e: Exception) {
                 Log.e(TAG, "Error invoking removeBond", e)
             }
@@ -82,14 +82,9 @@ internal object BluetoothUtils {
      * and complete its discovery process.
      */
     fun setScanMode(adapter: BluetoothAdapter?, mode: Int, duration: Int): Boolean {
-        Log.i(
-            TAG,
-            "Programmatic scan mode changes are not supported on API " + Build.VERSION.SDK_INT
-        )
-        return false
         if (methodSetScanMode != null) {
             try {
-                return (methodSetScanMode?.invoke(
+                return (methodSetScanMode.invoke(
                     adapter,
                     mode,
                     duration

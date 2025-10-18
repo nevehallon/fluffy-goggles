@@ -321,8 +321,8 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
         private val CURSOR_SPEED = 1024.0 / (Math.PI / 4)
         private const val STABILIZE_BIAS = 16.0
 
-        private fun clamp(`_val`: Double): Double {
-            var `val` = `_val`
+        private fun clamp(v: Double): Double {
+            var `val` = v
             while (`val` <= -Math.PI) {
                 `val` += 2 * Math.PI
             }

@@ -385,9 +385,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
 
                 BluetoothDevice.ACTION_NAME_CHANGED -> if (device != null) {
                     val pref = findDevicePreference(device)
-                    if (pref != null) {
-                        pref.updateName()
-                    }
+                    pref?.updateName()
                 }
 
                 else -> {}

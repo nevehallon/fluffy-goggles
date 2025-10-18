@@ -66,9 +66,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
         super.onResume()
         updateBluetoothStateAndDevices()
         val view = getView()
-        if (view != null) {
-            view.requestFocus()
-        }
+        view?.requestFocus()
     }
 
     override fun onPause() {
@@ -253,9 +251,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
             if (proxy != null) {
                 for (device in bluetoothAdapter!!.bondedDevices) {
                     val pref = findDevicePreference(device)
-                    if (pref != null) {
-                        pref.updateProfileConnectionState()
-                    }
+                    pref?.updateProfileConnectionState()
                 }
             }
         }
@@ -306,9 +302,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
 
                 BluetoothDevice.ACTION_NAME_CHANGED -> {
                     val pref = findDevicePreference(device!!)
-                    if (pref != null) {
-                        pref.updateName()
-                    }
+                    pref?.updateName()
                 }
 
                 else -> {}
@@ -339,10 +333,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
      */
     private fun findDevicePreference(device: BluetoothDevice): BluetoothDevicePreference? {
         val preference = findPreference<Preference?>(device.address)
-        return if (preference is BluetoothDevicePreference)
-            preference
-        else
-            null
+        return preference as? BluetoothDevicePreference
     }
 
     /**

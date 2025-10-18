@@ -68,11 +68,11 @@ android {
         }
     }
 
-		kotlin {
-			compilerOptions {
-				jvmTarget = JvmTarget.JVM_17
-			}
-		}
+    kotlin {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_17
+        }
+    }
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17
     }
