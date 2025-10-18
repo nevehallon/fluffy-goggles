@@ -37,12 +37,12 @@ class CalibrationController(context: Context, ui: Ui?) {
      */
     init {
         this.connection = SensorServiceConnection(
-            Preconditions.checkNotNull(context),
-            ConnectionListener { service: SensorService? ->
-                if (scheduledCalibration) {
-                    service!!.startCalibration(this.ui)
-                }
-            })
+            Preconditions.checkNotNull(context)
+        ) { service: SensorService? ->
+            if (scheduledCalibration) {
+                service!!.startCalibration(this.ui)
+            }
+        }
     }
 
     /** Should be called in the Activity's (or Fragment's) onCreate() method.  */

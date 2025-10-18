@@ -43,7 +43,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
     private var hidDeviceProfile: HidDeviceProfile? = null
     private var hidDataSender: HidDataSender? = null
 
-    private val bondedDevices: MutableList<Preference> = ArrayList<Preference>()
+    private val bondedDevices: MutableList<Preference> = ArrayList()
 
     private var scanReceiverRegistered = false
     private var stateReceiverRegistered = false

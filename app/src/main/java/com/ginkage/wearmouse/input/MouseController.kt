@@ -78,11 +78,11 @@ class MouseController(context: Context, ui: Ui?) {
         this.hidDataSender = HidDataSender.Companion.getInstance()
         this.sensorListener = MouseSensorListener(hidDataSender)
         this.connection =
-            SensorServiceConnection(context, ConnectionListener { service: SensorService? ->
+            SensorServiceConnection(context) { service: SensorService? ->
                 this.onServiceConnected(
                     service!!
                 )
-            })
+            }
     }
 
     /**

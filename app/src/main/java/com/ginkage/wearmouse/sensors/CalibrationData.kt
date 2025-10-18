@@ -101,9 +101,9 @@ internal class CalibrationData(context: Context) {
         median.reset()
         sigma.reset()
         delta.reset()
-        xData = ArrayList<Float>()
-        yData = ArrayList<Float>()
-        zData = ArrayList<Float>()
+        xData = ArrayList()
+        yData = ArrayList()
+        zData = ArrayList()
         storeData()
     }
 

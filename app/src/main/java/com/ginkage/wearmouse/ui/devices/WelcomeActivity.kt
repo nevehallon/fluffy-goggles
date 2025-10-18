@@ -75,7 +75,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                     BluetoothDevice.ERROR
                 )
                 abortBroadcast()
-                runOnUiThread(Runnable { showPairingRequestDialog(device, variant, passkey) })
+                runOnUiThread { showPairingRequestDialog(device, variant, passkey) }
             } else if (BluetoothDevice.ACTION_BOND_STATE_CHANGED == action) {
                 val device =
                     intent.getParcelableExtra<BluetoothDevice?>(BluetoothDevice.EXTRA_DEVICE)
@@ -86,7 +86,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                     && (state == BluetoothDevice.BOND_BONDED
                             || state == BluetoothDevice.BOND_NONE)
                 ) {
-                    runOnUiThread(Runnable { dismissPairingDialog() })
+                    runOnUiThread { dismissPairingDialog() }
                 }
             }
         }
@@ -99,23 +99,22 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
 
         val toolbar = findViewById<Toolbar>(R.id.welcome_toolbar)
         setSupportActionBar(toolbar)
-        toolbar.setNavigationOnClickListener(View.OnClickListener { _: View? ->
+        toolbar.setNavigationOnClickListener { _: View? ->
             onBackPressedDispatcher.onBackPressed()
-        })
+        }
         if (supportActionBar != null) {
             supportActionBar!!.setDisplayHomeAsUpEnabled(false)
         }
 
         supportFragmentManager
-            .addOnBackStackChangedListener(
-                FragmentManager.OnBackStackChangedListener {
-                    if (supportActionBar != null) {
-                        val hasBackStack = supportFragmentManager.backStackEntryCount > 0
-                        supportActionBar!!.setDisplayHomeAsUpEnabled(hasBackStack)
-                    }
-                })
+            .addOnBackStackChangedListener {
+                if (supportActionBar != null) {
+                    val hasBackStack = supportFragmentManager.backStackEntryCount > 0
+                    supportActionBar!!.setDisplayHomeAsUpEnabled(hasBackStack)
+                }
+            }
 
-        val missingPermissions: MutableList<String?> = ArrayList<String?>()
+        val missingPermissions: MutableList<String?> = ArrayList()
         for (permission in REQUIRED_PERMISSIONS) {
             if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                 missingPermissions.add(permission)
@@ -150,7 +149,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 maybeStartOnboarding()
             } else {
                 Snackbar.make(
-                    findViewById<View?>(R.id.welcome_container),
+                    findViewById(R.id.welcome_container),
                     R.string.pref_bluetooth_unavailable,
                     Snackbar.LENGTH_LONG
                 )
@@ -270,18 +269,18 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 )
             )
                 .setPositiveButton(
-                    R.string.bluetooth_pairing_accept,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        device?.setPairingConfirmation(true)
-                    })
+                    R.string.bluetooth_pairing_accept
+                ) { _: DialogInterface?, _: Int ->
+                    device?.setPairingConfirmation(true)
+                }
                 .setNegativeButton(
-                    R.string.bluetooth_pairing_reject,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device != null) {
-                            device.setPairingConfirmation(false)
-                            BluetoothUtils.cancelBondProcess(device)
-                        }
-                    })
+                    R.string.bluetooth_pairing_reject
+                ) { _: DialogInterface?, _: Int ->
+                    if (device != null) {
+                        device.setPairingConfirmation(false)
+                        BluetoothUtils.cancelBondProcess(device)
+                    }
+                }
         } else if (pairingVariant == VARIANT_CONSENT) {
             builder.setMessage(
                 getString(
@@ -289,18 +288,18 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 )
             )
                 .setPositiveButton(
-                    R.string.bluetooth_pairing_accept,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        device?.setPairingConfirmation(true)
-                    })
+                    R.string.bluetooth_pairing_accept
+                ) { _: DialogInterface?, _: Int ->
+                    device?.setPairingConfirmation(true)
+                }
                 .setNegativeButton(
-                    R.string.bluetooth_pairing_reject,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device != null) {
-                            device.setPairingConfirmation(false)
-                            BluetoothUtils.cancelBondProcess(device)
-                        }
-                    })
+                    R.string.bluetooth_pairing_reject
+                ) { _: DialogInterface?, _: Int ->
+                    if (device != null) {
+                        device.setPairingConfirmation(false)
+                        BluetoothUtils.cancelBondProcess(device)
+                    }
+                }
         } else if (pairingVariant == VARIANT_DISPLAY_PASSKEY
             || pairingVariant == VARIANT_DISPLAY_PIN
         ) {
@@ -313,8 +312,8 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 )
             )
                 .setPositiveButton(
-                    R.string.bluetooth_pairing_ok,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int -> })
+                    R.string.bluetooth_pairing_ok
+                ) { _: DialogInterface?, _: Int -> }
         } else if (pairingVariant == VARIANT_PASSKEY || pairingVariant == VARIANT_PIN || pairingVariant == VARIANT_PIN_16_DIGITS) {
             val inputLayout = TextInputLayout(this)
             inputLayout.hint = getString(R.string.bluetooth_pairing_enter_pin, deviceLabel)
@@ -351,12 +350,12 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                         }
                     })
                 .setNegativeButton(
-                    R.string.bluetooth_pairing_reject,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device != null) {
-                            BluetoothUtils.cancelBondProcess(device)
-                        }
-                    })
+                    R.string.bluetooth_pairing_reject
+                ) { _: DialogInterface?, _: Int ->
+                    if (device != null) {
+                        BluetoothUtils.cancelBondProcess(device)
+                    }
+                }
         } else {
             builder.setMessage(
                 getString(
@@ -364,26 +363,25 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
                 )
             )
                 .setPositiveButton(
-                    R.string.bluetooth_pairing_accept,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        device?.setPairingConfirmation(true)
-                    })
+                    R.string.bluetooth_pairing_accept
+                ) { _: DialogInterface?, _: Int ->
+                    device?.setPairingConfirmation(true)
+                }
                 .setNegativeButton(
-                    R.string.bluetooth_pairing_reject,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device != null) {
-                            device.setPairingConfirmation(false)
-                            BluetoothUtils.cancelBondProcess(device)
-                        }
-                    })
+                    R.string.bluetooth_pairing_reject
+                ) { _: DialogInterface?, _: Int ->
+                    if (device != null) {
+                        device.setPairingConfirmation(false)
+                        BluetoothUtils.cancelBondProcess(device)
+                    }
+                }
         }
 
         val dialog = builder.create()
-        dialog.setOnDismissListener(
-            DialogInterface.OnDismissListener { _: DialogInterface? ->
-                pairingDialog = null
-                pendingPairingDevice = null
-            })
+        dialog.setOnDismissListener { _: DialogInterface? ->
+            pairingDialog = null
+            pendingPairingDevice = null
+        }
         pairingDialog = dialog
         pairingDialog!!.show()
     }

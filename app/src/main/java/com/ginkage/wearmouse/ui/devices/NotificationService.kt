@@ -25,7 +25,6 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothProfile
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.os.Build
 import android.os.IBinder
 import android.text.TextUtils
 import androidx.annotation.RequiresPermission
@@ -88,7 +87,7 @@ class NotificationService : Service() {
         hidDataSender!!.register(this, profileListener)
 
         notificationManager =
-            getSystemService<NotificationManager?>(NotificationManager::class.java)
+            getSystemService(NotificationManager::class.java)
         if (notificationManager != null) {
             notificationManager!!.createNotificationChannel(notificationChannel)
         }

@@ -53,11 +53,11 @@ class AboutFragment : Fragment() {
         message.text = versionInfo
 
         val license = root.findViewById<Button>(R.id.license)
-        license.setOnClickListener(View.OnClickListener { v: View? ->
+        license.setOnClickListener { v: View? ->
             createLicenseDialog(
                 requireContext()
             )
-        })
+        }
 
         return root
     }

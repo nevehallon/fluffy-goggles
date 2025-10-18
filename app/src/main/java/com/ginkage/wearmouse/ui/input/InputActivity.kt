@@ -57,17 +57,17 @@ class InputActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_input)
 
-        toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
-        toolbar!!.setOnMenuItemClickListener(Toolbar.OnMenuItemClickListener { item: MenuItem? ->
+        toolbar!!.setOnMenuItemClickListener { item: MenuItem? ->
             this.onMenuItemClick(
                 item!!
             )
-        })
+        }
 
-        keyboardFab = findViewById<ExtendedFloatingActionButton>(R.id.keyboard_fab)
+        keyboardFab = findViewById(R.id.keyboard_fab)
 
-        keyboardController = KeyboardInputController(KeyboardInputController.Ui { this.finish() })
+        keyboardController = KeyboardInputController { this.finish() }
         keyboardController!!.onCreate(this)
 
         val intent = getIntent()
@@ -140,13 +140,12 @@ class InputActivity : AppCompatActivity() {
             keyboardFab!!.alpha = 0.4f
             return
         }
-        keyboardFab!!.setOnClickListener(
-            View.OnClickListener { v: View? ->
-                startActivityForResult(
-                    keyboardIntent,
-                    INPUT_REQUEST_CODE
-                )
-            })
+        keyboardFab!!.setOnClickListener { v: View? ->
+            startActivityForResult(
+                keyboardIntent,
+                INPUT_REQUEST_CODE
+            )
+        }
     }
 
     private fun onMenuItemClick(item: MenuItem): Boolean {

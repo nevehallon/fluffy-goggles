@@ -51,9 +51,9 @@ class OnboardingActivity : Activity() {
         title.setText(resources.titleResId)
         message.setText(resources.messageResId)
 
-        findViewById<View?>(R.id.roundbutton_image).setOnClickListener(View.OnClickListener { _: View? ->
+        findViewById<View?>(R.id.roundbutton_image).setOnClickListener { _: View? ->
             this.onClick()
-        })
+        }
     }
 
     override fun onResume() {

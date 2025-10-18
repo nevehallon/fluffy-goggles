@@ -60,7 +60,7 @@ class TouchpadController(ui: Ui?) {
 
     private val ui: Ui
     private val hidDataSender: HidDataSender
-    private val pendingEvents: MutableList<ButtonEvent> = ArrayList<ButtonEvent>()
+    private val pendingEvents: MutableList<ButtonEvent> = ArrayList()
 
     private var dX = 0f
     private var dY = 0f
@@ -99,7 +99,7 @@ class TouchpadController(ui: Ui?) {
                 (if (reducedRate) DATA_RATE_LOW_US else DATA_RATE_HIGH_US).toLong()
             executor = ScheduledThreadPoolExecutor(1)
             scheduledFuture = executor!!.scheduleWithFixedDelay(
-                Runnable { this.sendData() }, 0, samplingPeriodUs, TimeUnit.MICROSECONDS
+                { this.sendData() }, 0, samplingPeriodUs, TimeUnit.MICROSECONDS
             )
         }
 

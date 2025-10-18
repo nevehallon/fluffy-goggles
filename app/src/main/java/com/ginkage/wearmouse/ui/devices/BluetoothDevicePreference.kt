@@ -86,35 +86,35 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
             || connectionState == BluetoothProfile.STATE_CONNECTING
         ) {
             builder.setPositiveButton(
-                R.string.pref_bluetooth_disconnect,
-                DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int ->
-                    hidDataSender.requestConnect(null)
-                })
+                R.string.pref_bluetooth_disconnect
+            ) { dialog: DialogInterface?, which: Int ->
+                hidDataSender.requestConnect(null)
+            }
         } else {
             builder.setPositiveButton(
-                R.string.pref_bluetooth_connect,
-                DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int ->
-                    hidDataSender.requestConnect(device)
-                })
+                R.string.pref_bluetooth_connect
+            ) { dialog: DialogInterface?, which: Int ->
+                hidDataSender.requestConnect(device)
+            }
         }
 
         if (connectionState == BluetoothProfile.STATE_CONNECTED) {
             builder.setNeutralButton(
-                R.string.pref_bluetooth_select,
-                DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int ->
-                    hidDataSender.requestConnect(device)
-                })
+                R.string.pref_bluetooth_select
+            ) { dialog: DialogInterface?, which: Int ->
+                hidDataSender.requestConnect(device)
+            }
         } else if (device.bluetoothClass != null
             && device.bluetoothClass.majorDeviceClass != BluetoothClass.Device.Major.PHONE
         ) {
             builder.setNeutralButton(
-                R.string.pref_bluetooth_forget,
-                DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int -> requestUnpair() })
+                R.string.pref_bluetooth_forget
+            ) { dialog: DialogInterface?, which: Int -> requestUnpair() }
         }
 
         builder.setNegativeButton(
-            android.R.string.cancel,
-            DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int -> dialog!!.dismiss() })
+            android.R.string.cancel
+        ) { dialog: DialogInterface?, which: Int -> dialog!!.dismiss() }
         builder.show()
     }
 
@@ -130,15 +130,15 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
                 .setTitle(R.string.pref_bluetooth_unpair)
                 .setMessage(device.name)
                 .setPositiveButton(
-                    android.R.string.ok,
-                    DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int ->
-                        if (!BluetoothUtils.removeBond(device)) {
-                            Log.w(TAG, "Unpair request rejected straight away.")
-                        }
-                    })
+                    android.R.string.ok
+                ) { dialog: DialogInterface?, which: Int ->
+                    if (!BluetoothUtils.removeBond(device)) {
+                        Log.w(TAG, "Unpair request rejected straight away.")
+                    }
+                }
                 .setNegativeButton(
-                    android.R.string.cancel,
-                    DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int -> dialog!!.dismiss() })
+                    android.R.string.cancel
+                ) { dialog: DialogInterface?, which: Int -> dialog!!.dismiss() }
                 .show()
         }
     }

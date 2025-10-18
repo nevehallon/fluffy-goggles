@@ -29,8 +29,8 @@ class CalibrationActivity : AppCompatActivity() {
         setContentView(R.layout.activity_calibration)
 
         calibrationController = CalibrationController(
-            this,
-            CalibrationController.Ui { success: Boolean -> this.onCalibrationComplete(success) })
+            this
+        ) { success: Boolean -> this.onCalibrationComplete(success) }
         calibrationController!!.onCreate()
     }
 

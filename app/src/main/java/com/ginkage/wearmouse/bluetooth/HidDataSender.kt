@@ -67,9 +67,9 @@ private constructor(hidDeviceApp: HidDeviceApp?, hidDeviceProfile: HidDeviceProf
         }
     }
 
-    private val hidDeviceApp: HidDeviceApp = Preconditions.checkNotNull<HidDeviceApp>(hidDeviceApp)
+    private val hidDeviceApp: HidDeviceApp = Preconditions.checkNotNull(hidDeviceApp)
     private val hidDeviceProfile: HidDeviceProfile =
-        Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
+        Preconditions.checkNotNull(hidDeviceProfile)
 
     private val lock = Any()
 

@@ -34,7 +34,7 @@ class ModeSelectFragment : PreferenceFragmentCompat() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         keyboardController =
-            KeyboardInputController(KeyboardInputController.Ui { requireActivity().finish() })
+            KeyboardInputController { requireActivity().finish() }
         keyboardController!!.onCreate(requireContext())
     }
 

@@ -23,13 +23,13 @@ class KeyboardInputActivity : AppCompatActivity() {
     private val profileListener: ProfileListener = object : ProfileListener {
         override fun onConnectionStateChanged(device: BluetoothDevice?, state: Int) {
             if (state == BluetoothProfile.STATE_DISCONNECTED) {
-                runOnUiThread(Runnable { this@KeyboardInputActivity.handleDisconnected() })
+                runOnUiThread { this@KeyboardInputActivity.handleDisconnected() }
             }
         }
 
         override fun onAppStatusChanged(registered: Boolean) {
             if (!registered) {
-                runOnUiThread(Runnable { this@KeyboardInputActivity.handleDisconnected() })
+                runOnUiThread { this@KeyboardInputActivity.handleDisconnected() }
             }
         }
 

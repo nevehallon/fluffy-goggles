@@ -126,7 +126,7 @@ class HidDeviceApp
             Constants.SDP_RECORD,
             null,
             Constants.QOS_OUT,
-            Executor { obj: Runnable? -> obj!!.run() },
+            { obj: Runnable? -> obj!!.run() },
             callback
         )
     }
@@ -225,20 +225,20 @@ class HidDeviceApp
 
     @BinderThread
     private fun onConnectionStateChanged(device: BluetoothDevice?, state: Int) {
-        mainThreadHandler.post(Runnable {
+        mainThreadHandler.post {
             if (deviceStateListener != null) {
                 deviceStateListener!!.onConnectionStateChanged(device, state)
             }
-        })
+        }
     }
 
     @BinderThread
     private fun onAppStatusChanged(registered: Boolean) {
-        mainThreadHandler.post(Runnable {
+        mainThreadHandler.post {
             if (deviceStateListener != null) {
                 deviceStateListener!!.onAppStatusChanged(registered)
             }
-        })
+        }
     }
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)

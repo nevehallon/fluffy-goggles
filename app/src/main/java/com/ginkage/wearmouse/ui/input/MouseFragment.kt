@@ -67,9 +67,9 @@ class MouseFragment : Fragment(), SupportsGenericMotion {
     ): View? {
         val root = inflater.inflate(R.layout.fragment_mouse, container, false)
 
-        pointerImage = root.findViewById<ImageView>(R.id.pointer_direction)
-        handToggleGroup = root.findViewById<MaterialButtonToggleGroup>(R.id.hand_toggle_group)
-        mouseHint = root.findViewById<MaterialCardView>(R.id.mouse_hint)
+        pointerImage = root.findViewById(R.id.pointer_direction)
+        handToggleGroup = root.findViewById(R.id.hand_toggle_group)
+        mouseHint = root.findViewById(R.id.mouse_hint)
 
         val contentFrame = root.findViewById<View>(R.id.content_frame)
         contentFrame.setOnClickListener { _: View? ->

@@ -111,12 +111,12 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
                 .checkSelfPermission(permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(
-                arrayOf<String>(permission.ACCESS_FINE_LOCATION), PERMISSION_REQUEST
+                arrayOf(permission.ACCESS_FINE_LOCATION), PERMISSION_REQUEST
             )
         }
 
         val powerManager =
-            requireContext().getSystemService<PowerManager?>(PowerManager::class.java)
+            requireContext().getSystemService(PowerManager::class.java)
         if (powerManager != null) {
             wakeLock = powerManager.newWakeLock(
                 PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,

@@ -80,40 +80,39 @@ class KeypadFragment : Fragment(), SupportsGenericMotion {
         val root = inflater.inflate(R.layout.fragment_keypad, container, false)
 
         root.findViewById<View?>(R.id.container)
-            .addOnLayoutChangeListener(
-                OnLayoutChangeListener { v: View?, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int ->
-                    if (gestureDetector == null) {
-                        frameWidth = v!!.measuredWidth
-                        frameHeight = v.measuredHeight
-                        gestureDetector = KeypadGestureDetector(
-                            requireContext(),
-                            gestureListener,
-                            frameWidth,
-                            frameHeight
-                        )
-                        defaultLayout =
-                            pointerView!!.layoutParams as ConstraintLayout.LayoutParams?
-                        layoutParams = ConstraintLayout.LayoutParams(defaultLayout)
-                        pointerWidth = pointerView!!.measuredWidth
-                        pointerHeight = pointerView!!.measuredHeight
-                        v.setOnTouchListener(
-                            OnTouchListener(fun(view: View?, motionEvent: MotionEvent?): Boolean {
-                                return onTouchEvent(
-                                    motionEvent!!
-                                )
-                            })
-                        )
-                    }
-                })
+            .addOnLayoutChangeListener { v: View?, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int ->
+                if (gestureDetector == null) {
+                    frameWidth = v!!.measuredWidth
+                    frameHeight = v.measuredHeight
+                    gestureDetector = KeypadGestureDetector(
+                        requireContext(),
+                        gestureListener,
+                        frameWidth,
+                        frameHeight
+                    )
+                    defaultLayout =
+                        pointerView!!.layoutParams as ConstraintLayout.LayoutParams?
+                    layoutParams = ConstraintLayout.LayoutParams(defaultLayout)
+                    pointerWidth = pointerView!!.measuredWidth
+                    pointerHeight = pointerView!!.measuredHeight
+                    v.setOnTouchListener(
+                        OnTouchListener(fun(view: View?, motionEvent: MotionEvent?): Boolean {
+                            return onTouchEvent(
+                                motionEvent!!
+                            )
+                        })
+                    )
+                }
+            }
 
-        swipeName = root.findViewById<TextView>(R.id.swipe_name)
-        pointerView = root.findViewById<ImageView>(R.id.pointer_image)
-        crossView = root.findViewById<ImageView>(R.id.cross)
+        swipeName = root.findViewById(R.id.swipe_name)
+        pointerView = root.findViewById(R.id.pointer_image)
+        crossView = root.findViewById(R.id.cross)
 
-        keypadHint = root.findViewById<MaterialCardView>(R.id.keypad_hint)
-        keypadHint!!.setOnClickListener(View.OnClickListener { v: View? ->
+        keypadHint = root.findViewById(R.id.keypad_hint)
+        keypadHint!!.setOnClickListener { v: View? ->
             keypadHint!!.visibility = View.GONE
-        })
+        }
 
         return root
     }
