@@ -40,12 +40,11 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
 ) : Preference(context) {
     private val device: BluetoothDevice = Preconditions.checkNotNull<BluetoothDevice>(device)
     private val hidDeviceProfile: HidDeviceProfile = Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
-    private val hidDataSender: HidDataSender
+    private val hidDataSender: HidDataSender = HidDataSender.Companion.getInstance()
 
     private var connectionState = 0
 
     init {
-        this.hidDataSender = HidDataSender.Companion.getInstance()
 
         setKey(this.device.address)
         setIcon(R.drawable.ic_bt_bluetooth)
