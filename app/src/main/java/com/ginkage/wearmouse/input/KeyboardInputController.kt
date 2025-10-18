@@ -56,13 +56,7 @@ class KeyboardInputController(ui: Ui?) {
     }
 
     private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
-    private val hidDataSender: HidDataSender
-
-    /** @param ui Callback for receiving the UI updates.
-     */
-    init {
-        this.hidDataSender = HidDataSender.getInstance()
-    }
+    private val hidDataSender: HidDataSender = HidDataSender.getInstance()
 
     /**
      * Creates an Intent that should be called with `startActivityForResult`

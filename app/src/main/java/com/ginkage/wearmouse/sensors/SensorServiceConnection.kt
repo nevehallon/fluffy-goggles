@@ -49,8 +49,8 @@ class SensorServiceConnection(context: Context, listener: ConnectionListener?) {
         }
     }
 
-    private val listener: ConnectionListener
-    private val context: Context = Preconditions.checkNotNull<Context>(context)
+    private val listener: ConnectionListener = Preconditions.checkNotNull<ConnectionListener>(listener)
+    private val context: Context = Preconditions.checkNotNull(context)
 
     /**
      * Gets the service object instance.
@@ -60,14 +60,6 @@ class SensorServiceConnection(context: Context, listener: ConnectionListener?) {
     var service: SensorService? = null
         private set
     private var bound = false
-
-    /**
-     * @param context  Activity that the service is bound to.
-     * @param listener Callback to receive the service instance.
-     */
-    init {
-        this.listener = Preconditions.checkNotNull<ConnectionListener>(listener)
-    }
 
     /** Connects the activity to the service, starting it if required.  */
     fun bind() {

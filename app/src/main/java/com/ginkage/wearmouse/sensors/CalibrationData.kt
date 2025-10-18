@@ -19,7 +19,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import java.util.Arrays
-import java.util.Collections
 import kotlin.math.sqrt
 import androidx.core.content.edit
 

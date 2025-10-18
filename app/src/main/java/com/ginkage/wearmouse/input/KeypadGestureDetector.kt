@@ -71,7 +71,7 @@ class KeypadGestureDetector(
 
     private val gestureDetector: GestureDetector
     private val gestureListener: GestureListener = Preconditions.checkNotNull<GestureListener>(gestureListener)
-    private val centerX: Int
+    private val centerX: Int = width / 2
     private val centerY: Int
     private val centerSize: Float
     private val maxDist: Float
@@ -85,7 +85,6 @@ class KeypadGestureDetector(
      * @param height          Height of the Keypad View.
      */
     init {
-        centerX = width / 2
         centerY = height / 2
 
         val radius = min(centerX, centerY).toFloat()

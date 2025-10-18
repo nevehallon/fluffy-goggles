@@ -94,7 +94,7 @@ class KeypadController(context: Context, ui: Ui?, keyNameProvider: KeyNameProvid
     }
 
     private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
-    private val keyNameProvider: KeyNameProvider
+    private val keyNameProvider: KeyNameProvider = Preconditions.checkNotNull<KeyNameProvider>(keyNameProvider)
     private val settings: SettingsUtil
     private val hidDataSender: HidDataSender
     private val keyboardHelper: KeyboardHelper
@@ -109,7 +109,6 @@ class KeypadController(context: Context, ui: Ui?, keyNameProvider: KeyNameProvid
      * @param keyNameProvider Provider of the localized key names.
      */
     init {
-        this.keyNameProvider = Preconditions.checkNotNull<KeyNameProvider>(keyNameProvider)
         this.settings = SettingsUtil(context)
         this.hidDataSender = HidDataSender.Companion.getInstance()
         this.keyboardHelper = KeyboardHelper(hidDataSender)

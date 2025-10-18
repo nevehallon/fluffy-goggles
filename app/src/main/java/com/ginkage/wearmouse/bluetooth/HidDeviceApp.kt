@@ -30,7 +30,6 @@ import com.ginkage.wearmouse.bluetooth.BatteryReport.BatteryDataSender
 import com.ginkage.wearmouse.bluetooth.KeyboardReport.KeyboardDataSender
 import com.ginkage.wearmouse.bluetooth.MouseReport.MouseDataSender
 import com.google.common.base.Preconditions
-import java.util.concurrent.Executor
 
 /**
  * Helper class that holds all data about the HID Device's SDP record and wraps

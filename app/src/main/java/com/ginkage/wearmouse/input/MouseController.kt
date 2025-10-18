@@ -31,7 +31,6 @@ import com.ginkage.wearmouse.input.MouseSensorListener.MouseButton
 import com.ginkage.wearmouse.input.SettingsUtil.SettingKey
 import com.ginkage.wearmouse.sensors.SensorService
 import com.ginkage.wearmouse.sensors.SensorServiceConnection
-import com.ginkage.wearmouse.sensors.SensorServiceConnection.ConnectionListener
 import com.google.common.base.Preconditions
 
 /** Controls the sensor-based Mouse input behaviour for the corresponding UI.  */
@@ -63,7 +62,7 @@ class MouseController(context: Context, ui: Ui?) {
     }
 
     private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
-    private val settings: SettingsUtil
+    private val settings: SettingsUtil = SettingsUtil(context)
     private val hidDataSender: HidDataSender
     private val sensorListener: MouseSensorListener
     private val connection: SensorServiceConnection
@@ -73,7 +72,6 @@ class MouseController(context: Context, ui: Ui?) {
      * @param ui      Callback for receiving the UI updates.
      */
     init {
-        this.settings = SettingsUtil(context)
         this.hidDataSender = HidDataSender.Companion.getInstance()
         this.sensorListener = MouseSensorListener(hidDataSender)
         this.connection =

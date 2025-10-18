@@ -39,13 +39,12 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     hidDeviceProfile: HidDeviceProfile?
 ) : Preference(context) {
     private val device: BluetoothDevice = Preconditions.checkNotNull<BluetoothDevice>(device)
-    private val hidDeviceProfile: HidDeviceProfile
+    private val hidDeviceProfile: HidDeviceProfile = Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
     private val hidDataSender: HidDataSender
 
     private var connectionState = 0
 
     init {
-        this.hidDeviceProfile = Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
         this.hidDataSender = HidDataSender.Companion.getInstance()
 
         setKey(this.device.address)
@@ -86,13 +85,13 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
         ) {
             builder.setPositiveButton(
                 R.string.pref_bluetooth_disconnect
-            ) { dialog: DialogInterface?, which: Int ->
+            ) { _: DialogInterface?, _: Int ->
                 hidDataSender.requestConnect(null)
             }
         } else {
             builder.setPositiveButton(
                 R.string.pref_bluetooth_connect
-            ) { dialog: DialogInterface?, which: Int ->
+            ) { _: DialogInterface?, _: Int ->
                 hidDataSender.requestConnect(device)
             }
         }
@@ -100,7 +99,7 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
         if (connectionState == BluetoothProfile.STATE_CONNECTED) {
             builder.setNeutralButton(
                 R.string.pref_bluetooth_select
-            ) { dialog: DialogInterface?, which: Int ->
+            ) { _: DialogInterface?, _: Int ->
                 hidDataSender.requestConnect(device)
             }
         } else if (device.bluetoothClass != null
@@ -108,12 +107,12 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
         ) {
             builder.setNeutralButton(
                 R.string.pref_bluetooth_forget
-            ) { dialog: DialogInterface?, which: Int -> requestUnpair() }
+            ) { _: DialogInterface?, _: Int -> requestUnpair() }
         }
 
         builder.setNegativeButton(
             android.R.string.cancel
-        ) { dialog: DialogInterface?, which: Int -> dialog!!.dismiss() }
+        ) { dialog: DialogInterface?, _: Int -> dialog!!.dismiss() }
         builder.show()
     }
 
@@ -130,14 +129,14 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
                 .setMessage(device.name)
                 .setPositiveButton(
                     android.R.string.ok
-                ) { dialog: DialogInterface?, which: Int ->
+                ) { _: DialogInterface?, _: Int ->
                     if (!BluetoothUtils.removeBond(device)) {
                         Log.w(TAG, "Unpair request rejected straight away.")
                     }
                 }
                 .setNegativeButton(
                     android.R.string.cancel
-                ) { dialog: DialogInterface?, which: Int -> dialog!!.dismiss() }
+                ) { dialog: DialogInterface?, _: Int -> dialog!!.dismiss() }
                 .show()
         }
     }

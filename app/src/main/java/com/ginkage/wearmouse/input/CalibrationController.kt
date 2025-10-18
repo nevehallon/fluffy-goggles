@@ -19,7 +19,6 @@ import android.content.Context
 import com.ginkage.wearmouse.sensors.SensorService
 import com.ginkage.wearmouse.sensors.SensorService.CalibrationListener
 import com.ginkage.wearmouse.sensors.SensorServiceConnection
-import com.ginkage.wearmouse.sensors.SensorServiceConnection.ConnectionListener
 import com.google.common.base.Preconditions
 
 /** Controls the calibration sequence handling for the corresponding UI.  */

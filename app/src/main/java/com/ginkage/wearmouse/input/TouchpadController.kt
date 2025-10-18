@@ -59,7 +59,7 @@ class TouchpadController(ui: Ui?) {
     }
 
     private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
-    private val hidDataSender: HidDataSender
+    private val hidDataSender: HidDataSender = HidDataSender.Companion.getInstance()
     private val pendingEvents: MutableList<ButtonEvent> = ArrayList()
 
     private var dX = 0f
@@ -71,12 +71,6 @@ class TouchpadController(ui: Ui?) {
     private var scheduledFuture: ScheduledFuture<*>? = null
     private var executor: ScheduledThreadPoolExecutor? = null
     private var settings: SettingsUtil? = null
-
-    /** @param ui Callback for receiving the UI updates.
-     */
-    init {
-        this.hidDataSender = HidDataSender.Companion.getInstance()
-    }
 
     /**
      * Should be called in the Activity's (or Fragment's) onCreate() method.

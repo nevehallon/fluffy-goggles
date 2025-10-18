@@ -17,7 +17,6 @@ package com.ginkage.wearmouse.ui.devices
 
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
-import android.os.Build
 import android.util.Log
 import java.lang.reflect.Method
 
@@ -32,7 +31,7 @@ internal object BluetoothUtils {
     fun cancelBondProcess(device: BluetoothDevice?): Boolean {
         if (methodCancelBondProcess != null) {
             try {
-                return (methodCancelBondProcess?.invoke(device) as Boolean?)!!
+                return (methodCancelBondProcess.invoke(device) as Boolean?)!!
             } catch (e: Exception) {
                 Log.e(TAG, "Error invoking cancelBondProcess", e)
             }

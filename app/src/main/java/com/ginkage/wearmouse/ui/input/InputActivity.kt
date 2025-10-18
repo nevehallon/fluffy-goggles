@@ -25,7 +25,6 @@ import android.view.View
 import androidx.annotation.IntDef
 import androidx.annotation.RequiresPermission
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import com.ginkage.wearmouse.R
 import com.ginkage.wearmouse.input.KeyboardInputController

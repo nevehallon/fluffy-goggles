@@ -39,15 +39,7 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
     }
 
     private val gestureListener: GestureListener = Preconditions.checkNotNull<GestureListener>(gestureListener)
-    private val touchpadListener: TouchpadGestureListener
-
-    /**
-     * @param context         Context for getting some device-specific measurements.
-     * @param gestureListener Callback to listen for the detected gestures.
-     */
-    init {
-        this.touchpadListener = TouchpadGestureListener(context)
-    }
+    private val touchpadListener: TouchpadGestureListener = TouchpadGestureListener(context)
 
     /** Should be called in the View's onTouchEvent() method.  */
     fun onTouchEvent(e: MotionEvent) {
