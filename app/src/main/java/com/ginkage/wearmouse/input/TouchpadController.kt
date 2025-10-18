@@ -145,20 +145,20 @@ class TouchpadController(ui: Ui?) {
             sendButtonEvent(MouseButton.Companion.RIGHT, false)
         }
 
-        override fun onMove(x: Float, y: Float) {
+        override fun onMove(dX: Float, dY: Float) {
             // Multiply motion by user-configurable sensitivity before accumulation.
             val sens = if (settings != null) settings!!.sensitivity else 1.0f
             synchronized(pendingEvents) {
-                dX += x * sens
-                dY += y * sens
+                this@TouchpadController.dX += dX * sens
+                this@TouchpadController.dY += dY * sens
             }
         }
 
-        override fun onScroll(wheel: Float) {
+        override fun onScroll(dWheel: Float) {
             // Multiply scroll by scroll-sensitivity before accumulation.
             val scrollSens = if (settings != null) settings!!.scrollSensitivity else 1.0f
             synchronized(pendingEvents) {
-                dWheel += wheel * scrollSens
+                this@TouchpadController.dWheel += dWheel * scrollSens
             }
         }
 
