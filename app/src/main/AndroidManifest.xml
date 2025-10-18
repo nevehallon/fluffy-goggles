@@ -47,10 +47,13 @@
 		<!-- <meta-data android:name="com.google.android.wearable.standalone" android:value="true" /> -->
 		<!-- <uses-library android:name="com.google.android.wearable" android:required="false" /> -->
 
-		<service android:name=".sensors.SensorService" />
+		<service
+			android:name=".ui.devices.NotificationService"
+			android:exported="false"
+			android:foregroundServiceType="connectedDevice"
+			android:permission="android.permission.FOREGROUND_SERVICE" />
 
-		<service android:name=".ui.devices.NotificationService"
-			android:foregroundServiceType="connectedDevice" />
+		<service android:name=".sensors.SensorService" />
 
 		<activity
 			android:name=".ui.devices.WelcomeActivity"

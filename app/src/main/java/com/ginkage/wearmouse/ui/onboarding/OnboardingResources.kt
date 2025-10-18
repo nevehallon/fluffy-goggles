@@ -117,7 +117,7 @@ internal class OnboardingResources private constructor(
          * @return The resource IDs to display in the [OnboardingActivity].
          */
         fun forScreen(@ScreenKey key: String?): OnboardingResources? {
-            return RESOURCES_FOR_SCREEN.get(key)
+            return RESOURCES_FOR_SCREEN[key]
         }
     }
 }

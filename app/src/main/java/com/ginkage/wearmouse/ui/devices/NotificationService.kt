@@ -96,7 +96,7 @@ class NotificationService : Service() {
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     override fun onDestroy() {
         if (isForeground) {
-            stopForeground(true)
+            stopForeground(STOP_FOREGROUND_REMOVE)
             isForeground = false
         }
 

@@ -97,20 +97,11 @@ class KeypadController(context: Context, ui: Ui?, keyNameProvider: KeyNameProvid
     private val keyNameProvider: KeyNameProvider = Preconditions.checkNotNull<KeyNameProvider>(keyNameProvider)
     private val settings: SettingsUtil = SettingsUtil(context)
     private val hidDataSender: HidDataSender = HidDataSender.Companion.getInstance()
-    private val keyboardHelper: KeyboardHelper
+    private val keyboardHelper: KeyboardHelper = KeyboardHelper(hidDataSender)
 
     private var touchArea = 0
     private var swipeArea = 0
     private var m8Way = false
-
-    /**
-     * @param context         The context to retrieve shared preferences with.
-     * @param ui              Callback for receiving the UI updates.
-     * @param keyNameProvider Provider of the localized key names.
-     */
-    init {
-        this.keyboardHelper = KeyboardHelper(hidDataSender)
-    }
 
     /**
      * Should be called in the Activity's (or Fragment's) onCreate() method.
