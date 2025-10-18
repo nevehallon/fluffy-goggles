@@ -173,7 +173,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
             pref.isEnabled = false
         }
 
-        pref.onPreferenceClickListener = Preference.OnPreferenceClickListener { p: Preference? ->
+        pref.onPreferenceClickListener = Preference.OnPreferenceClickListener { _: Preference? ->
             clearAvailableDevices()
             startDiscovery()
             true
