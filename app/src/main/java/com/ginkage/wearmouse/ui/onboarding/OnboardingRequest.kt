@@ -27,14 +27,13 @@ import com.google.common.base.Preconditions
  * completion state.
  */
 class OnboardingRequest(activity: Activity, @ScreenKey key: String?) {
-    private val activity: Activity
+    private val activity: Activity = Preconditions.checkNotNull<Activity>(activity)
     private val controller: OnboardingController
 
     @ScreenKey
     private val key: String
 
     init {
-        this.activity = Preconditions.checkNotNull<Activity>(activity)
         this.controller = OnboardingController(activity)
         this.key = Preconditions.checkNotNull<String>(key)
     }

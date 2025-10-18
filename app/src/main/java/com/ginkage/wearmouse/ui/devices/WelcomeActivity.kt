@@ -50,6 +50,7 @@ import com.google.android.material.textfield.TextInputLayout
 import com.google.common.collect.ImmutableList
 import java.nio.charset.StandardCharsets
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /** Main activity that is started from launcher.  */
 class WelcomeActivity : AppCompatActivity(), PreferenceHost,
@@ -145,7 +146,7 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSION_REQUEST_CODE) {
-            if (grantResults.size > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 maybeStartOnboarding()
             } else {
                 Snackbar.make(
@@ -259,122 +260,126 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
             .setTitle(getString(R.string.bluetooth_pairing_title, deviceLabel))
             .setCancelable(false)
 
-        if (pairingVariant == VARIANT_PASSKEY_CONFIRMATION) {
-            val code = formatPasskey(passkey)
-            builder.setMessage(
-                getString(
-                    R.string.bluetooth_pairing_confirm,
-                    code,
-                    deviceLabel
+        when (pairingVariant) {
+            VARIANT_PASSKEY_CONFIRMATION -> {
+                val code = formatPasskey(passkey)
+                builder.setMessage(
+                    getString(
+                        R.string.bluetooth_pairing_confirm,
+                        code,
+                        deviceLabel
+                    )
                 )
-            )
-                .setPositiveButton(
-                    R.string.bluetooth_pairing_accept
-                ) { _: DialogInterface?, _: Int ->
-                    device?.setPairingConfirmation(true)
-                }
-                .setNegativeButton(
-                    R.string.bluetooth_pairing_reject
-                ) { _: DialogInterface?, _: Int ->
-                    if (device != null) {
-                        device.setPairingConfirmation(false)
-                        BluetoothUtils.cancelBondProcess(device)
+                    .setPositiveButton(
+                        R.string.bluetooth_pairing_accept
+                    ) { _: DialogInterface?, _: Int ->
+                        device?.setPairingConfirmation(true)
                     }
-                }
-        } else if (pairingVariant == VARIANT_CONSENT) {
-            builder.setMessage(
-                getString(
-                    R.string.bluetooth_pairing_consent, deviceLabel
-                )
-            )
-                .setPositiveButton(
-                    R.string.bluetooth_pairing_accept
-                ) { _: DialogInterface?, _: Int ->
-                    device?.setPairingConfirmation(true)
-                }
-                .setNegativeButton(
-                    R.string.bluetooth_pairing_reject
-                ) { _: DialogInterface?, _: Int ->
-                    if (device != null) {
-                        device.setPairingConfirmation(false)
-                        BluetoothUtils.cancelBondProcess(device)
-                    }
-                }
-        } else if (pairingVariant == VARIANT_DISPLAY_PASSKEY
-            || pairingVariant == VARIANT_DISPLAY_PIN
-        ) {
-            val code = formatPasskey(passkey)
-            builder.setMessage(
-                getString(
-                    R.string.bluetooth_pairing_display,
-                    deviceLabel,
-                    code
-                )
-            )
-                .setPositiveButton(
-                    R.string.bluetooth_pairing_ok
-                ) { _: DialogInterface?, _: Int -> }
-        } else if (pairingVariant == VARIANT_PASSKEY || pairingVariant == VARIANT_PIN || pairingVariant == VARIANT_PIN_16_DIGITS) {
-            val inputLayout = TextInputLayout(this)
-            inputLayout.hint = getString(R.string.bluetooth_pairing_enter_pin, deviceLabel)
-
-            val inputField = TextInputEditText(inputLayout.context)
-            inputField.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-            inputField.layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            inputLayout.addView(inputField)
-
-            val padding = Math.round(getResources().displayMetrics.density * 16)
-            inputLayout.setPadding(padding, padding, padding, 0)
-
-            builder.setView(inputLayout)
-                .setPositiveButton(
-                    R.string.bluetooth_pairing_submit,
-                    DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
-                        if (device == null) {
-                            return@OnClickListener
+                    .setNegativeButton(
+                        R.string.bluetooth_pairing_reject
+                    ) { _: DialogInterface?, _: Int ->
+                        if (device != null) {
+                            device.setPairingConfirmation(false)
+                            BluetoothUtils.cancelBondProcess(device)
                         }
-                        val pin: CharSequence? = inputField.getText()
-                        if (!TextUtils.isEmpty(pin)) {
-                            try {
-                                device.setPin(
-                                    pin.toString()
-                                        .toByteArray(StandardCharsets.UTF_8)
-                                )
-                                device.setPairingConfirmation(true)
-                            } catch (e: SecurityException) {
-                                Log.w(TAG, "Unable to submit pairing PIN", e)
+                    }
+            }
+            VARIANT_CONSENT -> {
+                builder.setMessage(
+                    getString(
+                        R.string.bluetooth_pairing_consent, deviceLabel
+                    )
+                )
+                    .setPositiveButton(
+                        R.string.bluetooth_pairing_accept
+                    ) { _: DialogInterface?, _: Int ->
+                        device?.setPairingConfirmation(true)
+                    }
+                    .setNegativeButton(
+                        R.string.bluetooth_pairing_reject
+                    ) { _: DialogInterface?, _: Int ->
+                        if (device != null) {
+                            device.setPairingConfirmation(false)
+                            BluetoothUtils.cancelBondProcess(device)
+                        }
+                    }
+            }
+            VARIANT_DISPLAY_PASSKEY, VARIANT_DISPLAY_PIN -> {
+                val code = formatPasskey(passkey)
+                builder.setMessage(
+                    getString(
+                        R.string.bluetooth_pairing_display,
+                        deviceLabel,
+                        code
+                    )
+                )
+                    .setPositiveButton(
+                        R.string.bluetooth_pairing_ok
+                    ) { _: DialogInterface?, _: Int -> }
+            }
+            VARIANT_PASSKEY, VARIANT_PIN, VARIANT_PIN_16_DIGITS -> {
+                val inputLayout = TextInputLayout(this)
+                inputLayout.hint = getString(R.string.bluetooth_pairing_enter_pin, deviceLabel)
+
+                val inputField = TextInputEditText(inputLayout.context)
+                inputField.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                inputField.layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+                inputLayout.addView(inputField)
+
+                val padding = (getResources().displayMetrics.density * 16).roundToInt()
+                inputLayout.setPadding(padding, padding, padding, 0)
+
+                builder.setView(inputLayout)
+                    .setPositiveButton(
+                        R.string.bluetooth_pairing_submit,
+                        DialogInterface.OnClickListener { _: DialogInterface?, _: Int ->
+                            if (device == null) {
+                                return@OnClickListener
                             }
+                            val pin: CharSequence? = inputField.getText()
+                            if (!TextUtils.isEmpty(pin)) {
+                                try {
+                                    device.setPin(
+                                        pin.toString()
+                                            .toByteArray(StandardCharsets.UTF_8)
+                                    )
+                                    device.setPairingConfirmation(true)
+                                } catch (e: SecurityException) {
+                                    Log.w(TAG, "Unable to submit pairing PIN", e)
+                                }
+                            }
+                        })
+                    .setNegativeButton(
+                        R.string.bluetooth_pairing_reject
+                    ) { _: DialogInterface?, _: Int ->
+                        if (device != null) {
+                            BluetoothUtils.cancelBondProcess(device)
                         }
-                    })
-                .setNegativeButton(
-                    R.string.bluetooth_pairing_reject
-                ) { _: DialogInterface?, _: Int ->
-                    if (device != null) {
-                        BluetoothUtils.cancelBondProcess(device)
                     }
-                }
-        } else {
-            builder.setMessage(
-                getString(
-                    R.string.bluetooth_pairing_consent, deviceLabel
+            }
+            else -> {
+                builder.setMessage(
+                    getString(
+                        R.string.bluetooth_pairing_consent, deviceLabel
+                    )
                 )
-            )
-                .setPositiveButton(
-                    R.string.bluetooth_pairing_accept
-                ) { _: DialogInterface?, _: Int ->
-                    device?.setPairingConfirmation(true)
-                }
-                .setNegativeButton(
-                    R.string.bluetooth_pairing_reject
-                ) { _: DialogInterface?, _: Int ->
-                    if (device != null) {
-                        device.setPairingConfirmation(false)
-                        BluetoothUtils.cancelBondProcess(device)
+                    .setPositiveButton(
+                        R.string.bluetooth_pairing_accept
+                    ) { _: DialogInterface?, _: Int ->
+                        device?.setPairingConfirmation(true)
                     }
-                }
+                    .setNegativeButton(
+                        R.string.bluetooth_pairing_reject
+                    ) { _: DialogInterface?, _: Int ->
+                        if (device != null) {
+                            device.setPairingConfirmation(false)
+                            BluetoothUtils.cancelBondProcess(device)
+                        }
+                    }
+            }
         }
 
         val dialog = builder.create()
@@ -424,8 +429,8 @@ class WelcomeActivity : AppCompatActivity(), PreferenceHost,
             permission.BLUETOOTH_SCAN, permission.BLUETOOTH
         )
         private const val TAG = "WelcomeActivity"
-        private val VARIANT_PIN = BluetoothDevice.PAIRING_VARIANT_PIN
-        private val VARIANT_PASSKEY_CONFIRMATION =
+        private const val VARIANT_PIN = BluetoothDevice.PAIRING_VARIANT_PIN
+        private const val VARIANT_PASSKEY_CONFIRMATION =
             BluetoothDevice.PAIRING_VARIANT_PASSKEY_CONFIRMATION
         private val VARIANT_PASSKEY: Int = lookupPairingVariant("PAIRING_VARIANT_PASSKEY", 1)
         private val VARIANT_CONSENT: Int = lookupPairingVariant("PAIRING_VARIANT_CONSENT", 3)

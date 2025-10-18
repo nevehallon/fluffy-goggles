@@ -137,7 +137,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSION_REQUEST) {
-            if (grantResults.size > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 return
             }
             requireActivity().finish()
@@ -166,7 +166,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     }
 
     @RequiresPermission(permission.BLUETOOTH_SCAN)
-    protected fun initScanDevices(pref: Preference) {
+    private fun initScanDevices(pref: Preference) {
         if (bluetoothAdapter!!.isDiscovering) {
             pref.isEnabled = false
         }
@@ -178,12 +178,12 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
         }
     }
 
-    protected fun initAvailableDevices() {
+    private fun initAvailableDevices() {
         clearAvailableDevices()
     }
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
-    protected fun addAvailableDevice(device: BluetoothDevice) {
+    private fun addAvailableDevice(device: BluetoothDevice) {
         val pref = findOrAllocateDevicePreference(device)
         if (device.bondState == BluetoothDevice.BOND_NONE) {
             availableDevices!!.addPreference(pref)
@@ -194,7 +194,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
 
     /** Re-examine the device and update if necessary.  */
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
-    protected fun updateAvailableDevice(device: BluetoothDevice) {
+    private fun updateAvailableDevice(device: BluetoothDevice) {
         val pref = findDevicePreference(device)
         if (pref != null) {
             pref.updateBondState()
@@ -215,13 +215,13 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
         }
     }
 
-    protected fun clearAvailableDevices() {
+    private fun clearAvailableDevices() {
         availableDevices!!.removeAll()
     }
 
     /** Handles changes in the bluetooth adapter state.  */
     @RequiresPermission(permission.BLUETOOTH_SCAN)
-    protected fun checkBluetoothState() {
+    private fun checkBluetoothState() {
         when (bluetoothAdapter!!.state) {
             BluetoothAdapter.STATE_OFF -> {
                 initiateScanDevices!!.setTitle(R.string.generic_disabled)
@@ -350,7 +350,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     }
 
     /** Handles bluetooth scan responses and other indicators.  */
-    protected inner class BluetoothScanReceiver : BroadcastReceiver() {
+    private inner class BluetoothScanReceiver : BroadcastReceiver() {
         @RequiresPermission(permission.BLUETOOTH_CONNECT)
         override fun onReceive(context: Context, intent: Intent) {
             if (getContext() == null) {
@@ -361,7 +361,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
             val action = intent.action
             val device = intent.getParcelableExtra<BluetoothDevice?>(BluetoothDevice.EXTRA_DEVICE)
 
-            when (if (action == null) "" else action) {
+            when (action ?: "") {
                 BluetoothDevice.ACTION_FOUND -> if (device != null && hidDeviceProfile!!.isProfileSupported(
                         device
                     )
@@ -394,7 +394,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
     }
 
     /** Receiver to listen for changes in the bluetooth adapter state.  */
-    protected inner class BluetoothStateReceiver : BroadcastReceiver() {
+    private inner class BluetoothStateReceiver : BroadcastReceiver() {
         @RequiresPermission(permission.BLUETOOTH_SCAN)
         override fun onReceive(context: Context, intent: Intent) {
             if (BluetoothAdapter.ACTION_STATE_CHANGED == intent.action) {
@@ -445,7 +445,7 @@ class AvailableDevicesFragment : PreferenceFragmentCompat() {
 
     private fun <T : Preference?> requirePreference(key: String): T? {
         val preference = findPreference<Preference?>(key) as T?
-        checkNotNull(preference) { "Missing required preference with key: " + key }
+        checkNotNull(preference) { "Missing required preference with key: $key" }
         return preference
     }
 

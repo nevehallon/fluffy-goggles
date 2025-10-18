@@ -126,7 +126,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
     }
 
     @RequiresPermission(allOf = [permission.BLUETOOTH_CONNECT, permission.BLUETOOTH_SCAN])
-    protected fun updateBluetoothStateAndDevices() {
+    private fun updateBluetoothStateAndDevices() {
         if (bluetoothAdapter == null) {
             return
         }
@@ -151,7 +151,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
     }
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
-    protected fun updateBondedDevices() {
+    private fun updateBondedDevices() {
         if (bluetoothAdapter == null) {
             return
         }
@@ -189,7 +189,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
         }
     }
 
-    protected fun clearBondedDevices() {
+    private fun clearBondedDevices() {
         for (p in bondedDevices) {
             preferenceScreen.removePreference(p)
         }
@@ -295,7 +295,7 @@ class PairedDevicesFragment : PreferenceFragmentCompat() {
             val device = intent.getParcelableExtra<BluetoothDevice?>(BluetoothDevice.EXTRA_DEVICE)
 
             val action = intent.action
-            when (if (action == null) "" else action) {
+            when (action ?: "") {
                 BluetoothDevice.ACTION_BOND_STATE_CHANGED -> updatePreferenceBondState(
                     device!!
                 )

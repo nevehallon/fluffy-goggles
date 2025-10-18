@@ -38,7 +38,7 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
         fun onScroll(dWheel: Float)
     }
 
-    private val gestureListener: GestureListener
+    private val gestureListener: GestureListener = Preconditions.checkNotNull<GestureListener>(gestureListener)
     private val touchpadListener: TouchpadGestureListener
 
     /**
@@ -46,7 +46,6 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
      * @param gestureListener Callback to listen for the detected gestures.
      */
     init {
-        this.gestureListener = Preconditions.checkNotNull<GestureListener>(gestureListener)
         this.touchpadListener = TouchpadGestureListener(context)
     }
 
@@ -56,7 +55,7 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
     }
 
     private inner class TouchpadGestureListener(context: Context) : SimpleOnGestureListener() {
-        private val gestureDetector: GestureDetector
+        private val gestureDetector: GestureDetector = GestureDetector(context, this)
         private val slopSquare: Int
         private val tapTimeout: Int
 
@@ -69,7 +68,6 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
         private var inRightClick = false
 
         init {
-            gestureDetector = GestureDetector(context, this)
             gestureDetector.setIsLongpressEnabled(false)
 
             val configuration = ViewConfiguration.get(context)

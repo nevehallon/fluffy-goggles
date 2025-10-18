@@ -55,14 +55,13 @@ class KeyboardInputController(ui: Ui?) {
         }
     }
 
-    private val ui: Ui
+    private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
     private val hidDataSender: HidDataSender
 
     /** @param ui Callback for receiving the UI updates.
      */
     init {
-        this.ui = Preconditions.checkNotNull<Ui>(ui)
-    this.hidDataSender = HidDataSender.getInstance()
+        this.hidDataSender = HidDataSender.getInstance()
     }
 
     /**

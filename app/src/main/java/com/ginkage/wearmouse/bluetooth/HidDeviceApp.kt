@@ -267,7 +267,7 @@ class HidDeviceApp
             else -> {}
         }
 
-        Log.e(TAG, "Invalid report ID requested: " + id)
+        Log.e(TAG, "Invalid report ID requested: $id")
         return null
     }
 

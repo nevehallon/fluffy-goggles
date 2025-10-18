@@ -62,7 +62,7 @@ class MouseController(context: Context, ui: Ui?) {
         }
     }
 
-    private val ui: Ui
+    private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
     private val settings: SettingsUtil
     private val hidDataSender: HidDataSender
     private val sensorListener: MouseSensorListener
@@ -73,7 +73,6 @@ class MouseController(context: Context, ui: Ui?) {
      * @param ui      Callback for receiving the UI updates.
      */
     init {
-        this.ui = Preconditions.checkNotNull<Ui>(ui)
         this.settings = SettingsUtil(context)
         this.hidDataSender = HidDataSender.Companion.getInstance()
         this.sensorListener = MouseSensorListener(hidDataSender)

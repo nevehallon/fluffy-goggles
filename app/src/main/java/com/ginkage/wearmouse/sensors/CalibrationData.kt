@@ -31,7 +31,7 @@ import androidx.core.content.edit
  * filing bugs), other may be required in the future, e.g. for bias.
  */
 internal class CalibrationData(context: Context) {
-    private val sharedPref: SharedPreferences
+    private val sharedPref: SharedPreferences = context.getSharedPreferences(DATA_PREF, Context.MODE_PRIVATE)
 
     private var count = 0
 
@@ -87,7 +87,6 @@ internal class CalibrationData(context: Context) {
     /** @param context The Context to access shared preferences with.
      */
     init {
-        this.sharedPref = context.getSharedPreferences(DATA_PREF, Context.MODE_PRIVATE)
         readData()
     }
 
@@ -219,7 +218,7 @@ internal class CalibrationData(context: Context) {
         )
 
         private fun median(list: ArrayList<Float>): Float {
-            Collections.sort(list)
+            list.sort()
             val count = list.size
             val middle = count / 2
             return (if (count % 2 == 1)

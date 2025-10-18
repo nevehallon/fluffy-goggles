@@ -71,16 +71,12 @@ class InputActivity : AppCompatActivity() {
         keyboardController!!.onCreate(this)
 
         val intent = getIntent()
-        @InputMode val requestedMode = if (intent != null)
-            intent.getIntExtra(EXTRA_INPUT_MODE, InputMode.Companion.MOUSE)
-        else
-            InputMode.Companion.MOUSE
-        currentMode = if (savedInstanceState != null)
-            savedInstanceState.getInt(
-                EXTRA_INPUT_MODE, InputMode.Companion.MOUSE
-            )
-        else
-            requestedMode
+        @InputMode val requestedMode =
+            intent?.getIntExtra(EXTRA_INPUT_MODE, InputMode.Companion.MOUSE) ?: InputMode.Companion.MOUSE
+        currentMode = savedInstanceState?.getInt(
+            EXTRA_INPUT_MODE, InputMode.Companion.MOUSE
+        )
+            ?: requestedMode
 
         setupKeyboardFab()
         swapToMode(currentMode, false)
@@ -220,11 +216,11 @@ class InputActivity : AppCompatActivity() {
     }
 
     private fun getSubtitleForMode(@InputMode mode: Int): String {
-        when (mode) {
-            InputMode.Companion.MOUSE -> return getString(R.string.pref_inputMouse)
-            InputMode.Companion.TOUCHPAD -> return getString(R.string.pref_inputTouchpad)
-            InputMode.Companion.KEYPAD -> return getString(R.string.pref_inputCursor)
-            else -> return ""
+        return when (mode) {
+            InputMode.Companion.MOUSE -> getString(R.string.pref_inputMouse)
+            InputMode.Companion.TOUCHPAD -> getString(R.string.pref_inputTouchpad)
+            InputMode.Companion.KEYPAD -> getString(R.string.pref_inputCursor)
+            else -> ""
         }
     }
 
@@ -232,11 +228,11 @@ class InputActivity : AppCompatActivity() {
         get() = supportFragmentManager.findFragmentById(R.id.fragment_container)
 
     private fun createFragmentForMode(@InputMode mode: Int): Fragment {
-        when (mode) {
-            InputMode.Companion.KEYPAD -> return KeypadFragment()
-            InputMode.Companion.TOUCHPAD -> return TouchpadFragment()
-            InputMode.Companion.MOUSE -> return MouseFragment()
-            else -> return MouseFragment()
+        return when (mode) {
+            InputMode.Companion.KEYPAD -> KeypadFragment()
+            InputMode.Companion.TOUCHPAD -> TouchpadFragment()
+            InputMode.Companion.MOUSE -> MouseFragment()
+            else -> MouseFragment()
         }
     }
 

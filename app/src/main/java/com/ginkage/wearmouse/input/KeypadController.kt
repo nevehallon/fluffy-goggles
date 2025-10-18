@@ -93,7 +93,7 @@ class KeypadController(context: Context, ui: Ui?, keyNameProvider: KeyNameProvid
         }
     }
 
-    private val ui: Ui
+    private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
     private val keyNameProvider: KeyNameProvider
     private val settings: SettingsUtil
     private val hidDataSender: HidDataSender
@@ -109,7 +109,6 @@ class KeypadController(context: Context, ui: Ui?, keyNameProvider: KeyNameProvid
      * @param keyNameProvider Provider of the localized key names.
      */
     init {
-        this.ui = Preconditions.checkNotNull<Ui>(ui)
         this.keyNameProvider = Preconditions.checkNotNull<KeyNameProvider>(keyNameProvider)
         this.settings = SettingsUtil(context)
         this.hidDataSender = HidDataSender.Companion.getInstance()
@@ -155,7 +154,13 @@ class KeypadController(context: Context, ui: Ui?, keyNameProvider: KeyNameProvid
      */
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     fun onRotaryInput(delta: Float) {
-        hidDataSender.sendMouse(false, false, false, 0, 0, delta.toInt())
+        hidDataSender.sendMouse(
+            left = false, right = false,
+            middle = false,
+            dX = 0,
+            dY = 0,
+            dWheel = delta.toInt()
+        )
     }
 
     private val swipeKey: Int
@@ -236,7 +241,7 @@ class KeypadController(context: Context, ui: Ui?, keyNameProvider: KeyNameProvid
     }
 
     companion object {
-        private val CENTER_AREA = -1
+        private const val CENTER_AREA = -1
         private const val NONE = 0
 
         // The keypad's outer circle can be imagined as divided into 16 equal sectors

@@ -102,7 +102,7 @@ class InputSettingsFragment : PreferenceFragmentCompat() {
             findPreference<Preference?>(SettingKey.Companion.SENSITIVITY) as SeekBarPreference?
         if (sensitivityPref != null) {
             // UI uses integer value = multiplier * 100 (so 100 -> 1.00x)
-            val uiValue = Math.round(settings!!.sensitivity * 100f)
+            val uiValue = (settings!!.sensitivity * 100f).roundToInt()
             sensitivityPref!!.value = uiValue
 
             // show formatted summary like "1.00x"

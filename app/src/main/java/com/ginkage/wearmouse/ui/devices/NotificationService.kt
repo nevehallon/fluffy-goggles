@@ -108,7 +108,7 @@ class NotificationService : Service() {
     private fun updateNotification(device: String?, state: Int) {
         var text = getStateName(state)
         if (!TextUtils.isEmpty(device)) {
-            text += ": " + device
+            text += ": $device"
         }
 
         val notification = buildNotification(text)
@@ -146,12 +146,12 @@ class NotificationService : Service() {
     }
 
     private fun getStateName(state: Int): String {
-        when (state) {
-            BluetoothProfile.STATE_CONNECTED -> return getString(R.string.pref_bluetooth_connected)
-            BluetoothProfile.STATE_CONNECTING -> return getString(R.string.pref_bluetooth_connecting)
-            BluetoothProfile.STATE_DISCONNECTING -> return getString(R.string.pref_bluetooth_disconnecting)
-            BluetoothProfile.STATE_DISCONNECTED -> return getString(R.string.pref_bluetooth_disconnected)
-            else -> return getString(R.string.pref_bluetooth_unavailable)
+        return when (state) {
+            BluetoothProfile.STATE_CONNECTED -> getString(R.string.pref_bluetooth_connected)
+            BluetoothProfile.STATE_CONNECTING -> getString(R.string.pref_bluetooth_connecting)
+            BluetoothProfile.STATE_DISCONNECTING -> getString(R.string.pref_bluetooth_disconnecting)
+            BluetoothProfile.STATE_DISCONNECTED -> getString(R.string.pref_bluetooth_disconnected)
+            else -> getString(R.string.pref_bluetooth_unavailable)
         }
     }
 

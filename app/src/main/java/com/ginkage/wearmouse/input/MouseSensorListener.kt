@@ -24,6 +24,7 @@ import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.max
 import kotlin.math.pow
+import kotlin.math.roundToLong
 
 /**
  * Helper class that interprets sensor data and translates it to Mouse data
@@ -63,7 +64,7 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
      */
     private val pendingEvents: MutableList<ButtonEvent> = ArrayList<ButtonEvent>()
 
-    private val dataSender: MouseDataSender
+    private val dataSender: MouseDataSender = Preconditions.checkNotNull<MouseDataSender>(dataSender)
 
     private var yaw = 0.0
     private var pitch = 0.0
@@ -86,12 +87,6 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
     private var handMode = 0
     private var stabilize = false
     private var lefty = false
-
-    /** @param dataSender Interface to send Mouse data with.
-     */
-    init {
-        this.dataSender = Preconditions.checkNotNull<MouseDataSender>(dataSender)
-    }
 
     override fun onOrientation(quaternion: DoubleArray?) {
         if (quaternion == null || quaternion.size != 4) {
@@ -274,9 +269,9 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
             overflow = true
         }
 
-        val x = Math.round(dX).toByte()
-        val y = Math.round(dY).toByte()
-        val z = Math.round(dZ).toByte()
+        val x = dX.roundToLong().toByte()
+        val y = dY.roundToLong().toByte()
+        val z = dZ.roundToLong().toByte()
         sendData(x, y, z)
 
         // Only subtract the part of the error that was already sent.
@@ -297,12 +292,16 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
         synchronized(pendingEvents) {
             if (!pendingEvents.isEmpty()) {
                 val event = pendingEvents.removeAt(0)
-                if (event.button == MouseButton.Companion.LEFT) {
-                    leftButtonPressed = event.state
-                } else if (event.button == MouseButton.Companion.RIGHT) {
-                    rightButtonPressed = event.state
-                } else if (event.button == MouseButton.Companion.MIDDLE) {
-                    middleButtonPressed = event.state
+                when (event.button) {
+                    MouseButton.Companion.LEFT -> {
+                        leftButtonPressed = event.state
+                    }
+                    MouseButton.Companion.RIGHT -> {
+                        rightButtonPressed = event.state
+                    }
+                    MouseButton.Companion.MIDDLE -> {
+                        middleButtonPressed = event.state
+                    }
                 }
             }
         }
@@ -318,7 +317,7 @@ class MouseSensorListener internal constructor(dataSender: MouseDataSender?) :
     }
 
     companion object {
-        private val CURSOR_SPEED = 1024.0 / (Math.PI / 4)
+        private const val CURSOR_SPEED = 1024.0 / (Math.PI / 4)
         private const val STABILIZE_BIAS = 16.0
 
         private fun clamp(v: Double): Double {

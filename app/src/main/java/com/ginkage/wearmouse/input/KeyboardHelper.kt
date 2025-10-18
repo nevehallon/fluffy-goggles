@@ -119,13 +119,7 @@ class KeyboardHelper(dataSender: KeyboardDataSender?) {
         }
     }
 
-    private val dataSender: KeyboardDataSender
-
-    /** @param dataSender Interface to send the Keyboard data with.
-     */
-    init {
-        this.dataSender = Preconditions.checkNotNull<KeyboardDataSender>(dataSender)
-    }
+    private val dataSender: KeyboardDataSender = Preconditions.checkNotNull<KeyboardDataSender>(dataSender)
 
     /**
      * Send Keyboard data to the connected HID Host device.

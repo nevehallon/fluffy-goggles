@@ -50,7 +50,7 @@ class SensorServiceConnection(context: Context, listener: ConnectionListener?) {
     }
 
     private val listener: ConnectionListener
-    private val context: Context
+    private val context: Context = Preconditions.checkNotNull<Context>(context)
 
     /**
      * Gets the service object instance.
@@ -66,7 +66,6 @@ class SensorServiceConnection(context: Context, listener: ConnectionListener?) {
      * @param listener Callback to receive the service instance.
      */
     init {
-        this.context = Preconditions.checkNotNull<Context>(context)
         this.listener = Preconditions.checkNotNull<ConnectionListener>(listener)
     }
 

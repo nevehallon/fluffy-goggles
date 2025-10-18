@@ -38,14 +38,13 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     device: BluetoothDevice?,
     hidDeviceProfile: HidDeviceProfile?
 ) : Preference(context) {
-    private val device: BluetoothDevice
+    private val device: BluetoothDevice = Preconditions.checkNotNull<BluetoothDevice>(device)
     private val hidDeviceProfile: HidDeviceProfile
     private val hidDataSender: HidDataSender
 
     private var connectionState = 0
 
     init {
-        this.device = Preconditions.checkNotNull<BluetoothDevice>(device)
         this.hidDeviceProfile = Preconditions.checkNotNull<HidDeviceProfile>(hidDeviceProfile)
         this.hidDataSender = HidDataSender.Companion.getInstance()
 
@@ -245,12 +244,12 @@ internal class BluetoothDevicePreference @RequiresPermission(permission.BLUETOOT
     private fun setStatusSummary(statusText: CharSequence?) {
         val summaryText: CharSequence?
         val address = device.address
-        if (TextUtils.isEmpty(address)) {
-            summaryText = statusText
+        summaryText = if (TextUtils.isEmpty(address)) {
+            statusText
         } else if (TextUtils.isEmpty(statusText)) {
-            summaryText = context.getString(R.string.pref_bluetooth_device_address, address)
+            context.getString(R.string.pref_bluetooth_device_address, address)
         } else {
-            summaryText = context
+            context
                 .getString(
                     R.string.pref_bluetooth_status_with_address,
                     statusText,

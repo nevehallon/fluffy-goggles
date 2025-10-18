@@ -26,11 +26,7 @@ internal object BluetoothUtils {
     private const val TAG = "BluetoothUtils"
     private val methodCancelBondProcess = lookupCancelBondProcess()
     private val methodRemoveBond = lookupRemoveBond()
-    private val methodSetScanMode: Method?
-
-    init {
-        methodSetScanMode = null
-    }
+    private val methodSetScanMode: Method? = null
 
     /** Cancel an in-progress bonding request started with [.createBond].  */
     fun cancelBondProcess(device: BluetoothDevice?): Boolean {
