@@ -83,6 +83,8 @@ class TouchpadController(ui: Ui?) {
     private var executor: ScheduledThreadPoolExecutor? = null
     private var settings: SettingsUtil? = null
     private var scanBaseTimeMs: Long = -1L
+    private var lastEventTimeMs: Long = -1L
+    private var lastScanTick: Int = 0
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     fun onCreate(context: Context): TouchpadGestureDetector.GestureListener {
@@ -262,16 +264,8 @@ class TouchpadController(ui: Ui?) {
         // In MAC_DIGITIZER mode, skip all interpreted mouse/keyboard commands
         // Only raw touch data should be sent (handled in onRawTouchData)
         if (hidDataSender.getDescriptorVariant() == HidDescriptorVariant.MAC_DIGITIZER) {
-            // Still process button events for button state tracking
+            drainAllButtonEvents()
             synchronized(pendingEvents) {
-                if (!pendingEvents.isEmpty()) {
-                    val event = pendingEvents.removeAt(0)
-                    if (event.button == MouseButton.LEFT) {
-                        leftButton = event.state
-                    } else {
-                        rightButton = event.state
-                    }
-                }
                 // Clear accumulated movements/scrolls since they're not used in native mode
                 dX = 0f
                 dY = 0f
@@ -340,17 +334,38 @@ class TouchpadController(ui: Ui?) {
         viewHeight = height.coerceAtLeast(1)
     }
 
+    private fun drainAllButtonEvents() {
+        synchronized(pendingEvents) {
+            if (pendingEvents.isEmpty()) {
+                return
+            }
+            while (pendingEvents.isNotEmpty()) {
+                val event = pendingEvents.removeAt(0)
+                if (event.button == MouseButton.LEFT) {
+                    leftButton = event.state
+                } else {
+                    rightButton = event.state
+                }
+            }
+        }
+    }
+
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     private fun sendTouchpadDigitizerData(event: MotionEvent) {
-        val action = event.actionMasked
+        drainAllButtonEvents()
 
-        if (scanBaseTimeMs < 0) {
-            scanBaseTimeMs = event.eventTime
+        when (event.actionMasked) {
+            MotionEvent.ACTION_CANCEL -> {
+                leftButton = false
+                rightButton = false
+                markAllSlotsForRelease()
+                emitTouchpadSequence(event.eventTime)
+                resetScanTimingIfIdle(forceReset = true)
+                return
+            }
         }
 
-        val elapsedMs = (event.eventTime - scanBaseTimeMs).coerceAtLeast(0L)
-        val scanTime = (elapsedMs % SCAN_TIME_MODULO).toInt()
-
+        val action = event.actionMasked
         val pointerGoingUp = action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_UP
         val liftedPointerIndex = if (pointerGoingUp) event.actionIndex else INVALID_POINTER_INDEX
         val liftedPointerId = if (pointerGoingUp && liftedPointerIndex in 0 until event.pointerCount) {
@@ -359,83 +374,220 @@ class TouchpadController(ui: Ui?) {
             INVALID_POINTER_ID
         }
 
-        val usedSlots = BooleanArray(MAX_CONTACTS)
+        var processed = 0
+        for (i in 0 until event.pointerCount) {
+            if (pointerGoingUp && i == liftedPointerIndex) {
+                continue
+            }
+            if (processed >= MAX_CONTACTS) {
+                break
+            }
 
-        if (action != MotionEvent.ACTION_CANCEL) {
-            var processed = 0
-            for (i in 0 until event.pointerCount) {
-                if (pointerGoingUp && i == liftedPointerIndex) {
-                    continue
-                }
+            val pointerId = event.getPointerId(i)
+            val slotIndex = obtainSlotIndex(pointerId)
+            val slot = contactSlots[slotIndex]
+            slot.pointerId = pointerId
+            slot.x = mapToHid(event.getX(i), viewWidth, MAX_X_POSITION)
+            slot.y = mapToHid(event.getY(i), viewHeight, MAX_Y_POSITION)
+            slot.tipSwitch = true
+            slot.confidence = true
+            slot.stage = ReleaseStage.NONE
+            processed++
+        }
 
-                if (processed >= MAX_CONTACTS) {
-                    break
-                }
-
-                val pointerId = event.getPointerId(i)
-                val slotIndex = obtainSlotIndex(pointerId)
+        if (pointerGoingUp && liftedPointerId != INVALID_POINTER_ID) {
+            val slotIndex = contactSlots.indexOfFirst { it.pointerId == liftedPointerId }
+            if (slotIndex >= 0) {
                 val slot = contactSlots[slotIndex]
-                slot.pointerId = pointerId
-                slot.tipSwitch = true
-                slot.confidence = true
-                slot.x = mapToHid(event.getX(i), viewWidth, MAX_X_POSITION)
-                slot.y = mapToHid(event.getY(i), viewHeight, MAX_Y_POSITION)
-                usedSlots[slotIndex] = true
-                processed++
-            }
-
-            if (pointerGoingUp && liftedPointerId != INVALID_POINTER_ID) {
-                val slotIndex = contactSlots.indexOfFirst { it.pointerId == liftedPointerId }
-                if (slotIndex >= 0) {
-                    val slot = contactSlots[slotIndex]
-                    slot.x = mapToHid(event.getX(liftedPointerIndex), viewWidth, MAX_X_POSITION)
-                    slot.y = mapToHid(event.getY(liftedPointerIndex), viewHeight, MAX_Y_POSITION)
-                    slot.tipSwitch = false
-                    slot.confidence = false
-                    usedSlots[slotIndex] = true
-                }
-            }
-
-            if (action == MotionEvent.ACTION_UP) {
-                contactSlots.forEachIndexed { index, slot ->
-                    if (!usedSlots[index]) {
-                        slot.tipSwitch = false
-                        slot.confidence = false
-                    }
-                }
-            }
-        } else {
-            contactSlots.forEach { slot ->
+                slot.x = mapToHid(event.getX(liftedPointerIndex), viewWidth, MAX_X_POSITION)
+                slot.y = mapToHid(event.getY(liftedPointerIndex), viewHeight, MAX_Y_POSITION)
                 slot.tipSwitch = false
+                slot.confidence = true
+                slot.stage = ReleaseStage.TIP_LIFTED
+            }
+        }
+
+        emitTouchpadSequence(event.eventTime)
+        resetScanTimingIfIdle()
+    }
+
+    private fun emitTouchpadSequence(eventTime: Long) {
+        val scanTick = computeScanTick(eventTime)
+        dispatchContactFrame(scanTick)
+        maybeDispatchFollowUpFrame()
+        finalizeReleasedSlots()
+    }
+
+    private fun computeScanTick(eventTime: Long): Int {
+        if (scanBaseTimeMs < 0) {
+            scanBaseTimeMs = eventTime
+            lastEventTimeMs = eventTime
+            lastScanTick = 0
+            return lastScanTick
+        }
+
+        val elapsedMs = (eventTime - scanBaseTimeMs).coerceAtLeast(0L)
+        var candidate = (elapsedMs % SCAN_TIME_MODULO).toInt()
+
+        if (lastEventTimeMs >= 0) {
+            if (eventTime == lastEventTimeMs) {
+                candidate = (lastScanTick + 1) and 0xFFFF
+            } else if (eventTime > lastEventTimeMs && candidate == lastScanTick) {
+                candidate = (lastScanTick + 1) and 0xFFFF
+            }
+        }
+
+        lastEventTimeMs = eventTime
+        lastScanTick = candidate
+        return candidate
+    }
+
+    private fun nextScanTick(): Int {
+        lastScanTick = (lastScanTick + 1) and 0xFFFF
+        return lastScanTick
+    }
+
+    @RequiresPermission(permission.BLUETOOTH_CONNECT)
+    private fun dispatchContactFrame(scanTick: Int) {
+        hidDataSender.sendTouchpad(
+            scanTime = scanTick,
+            primaryButton = leftButton,
+            secondaryButton = rightButton,
+            contacts = collectContactData()
+        )
+    }
+
+    private fun collectContactData(): List<HidDeviceApp.ContactData> {
+        val contacts = ArrayList<HidDeviceApp.ContactData>(MAX_CONTACTS)
+        contactSlots.forEach { slot ->
+            contacts.add(
+                HidDeviceApp.ContactData(
+                    tipSwitch = slot.tipSwitch,
+                    confidence = slot.confidence,
+                    x = slot.x,
+                    y = slot.y
+                )
+            )
+        }
+        return contacts
+    }
+
+    private fun maybeDispatchFollowUpFrame() {
+        val requiresFollowUp = contactSlots.any { it.stage == ReleaseStage.TIP_LIFTED }
+        if (!requiresFollowUp) {
+            return
+        }
+
+        // Send the second liftoff frame with confidence cleared after the host sees tip-up.
+        contactSlots.forEach { slot ->
+            if (slot.stage == ReleaseStage.TIP_LIFTED) {
                 slot.confidence = false
             }
         }
-
-        val contacts = contactSlots.map { slot ->
-            HidDeviceApp.ContactData(
-                tipSwitch = slot.tipSwitch,
-                confidence = slot.confidence,
-                x = slot.x,
-                y = slot.y
-            )
-        }
-
-        hidDataSender.sendTouchpad(
-            scanTime = scanTime,
-            primaryButton = leftButton,
-            secondaryButton = rightButton,
-            contacts = contacts
-        )
-
+        dispatchContactFrame(nextScanTick())
         contactSlots.forEach { slot ->
-            if (!slot.tipSwitch && !slot.confidence) {
-                slot.pointerId = null
+            if (slot.stage == ReleaseStage.TIP_LIFTED) {
+                slot.stage = ReleaseStage.COMPLETE
             }
         }
+    }
 
-        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-            scanBaseTimeMs = -1L
+    private fun finalizeReleasedSlots() {
+        contactSlots.forEach { slot ->
+            if (slot.stage == ReleaseStage.COMPLETE) {
+                slot.reset()
+            }
         }
+    }
+
+    private fun markAllSlotsForRelease() {
+        contactSlots.forEach { slot ->
+            if (slot.pointerId != null || slot.tipSwitch || slot.confidence) {
+                slot.tipSwitch = false
+                slot.confidence = true
+                slot.stage = ReleaseStage.TIP_LIFTED
+            }
+        }
+    }
+
+    private fun resetScanTimingIfIdle(forceReset: Boolean = false) {
+        if (forceReset || !hasLiveTouches()) {
+            scanBaseTimeMs = -1L
+            lastEventTimeMs = -1L
+            lastScanTick = 0
+        }
+    }
+
+    private fun hasLiveTouches(): Boolean = contactSlots.any {
+        it.pointerId != null || it.stage == ReleaseStage.TIP_LIFTED
+    }
+
+    private enum class ReleaseStage {
+        NONE,
+        TIP_LIFTED,
+        COMPLETE
+    }
+
+    private data class ContactSlot(
+        var pointerId: Int? = null,
+        var x: Int = 0,
+        var y: Int = 0,
+        var tipSwitch: Boolean = false,
+        var confidence: Boolean = false,
+        var stage: ReleaseStage = ReleaseStage.NONE
+    ) {
+        fun reset() {
+            pointerId = null
+            x = 0
+            y = 0
+            tipSwitch = false
+            confidence = false
+            stage = ReleaseStage.NONE
+        }
+    }
+
+    private fun obtainSlotIndex(pointerId: Int): Int {
+        val existingIndex = contactSlots.indexOfFirst { it.pointerId == pointerId }
+        if (existingIndex >= 0) {
+            return existingIndex
+        }
+
+        val availableIndex = contactSlots.indexOfFirst {
+            it.pointerId == null && it.stage == ReleaseStage.NONE
+        }
+        if (availableIndex >= 0) {
+            contactSlots[availableIndex].pointerId = pointerId
+            return availableIndex
+        }
+
+        val reusableIndex = contactSlots.indexOfFirst { it.stage == ReleaseStage.COMPLETE }
+        if (reusableIndex >= 0) {
+            contactSlots[reusableIndex].reset()
+            contactSlots[reusableIndex].pointerId = pointerId
+            return reusableIndex
+        }
+
+        val inactiveIndex = contactSlots.indexOfFirst {
+            !it.tipSwitch && !it.confidence && it.stage == ReleaseStage.NONE
+        }
+        if (inactiveIndex >= 0) {
+            contactSlots[inactiveIndex].pointerId = pointerId
+            return inactiveIndex
+        }
+
+        val fallback = pointerId.absoluteValue % MAX_CONTACTS
+        contactSlots[fallback].reset()
+        contactSlots[fallback].pointerId = pointerId
+        return fallback
+    }
+
+    private fun mapToHid(value: Float, viewSize: Int, logicalMax: Int): Int {
+        if (viewSize <= 0) {
+            return 0
+        }
+        val normalized = (value / viewSize.toFloat()).coerceIn(0f, 1f)
+        val scaled = normalized * logicalMax.toFloat()
+        return scaled.roundToInt().coerceIn(0, logicalMax)
     }
 
     companion object {
@@ -450,43 +602,5 @@ class TouchpadController(ui: Ui?) {
         private const val SCAN_TIME_MODULO = 0x10000L
         private const val INVALID_POINTER_ID = -1
         private const val INVALID_POINTER_INDEX = -1
-    }
-
-    private data class ContactSlot(
-        var pointerId: Int? = null,
-        var x: Int = 0,
-        var y: Int = 0,
-        var tipSwitch: Boolean = false,
-        var confidence: Boolean = false
-    )
-
-    private fun obtainSlotIndex(pointerId: Int): Int {
-        val existingIndex = contactSlots.indexOfFirst { it.pointerId == pointerId }
-        if (existingIndex >= 0) {
-            return existingIndex
-        }
-
-        val availableIndex = contactSlots.indexOfFirst { it.pointerId == null }
-        if (availableIndex >= 0) {
-            contactSlots[availableIndex].pointerId = pointerId
-            return availableIndex
-        }
-
-        val reusableIndex = contactSlots.indexOfFirst { !it.tipSwitch && !it.confidence }
-        if (reusableIndex >= 0) {
-            contactSlots[reusableIndex].pointerId = pointerId
-            return reusableIndex
-        }
-
-        return pointerId.absoluteValue % MAX_CONTACTS
-    }
-
-    private fun mapToHid(value: Float, viewSize: Int, logicalMax: Int): Int {
-        if (viewSize <= 0) {
-            return 0
-        }
-        val normalized = (value / viewSize.toFloat()).coerceIn(0f, 1f)
-        val scaled = normalized * logicalMax.toFloat()
-        return scaled.roundToInt().coerceIn(0, logicalMax)
     }
 }

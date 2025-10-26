@@ -87,7 +87,9 @@ class HidDeviceApp
         ) {
             super.onGetReport(device, type, id, bufferSize)
             if (inputHost != null) {
-                if (type != BluetoothHidDevice.REPORT_TYPE_INPUT) {
+                val supportedType =
+                    type == BluetoothHidDevice.REPORT_TYPE_INPUT || type == BluetoothHidDevice.REPORT_TYPE_FEATURE
+                if (!supportedType) {
                     inputHost!!.reportError(
                         device, BluetoothHidDevice.ERROR_RSP_UNSUPPORTED_REQ
                     )
@@ -103,6 +105,12 @@ class HidDeviceApp
         @BinderThread
         override fun onSetReport(device: BluetoothDevice?, type: Byte, id: Byte, data: ByteArray?) {
             super.onSetReport(device, type, id, data)
+            if (descriptorVariant == HidDescriptorVariant.MAC_DIGITIZER &&
+                type == BluetoothHidDevice.REPORT_TYPE_FEATURE &&
+                id == Constants.ID_TOUCHPAD
+            ) {
+                data?.let { touchpadReport.applyFeatureReport(it) }
+            }
             if (inputHost != null) {
                 inputHost!!.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS)
             }
@@ -238,7 +246,10 @@ class HidDeviceApp
         secondaryButton: Boolean,
         contacts: List<ContactData>
     ) {
+        android.util.Log.d("HidDeviceApp", "sendTouchpad called: variant=$descriptorVariant, inputHost=$inputHost, device=$device, contacts=${contacts.size}")
+
         if (descriptorVariant != HidDescriptorVariant.MAC_DIGITIZER) {
+            android.util.Log.w("HidDeviceApp", "Not in MAC_DIGITIZER mode, skipping")
             return
         }
 
@@ -261,8 +272,14 @@ class HidDeviceApp
             }
         }
 
+        // No contact count in input report - only in feature report
+
         if (inputHost != null && device != null) {
+            val reportHex = touchpadReport.inputReport.joinToString(" ") { "%02X".format(it) }
+            android.util.Log.d("HidDeviceApp", "Sending touchpad report: ${touchpadReport.inputReport.size} bytes - $reportHex")
             inputHost!!.sendReport(device, Constants.ID_TOUCHPAD.toInt(), touchpadReport.inputReport)
+        } else {
+            android.util.Log.e("HidDeviceApp", "Cannot send report: inputHost or device is null")
         }
     }
 

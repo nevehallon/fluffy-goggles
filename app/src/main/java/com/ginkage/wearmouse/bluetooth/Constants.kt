@@ -100,11 +100,12 @@ internal object Constants {
 		)
 
 		// Apple Magic Trackpad compatible descriptor with 5-contact multi-touch support
-		// Report structure: 24 bytes total
+		// Report structure: 25 bytes total
 		// - Byte 0: Report ID (3)
 		// - Bytes 1-2: Scan Time (16-bit)
 		// - Byte 3: Button states
 		// - Bytes 4-23: Five 4-byte contact records (12-bit X/Y coordinates each)
+		// - Byte 24: Contact count
 		private val TOUCHPAD_DESCRIPTOR = bytes(
 			0x05, 0x0D, // USAGE PAGE (Digitizer Device Page)
 			0x09, 0x05, // USAGE (Touch Pad)
@@ -131,7 +132,8 @@ internal object Constants {
 				0x75, 0x01, // REPORT SIZE (1)
 				0x81, 0x02, // INPUT (Data,Var,Abs)
 				0x95, 0x06, // REPORT COUNT (6)
-				0x81, 0x01, // INPUT (Const,Ary,Abs) - padding
+				0x81, 0x01, // INPUT (Const,Ary,Abs)
+				// Finger 1
 				0x05, 0x0D, // USAGE PAGE (Digitizer Device Page)
 				0x09, 0x22, // USAGE (Finger)
 				0xA1, 0x00, // COLLECTION (Physical)
@@ -158,6 +160,7 @@ internal object Constants {
 					0x09, 0x31, // USAGE (Y)
 					0x81, 0x02, // INPUT (Data,Var,Abs)
 				0xC0, // END COLLECTION (Physical)
+				// Finger 2
 				0x05, 0x0D, // USAGE PAGE (Digitizer Device Page)
 				0x09, 0x22, // USAGE (Finger)
 				0xA1, 0x00, // COLLECTION (Physical)
@@ -183,6 +186,7 @@ internal object Constants {
 					0x09, 0x31, // USAGE (Y)
 					0x81, 0x02, // INPUT (Data,Var,Abs)
 				0xC0, // END COLLECTION (Physical)
+				// Finger 3
 				0x05, 0x0D, // USAGE PAGE (Digitizer Device Page)
 				0x09, 0x22, // USAGE (Finger)
 				0xA1, 0x00, // COLLECTION (Physical)
@@ -208,6 +212,7 @@ internal object Constants {
 					0x09, 0x31, // USAGE (Y)
 					0x81, 0x02, // INPUT (Data,Var,Abs)
 				0xC0, // END COLLECTION (Physical)
+				// Finger 4
 				0x05, 0x0D, // USAGE PAGE (Digitizer Device Page)
 				0x09, 0x22, // USAGE (Finger)
 				0xA1, 0x00, // COLLECTION (Physical)
@@ -233,6 +238,7 @@ internal object Constants {
 					0x09, 0x31, // USAGE (Y)
 					0x81, 0x02, // INPUT (Data,Var,Abs)
 				0xC0, // END COLLECTION (Physical)
+				// Finger 5
 				0x05, 0x0D, // USAGE PAGE (Digitizer Device Page)
 				0x09, 0x22, // USAGE (Finger)
 				0xA1, 0x00, // COLLECTION (Physical)
@@ -258,32 +264,32 @@ internal object Constants {
 					0x09, 0x31, // USAGE (Y)
 					0x81, 0x02, // INPUT (Data,Var,Abs)
 				0xC0, // END COLLECTION (Physical)
-			0xC0 // END COLLECTION (Application)
-		)
+			0xC0, // END COLLECTION (Application)
+			)
 
 		private val BATTERY_DESCRIPTOR = bytes(
-			0x05, 0x0C,  // Usage page (Consumer)
-			0x09, 0x01,  // Usage (Consumer Control)
-			0xA1, 0x01,  // Collection (Application)
-				0x85, ID_BATTERY.toInt(),  // Report ID
-				0x05, 0x01,  // Usage page (Generic Desktop)
-				0x09, 0x06,  // Usage (Keyboard)
-				0xA1, 0x02,  // Collection (Logical)
-				0x05, 0x06,  // Usage page (Generic Device Controls)
-				0x09, 0x20,  // Usage (Battery Strength)
-				0x15, 0x00,  // Logical minimum (0)
-				0x26, 0xFF, 0x00,  // Logical maximum (255)
-				0x75, 0x08,  // Report size (8)
-				0x95, 0x01,  // Report count (1)
-				0x81, 0x02,  // Input (Data, Variable, Absolute)
-				0xC0,  // End Collection (Logical)
-			0xC0  // End Collection (Application)
-		)
+				0x05, 0x0C,  // Usage page (Consumer)
+				0x09, 0x01,  // Usage (Consumer Control)
+				0xA1, 0x01,  // Collection (Application)
+					0x85, ID_BATTERY.toInt(),  // Report ID
+					0x05, 0x01,  // Usage page (Generic Desktop)
+					0x09, 0x06,  // Usage (Keyboard)
+					0xA1, 0x02,  // Collection (Logical)
+						0x05, 0x06,  // Usage page (Generic Device Controls)
+						0x09, 0x20,  // Usage (Battery Strength)
+						0x15, 0x00,  // Logical minimum (0)
+						0x26, 0xFF, 0x00,  // Logical maximum (255)
+						0x75, 0x08,  // Report size (8)
+						0x95, 0x01,  // Report count (1)
+						0x81, 0x02,  // Input (Data, Variable, Absolute)
+					0xC0,  // End Collection (Logical)
+				0xC0  // End Collection (Application)
+			)
 
 
-    private val HIDD_REPORT_DESC_STANDARD = KEYBOARD_DESCRIPTOR + MOUSE_DESCRIPTOR + BATTERY_DESCRIPTOR
-    private val HIDD_REPORT_DESC_MAC =
-        KEYBOARD_DESCRIPTOR + MOUSE_DESCRIPTOR + TOUCHPAD_DESCRIPTOR + BATTERY_DESCRIPTOR
+		private val HIDD_REPORT_DESC_STANDARD = KEYBOARD_DESCRIPTOR + MOUSE_DESCRIPTOR + BATTERY_DESCRIPTOR
+		private val HIDD_REPORT_DESC_MAC =
+			TOUCHPAD_DESCRIPTOR + KEYBOARD_DESCRIPTOR + MOUSE_DESCRIPTOR + BATTERY_DESCRIPTOR
 
     private const val SDP_NAME = "Wear Input"
     private const val SDP_DESCRIPTION = "Wear OS HID Device"
