@@ -48,12 +48,26 @@ class TouchpadFragment : Fragment(), SupportsGenericMotion {
     ): View? {
         val root = inflater.inflate(R.layout.fragment_touchpad, container, false)
         gestureDetector = TouchpadGestureDetector(requireContext(), gestureListener)
-        root.findViewById<View?>(R.id.container)
-            .setOnTouchListener(OnTouchListener(fun(_: View?, motionEvent: MotionEvent?): Boolean {
-                return onTouchEvent(
-                    motionEvent
-                )
-            }))
+        val touchSurface = root.findViewById<View>(R.id.container)
+        touchSurface.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val width = touchSurface.width
+            val height = touchSurface.height
+            if (width > 0 && height > 0) {
+                controller?.setViewDimensions(width, height)
+            }
+        }
+        touchSurface.post {
+            val width = touchSurface.width
+            val height = touchSurface.height
+            if (width > 0 && height > 0) {
+                controller?.setViewDimensions(width, height)
+            }
+        }
+        touchSurface.setOnTouchListener(OnTouchListener(fun(_: View?, motionEvent: MotionEvent?): Boolean {
+            return onTouchEvent(
+                motionEvent
+            )
+        }))
         return root
     }
 

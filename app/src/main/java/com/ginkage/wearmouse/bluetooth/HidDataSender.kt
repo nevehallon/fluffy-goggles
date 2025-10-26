@@ -235,6 +235,23 @@ private constructor(hidDeviceApp: HidDeviceApp, hidDeviceProfile: HidDeviceProfi
         }
     }
 
+    @RequiresPermission(permission.BLUETOOTH_CONNECT)
+    @WorkerThread
+    fun sendTouchpad(
+        scanTime: Int,
+        primaryButton: Boolean,
+        secondaryButton: Boolean,
+        contacts: List<HidDeviceApp.ContactData>
+    ) {
+        synchronized(lock) {
+            if (isHIDConnected && descriptorVariant == HidDescriptorVariant.MAC_DIGITIZER) {
+                hidDeviceApp.sendTouchpad(scanTime, primaryButton, secondaryButton, contacts)
+            }
+        }
+    }
+
+    fun getDescriptorVariant(): HidDescriptorVariant = descriptorVariant
+
     private val profileListener: ProfileListener = object : ProfileListener {
         @RequiresPermission(permission.BLUETOOTH_CONNECT)
         @MainThread

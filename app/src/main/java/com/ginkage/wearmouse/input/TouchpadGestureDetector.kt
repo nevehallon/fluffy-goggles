@@ -65,6 +65,8 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
         fun onPinchZoom(scaleFactor: Float)
         fun onTwoFingerDoubleTap()
         fun onFourFingerTap()
+        /** Called with raw touch data for digitizer mode. */
+        fun onRawTouchData(e: MotionEvent)
     }
 
     private val gestureListener: GestureListener =
@@ -73,6 +75,8 @@ class TouchpadGestureDetector(context: Context, gestureListener: GestureListener
 
     /** Should be called in the View's onTouchEvent() method. */
     fun onTouchEvent(e: MotionEvent) {
+        // Pass raw touch data first for digitizer mode
+        gestureListener.onRawTouchData(e)
         touchpadListener.onTouchEvent(e)
     }
 

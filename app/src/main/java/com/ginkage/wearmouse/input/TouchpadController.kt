@@ -20,14 +20,19 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.util.Log
+import android.view.MotionEvent
 import androidx.annotation.MainThread
 import androidx.annotation.RequiresPermission
 import com.ginkage.wearmouse.bluetooth.HidDataSender
 import com.ginkage.wearmouse.bluetooth.HidDataSender.ProfileListener
+import com.ginkage.wearmouse.bluetooth.HidDescriptorVariant
+import com.ginkage.wearmouse.bluetooth.HidDeviceApp
 import com.ginkage.wearmouse.input.MouseSensorListener.ButtonEvent
 import com.ginkage.wearmouse.input.MouseSensorListener.MouseButton
 import com.ginkage.wearmouse.input.SettingsUtil.SettingKey
 import com.google.common.base.Preconditions
+import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -62,6 +67,7 @@ class TouchpadController(ui: Ui?) {
     private val ui: Ui = Preconditions.checkNotNull<Ui>(ui)
     private val hidDataSender: HidDataSender = HidDataSender.getInstance()
     private val pendingEvents: MutableList<ButtonEvent> = ArrayList()
+    private val contactSlots: Array<ContactSlot> = Array(MAX_CONTACTS) { ContactSlot() }
 
     private var dX = 0f
     private var dY = 0f
@@ -76,6 +82,7 @@ class TouchpadController(ui: Ui?) {
     private var scheduledFuture: ScheduledFuture<*>? = null
     private var executor: ScheduledThreadPoolExecutor? = null
     private var settings: SettingsUtil? = null
+    private var scanBaseTimeMs: Long = -1L
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     fun onCreate(context: Context): TouchpadGestureDetector.GestureListener {
@@ -113,6 +120,14 @@ class TouchpadController(ui: Ui?) {
     }
 
     private inner class TouchpadGestureListener : TouchpadGestureDetector.GestureListener {
+        @RequiresPermission(permission.BLUETOOTH_CONNECT)
+        override fun onRawTouchData(e: MotionEvent) {
+            // Always send raw touch data in MAC_DIGITIZER mode
+            if (hidDataSender.getDescriptorVariant() == HidDescriptorVariant.MAC_DIGITIZER) {
+                sendTouchpadDigitizerData(e)
+            }
+        }
+
         override fun onLeftDown() {
             sendButtonEvent(MouseButton.LEFT, true)
         }
@@ -130,24 +145,35 @@ class TouchpadController(ui: Ui?) {
         }
 
         override fun onMove(dX: Float, dY: Float) {
-            val sens = if (settings != null) settings!!.sensitivity else 1.0f
-            synchronized(pendingEvents) {
-                this@TouchpadController.dX += dX * sens
-                this@TouchpadController.dY += dY * sens
+            // Only interpret movement in STANDARD mode
+            // In MAC_DIGITIZER mode, raw touch data is already sent
+            if (hidDataSender.getDescriptorVariant() != HidDescriptorVariant.MAC_DIGITIZER) {
+                val sens = if (settings != null) settings!!.sensitivity else 1.0f
+                synchronized(pendingEvents) {
+                    this@TouchpadController.dX += dX * sens
+                    this@TouchpadController.dY += dY * sens
+                }
             }
         }
 
         override fun onScroll(dWheel: Float) {
-            val scrollSens = if (settings != null) settings!!.scrollSensitivity else 1.0f
-            synchronized(pendingEvents) {
-                this@TouchpadController.dWheel += dWheel * scrollSens
+            // Only interpret scroll in STANDARD mode
+            // In MAC_DIGITIZER mode, macOS interprets two-finger movement as scroll
+            if (hidDataSender.getDescriptorVariant() != HidDescriptorVariant.MAC_DIGITIZER) {
+                val scrollSens = if (settings != null) settings!!.scrollSensitivity else 1.0f
+                synchronized(pendingEvents) {
+                    this@TouchpadController.dWheel += dWheel * scrollSens
+                }
             }
         }
 
         override fun onHorizontalScroll(dHWheel: Float) {
-            val scrollSens = if (settings != null) settings!!.scrollSensitivity else 1.0f
-            synchronized(pendingEvents) {
-                this@TouchpadController.dHWheel += dHWheel * scrollSens
+            // Only interpret horizontal scroll in STANDARD mode
+            if (hidDataSender.getDescriptorVariant() != HidDescriptorVariant.MAC_DIGITIZER) {
+                val scrollSens = if (settings != null) settings!!.scrollSensitivity else 1.0f
+                synchronized(pendingEvents) {
+                    this@TouchpadController.dHWheel += dHWheel * scrollSens
+                }
             }
         }
 
@@ -156,50 +182,59 @@ class TouchpadController(ui: Ui?) {
             direction: TouchpadGestureDetector.SwipeDirection,
             distance: Float
         ) {
-            Log.d(TAG, "Three-finger swipe detected: $direction, distance: $distance")
+            // Only send keyboard shortcuts in STANDARD mode
+            // In MAC_DIGITIZER mode, macOS interprets three-finger gestures natively
+            if (hidDataSender.getDescriptorVariant() != HidDescriptorVariant.MAC_DIGITIZER) {
+                Log.d(TAG, "Three-finger swipe detected: $direction, distance: $distance")
 
-            // Example implementation: Map to browser navigation
-            // You can customize these mappings based on your needs
-            when (direction) {
-                TouchpadGestureDetector.SwipeDirection.LEFT -> {
-                    // Browser back: Alt + Left Arrow
-                    sendKeyboardShortcut(0x04, 0x50) // Alt + Left
+                when (direction) {
+                    TouchpadGestureDetector.SwipeDirection.LEFT -> {
+                        sendKeyboardShortcut(0x04, 0x50) // Alt + Left
+                    }
+                    TouchpadGestureDetector.SwipeDirection.RIGHT -> {
+                        sendKeyboardShortcut(0x04, 0x4F) // Alt + Right
+                    }
+                    TouchpadGestureDetector.SwipeDirection.UP -> {
+                        Log.d(TAG, "Three-finger swipe up - implement desired action")
+                    }
+                    TouchpadGestureDetector.SwipeDirection.DOWN -> {
+                        Log.d(TAG, "Three-finger swipe down - implement desired action")
+                    }
                 }
-                TouchpadGestureDetector.SwipeDirection.RIGHT -> {
-                    // Browser forward: Alt + Right Arrow
-                    sendKeyboardShortcut(0x04, 0x4F) // Alt + Right
-                }
-                TouchpadGestureDetector.SwipeDirection.UP -> {
-                    // Could map to Mission Control / Task View
-                    Log.d(TAG, "Three-finger swipe up - implement desired action")
-                }
-                TouchpadGestureDetector.SwipeDirection.DOWN -> {
-                    // Could map to Show Desktop
-                    Log.d(TAG, "Three-finger swipe down - implement desired action")
-                }
+            } else {
+                Log.d(TAG, "Three-finger swipe in native mode: $direction (macOS will interpret)")
             }
         }
 
         override fun onPinchZoom(scaleFactor: Float) {
-            // Accumulate pinch zoom amount
-            // scaleFactor > 1.0 = zoom in (scroll up with Ctrl)
-            // scaleFactor < 1.0 = zoom out (scroll down with Ctrl)
-            val zoomAmount = (scaleFactor - 1.0f) * 15.0f // Increased sensitivity
+            // Only interpret pinch in STANDARD mode
+            // In MAC_DIGITIZER mode, macOS interprets two-finger pinch natively
+            if (hidDataSender.getDescriptorVariant() != HidDescriptorVariant.MAC_DIGITIZER) {
+                val zoomAmount = (scaleFactor - 1.0f) * 15.0f
 
-            synchronized(pendingEvents) {
-                dPinchZoom += zoomAmount
+                synchronized(pendingEvents) {
+                    dPinchZoom += zoomAmount
+                }
+
+                Log.d(TAG, "Pinch zoom: scale=$scaleFactor, amount=$zoomAmount, accumulated=$dPinchZoom")
+            } else {
+                Log.d(TAG, "Pinch detected in native mode: $scaleFactor (macOS will interpret)")
             }
-
-            Log.d(TAG, "Pinch zoom: scale=$scaleFactor, amount=$zoomAmount, accumulated=$dPinchZoom")
         }
 
         override fun onTwoFingerDoubleTap() {
-            Log.d(TAG, "Two-finger double-tap detected (no action)")
+            if (hidDataSender.getDescriptorVariant() != HidDescriptorVariant.MAC_DIGITIZER) {
+                Log.d(TAG, "Two-finger double-tap detected (no action)")
+            }
         }
 
         override fun onFourFingerTap() {
-            Log.d(TAG, "Four-finger tap detected")
-            // Example: Send Windows key or similar
+            // In MAC_DIGITIZER mode, four-finger gestures are handled by macOS
+            if (hidDataSender.getDescriptorVariant() != HidDescriptorVariant.MAC_DIGITIZER) {
+                Log.d(TAG, "Four-finger tap detected")
+            } else {
+                Log.d(TAG, "Four-finger tap in native mode (macOS will interpret)")
+            }
         }
 
         private fun sendButtonEvent(@MouseButton button: Int, state: Boolean) {
@@ -224,6 +259,30 @@ class TouchpadController(ui: Ui?) {
 
     @RequiresPermission(permission.BLUETOOTH_CONNECT)
     private fun sendData() {
+        // In MAC_DIGITIZER mode, skip all interpreted mouse/keyboard commands
+        // Only raw touch data should be sent (handled in onRawTouchData)
+        if (hidDataSender.getDescriptorVariant() == HidDescriptorVariant.MAC_DIGITIZER) {
+            // Still process button events for button state tracking
+            synchronized(pendingEvents) {
+                if (!pendingEvents.isEmpty()) {
+                    val event = pendingEvents.removeAt(0)
+                    if (event.button == MouseButton.LEFT) {
+                        leftButton = event.state
+                    } else {
+                        rightButton = event.state
+                    }
+                }
+                // Clear accumulated movements/scrolls since they're not used in native mode
+                dX = 0f
+                dY = 0f
+                dWheel = 0f
+                dHWheel = 0f
+                dPinchZoom = 0f
+            }
+            return
+        }
+
+        // STANDARD mode: Send interpreted mouse/keyboard commands
         val x: Int
         val y: Int
         val wheel: Int
@@ -269,9 +328,165 @@ class TouchpadController(ui: Ui?) {
         lastRightButtonSent = rightButton
     }
 
+    private var viewWidth = DEFAULT_VIEW_WIDTH
+    private var viewHeight = DEFAULT_VIEW_HEIGHT
+
+    /**
+     * Set the touchpad view dimensions for coordinate mapping.
+     * Should be called when the view size changes.
+     */
+    fun setViewDimensions(width: Int, height: Int) {
+        viewWidth = width.coerceAtLeast(1)
+        viewHeight = height.coerceAtLeast(1)
+    }
+
+    @RequiresPermission(permission.BLUETOOTH_CONNECT)
+    private fun sendTouchpadDigitizerData(event: MotionEvent) {
+        val action = event.actionMasked
+
+        if (scanBaseTimeMs < 0) {
+            scanBaseTimeMs = event.eventTime
+        }
+
+        val elapsedMs = (event.eventTime - scanBaseTimeMs).coerceAtLeast(0L)
+        val scanTime = (elapsedMs % SCAN_TIME_MODULO).toInt()
+
+        val pointerGoingUp = action == MotionEvent.ACTION_POINTER_UP || action == MotionEvent.ACTION_UP
+        val liftedPointerIndex = if (pointerGoingUp) event.actionIndex else INVALID_POINTER_INDEX
+        val liftedPointerId = if (pointerGoingUp && liftedPointerIndex in 0 until event.pointerCount) {
+            event.getPointerId(liftedPointerIndex)
+        } else {
+            INVALID_POINTER_ID
+        }
+
+        val usedSlots = BooleanArray(MAX_CONTACTS)
+
+        if (action != MotionEvent.ACTION_CANCEL) {
+            var processed = 0
+            for (i in 0 until event.pointerCount) {
+                if (pointerGoingUp && i == liftedPointerIndex) {
+                    continue
+                }
+
+                if (processed >= MAX_CONTACTS) {
+                    break
+                }
+
+                val pointerId = event.getPointerId(i)
+                val slotIndex = obtainSlotIndex(pointerId)
+                val slot = contactSlots[slotIndex]
+                slot.pointerId = pointerId
+                slot.tipSwitch = true
+                slot.confidence = true
+                slot.x = mapToHid(event.getX(i), viewWidth, MAX_X_POSITION)
+                slot.y = mapToHid(event.getY(i), viewHeight, MAX_Y_POSITION)
+                usedSlots[slotIndex] = true
+                processed++
+            }
+
+            if (pointerGoingUp && liftedPointerId != INVALID_POINTER_ID) {
+                val slotIndex = contactSlots.indexOfFirst { it.pointerId == liftedPointerId }
+                if (slotIndex >= 0) {
+                    val slot = contactSlots[slotIndex]
+                    slot.x = mapToHid(event.getX(liftedPointerIndex), viewWidth, MAX_X_POSITION)
+                    slot.y = mapToHid(event.getY(liftedPointerIndex), viewHeight, MAX_Y_POSITION)
+                    slot.tipSwitch = false
+                    slot.confidence = false
+                    usedSlots[slotIndex] = true
+                }
+            }
+
+            if (action == MotionEvent.ACTION_UP) {
+                contactSlots.forEachIndexed { index, slot ->
+                    if (!usedSlots[index]) {
+                        slot.tipSwitch = false
+                        slot.confidence = false
+                    }
+                }
+            }
+        } else {
+            contactSlots.forEach { slot ->
+                slot.tipSwitch = false
+                slot.confidence = false
+            }
+        }
+
+        val contacts = contactSlots.map { slot ->
+            HidDeviceApp.ContactData(
+                tipSwitch = slot.tipSwitch,
+                confidence = slot.confidence,
+                x = slot.x,
+                y = slot.y
+            )
+        }
+
+        hidDataSender.sendTouchpad(
+            scanTime = scanTime,
+            primaryButton = leftButton,
+            secondaryButton = rightButton,
+            contacts = contacts
+        )
+
+        contactSlots.forEach { slot ->
+            if (!slot.tipSwitch && !slot.confidence) {
+                slot.pointerId = null
+            }
+        }
+
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            scanBaseTimeMs = -1L
+        }
+    }
+
     companion object {
         private const val TAG = "TouchpadController"
         private const val DATA_RATE_LOW_US = 20000
         private const val DATA_RATE_HIGH_US = 11250
+        private const val MAX_CONTACTS = 5
+        private const val MAX_X_POSITION = 1105
+        private const val MAX_Y_POSITION = 607
+        private const val DEFAULT_VIEW_WIDTH = 1920
+        private const val DEFAULT_VIEW_HEIGHT = 1080
+        private const val SCAN_TIME_MODULO = 0x10000L
+        private const val INVALID_POINTER_ID = -1
+        private const val INVALID_POINTER_INDEX = -1
+    }
+
+    private data class ContactSlot(
+        var pointerId: Int? = null,
+        var x: Int = 0,
+        var y: Int = 0,
+        var tipSwitch: Boolean = false,
+        var confidence: Boolean = false
+    )
+
+    private fun obtainSlotIndex(pointerId: Int): Int {
+        val existingIndex = contactSlots.indexOfFirst { it.pointerId == pointerId }
+        if (existingIndex >= 0) {
+            return existingIndex
+        }
+
+        val availableIndex = contactSlots.indexOfFirst { it.pointerId == null }
+        if (availableIndex >= 0) {
+            contactSlots[availableIndex].pointerId = pointerId
+            return availableIndex
+        }
+
+        val reusableIndex = contactSlots.indexOfFirst { !it.tipSwitch && !it.confidence }
+        if (reusableIndex >= 0) {
+            contactSlots[reusableIndex].pointerId = pointerId
+            return reusableIndex
+        }
+
+        return pointerId.absoluteValue % MAX_CONTACTS
+    }
+
+    private fun mapToHid(value: Float, viewSize: Int, logicalMax: Int): Int {
+        if (viewSize <= 0) {
+            return 0
+        }
+        val normalized = (value / viewSize.toFloat()).coerceIn(0f, 1f)
+        val scaled = normalized * logicalMax.toFloat()
+        return scaled.roundToInt().coerceIn(0, logicalMax)
     }
 }

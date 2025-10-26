@@ -230,6 +230,49 @@ class HidDeviceApp
         }
     }
 
+    @RequiresPermission(permission.BLUETOOTH_CONNECT)
+    @WorkerThread
+    fun sendTouchpad(
+        scanTime: Int,
+        primaryButton: Boolean,
+        secondaryButton: Boolean,
+        contacts: List<ContactData>
+    ) {
+        if (descriptorVariant != HidDescriptorVariant.MAC_DIGITIZER) {
+            return
+        }
+
+        touchpadReport.setScanTime(scanTime)
+        touchpadReport.setButtons(primaryButton, secondaryButton)
+
+        // Update all 5 contact slots
+        for (i in 0 until 5) {
+            val contact = contacts.getOrNull(i)
+            if (contact != null) {
+                touchpadReport.updateContact(
+                    contactIndex = i,
+                    tipSwitch = contact.tipSwitch,
+                    confidence = contact.confidence,
+                    x = contact.x,
+                    y = contact.y
+                )
+            } else {
+                touchpadReport.clearContact(i)
+            }
+        }
+
+        if (inputHost != null && device != null) {
+            inputHost!!.sendReport(device, Constants.ID_TOUCHPAD.toInt(), touchpadReport.inputReport)
+        }
+    }
+
+    data class ContactData(
+        val tipSwitch: Boolean,
+        val confidence: Boolean,
+        val x: Int,  // 0-1105
+        val y: Int   // 0-607
+    )
+
     @BinderThread
     private fun onConnectionStateChanged(device: BluetoothDevice?, state: Int) {
         mainThreadHandler.post {
